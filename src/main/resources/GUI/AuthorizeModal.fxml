@@ -16,7 +16,7 @@
 <AnchorPane prefHeight="650.0" prefWidth="1074.0"
            xmlns="http://javafx.com/javafx/23.0.1"
            xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="GUI.AuthorizeModalController">
+           fx:controller="com.legoshop.controller.AuthorizeModalController">
    <children>
       <BorderPane AnchorPane.bottomAnchor="0.0"
                   AnchorPane.leftAnchor="0.0"

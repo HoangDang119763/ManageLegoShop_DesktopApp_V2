@@ -1,0 +1,17 @@
+spring:
+  main:
+    web-application-type: none
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 3
+      minimum-idle: 1
+      connection-timeout: 5000
+      idle-timeout: 300000
+      max-lifetime: 1800000
+      data-source-properties:
+        escapeSyntaxCallMode: callIfNoReturn
+  flyway:
+    enabled: false

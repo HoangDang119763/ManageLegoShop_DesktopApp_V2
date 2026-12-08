@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane fx:id="acSupplierContainer" maxWidth="600.0" minWidth="600.0" prefHeight="480.0" prefWidth="600.0" style="-fx-border-color: #1f7d84; -fx-border-width: 2px;" styleClass="white-bg" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="GUI.SupForImportModalController">
+<AnchorPane fx:id="acSupplierContainer" maxWidth="600.0" minWidth="600.0" prefHeight="480.0" prefWidth="600.0" style="-fx-border-color: #1f7d84; -fx-border-width: 2px;" styleClass="white-bg" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.legoshop.controller.SupForImportModalController">
    <stylesheets>
       <URL value="@../css/base.css" />
       <URL value="@../css/sellingform.css" />
