@@ -14,7 +14,7 @@
             stylesheets="@../css/base.css"
             xmlns="http://javafx.com/javafx/25"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="GUI.DepartmentModalController">
+            fx:controller="com.legoshop.controller.DepartmentModalController">
     <children>
         <BorderPane prefHeight="260.0" prefWidth="450.0"
                     style="-fx-border-color: #30bac4; -fx-border-width: 2px;"

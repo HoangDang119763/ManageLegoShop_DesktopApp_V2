@@ -1,0 +1,61 @@
+package com.legoshop;
+
+import com.legoshop.DesktopSpringConfiguration;
+import com.legoshop.ui.navigation.ViewLoader;
+import com.legoshop.ui.task.TaskUtil;
+import com.legoshop.ui.UiUtils;
+import javafx.application.Platform;
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.context.ConfigurableApplicationContext;
+
+public class App extends Application {
+    private ConfigurableApplicationContext springContext;
+
+    @Override
+    public void init() {
+        // PostgreSQL does not accept the legacy Asia/Saigon alias sent by some JVMs.
+        // Both IDs describe the same local time zone.
+        if ("Asia/Saigon".equals(java.util.TimeZone.getDefault().getID())) {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+        }
+        springContext = new SpringApplicationBuilder(DesktopSpringConfiguration.class)
+                .web(org.springframework.boot.WebApplicationType.NONE)
+                .headless(false)
+                .run();
+    }
+
+    @Override
+    public void start(Stage stage) throws Exception {
+        ViewLoader viewLoader = springContext.getBean(ViewLoader.class);
+        UiUtils.gI().configureViewLoader(viewLoader);
+        FXMLLoader fxmlLoader = viewLoader.createLoader("/GUI/LoginUI.fxml");
+        Parent root = fxmlLoader.load(); // Gọi .load() để lấy root từ FXML
+
+        UiUtils.gI().makeWindowDraggable(root, stage);
+
+        Scene scene = new Scene(root);
+        stage.initStyle(StageStyle.TRANSPARENT);
+        stage.setTitle("Đăng nhập");
+        stage.setScene(scene);
+        stage.show();
+    }
+
+    @Override
+    public void stop() {
+        TaskUtil.shutdown();
+        if (springContext != null && springContext.isActive()) {
+            springContext.close();
+        }
+    }
+
+    public static void main(String[] args) {
+        // System.out.println(PasswordUtils.getInstance().hashPassword("123456"));
+        launch(args);
+    }
+}
