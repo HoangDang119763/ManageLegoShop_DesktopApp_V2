@@ -9,8 +9,6 @@ SELECT 'accounts' AS metric, count(*) AS rows, NULL::numeric AS amount FROM acco
 UNION ALL SELECT 'products', count(*), sum(stock_quantity) FROM product
 UNION ALL SELECT 'invoice', count(*), sum(total_price - coalesce(discount_amount, 0)) FROM invoice
 UNION ALL SELECT 'import', count(*), sum(total_price) FROM import
-UNION ALL SELECT 'payroll', count(*), sum(net_salary) FROM payroll_history
-UNION ALL SELECT 'attendance', count(*), NULL FROM time_sheet
 UNION ALL SELECT 'permission mappings', count(*), NULL FROM role_permission;
 
 SELECT conrelid::regclass AS table_name, conname

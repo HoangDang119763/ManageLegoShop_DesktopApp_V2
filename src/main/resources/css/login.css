@@ -1,70 +1,136 @@
+@import "theme.css";
+
+.login-root {
+    -fx-background-color: -app-surface;
+    -fx-border-color: -app-border-strong;
+    -fx-border-width: 1px;
+}
+
 .left-form {
-    -fx-background-color: linear-gradient(to bottom, #006A71, #48A6A7);
+    -fx-background-color: linear-gradient(to bottom right, #005A60, #0D7377, #14919B);
+}
+
+.login-brand-title {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.login-brand-subtitle {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 12.5px;
+    -fx-text-fill: rgba(255, 255, 255, 0.85);
 }
 
 .right-form {
-    -fx-background-color: #fff;
+    -fx-background-color: -app-surface;
+}
+
+.login-heading {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-text;
+}
+
+.login-subheading {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: -app-text-muted;
+}
+
+.login-input-wrap {
+    -fx-background-color: -app-surface-muted;
+    -fx-border-color: -app-border-strong;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 0 12px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 10px;
+    -fx-min-height: 40px;
+    -fx-pref-height: 40px;
+}
+
+.login-input-wrap:hover {
+    -fx-border-color: -app-primary-light;
+}
+
+.login-input-icon {
+    -fx-fill: -app-primary;
+}
+
+.login-input-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 14px;
+    -fx-text-fill: -app-text;
+    -fx-prompt-text-fill: -app-text-muted;
+    -fx-padding: 6px 2px;
+}
+
+.login-checkbox {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -app-text-secondary;
+    -fx-cursor: hand;
+}
+
+.login-checkbox .box {
+    -fx-background-color: -app-surface;
+    -fx-border-color: -app-border-strong;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+}
+
+.login-checkbox:selected .box {
+    -fx-background-color: -app-primary;
+    -fx-border-color: -app-primary;
+}
+
+.login-checkbox:selected .box .mark {
+    -fx-background-color: white;
+}
+
+.login-btn {
+    -fx-background-color: -app-primary;
+    -fx-text-fill: white;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 14.5px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-min-height: 42px;
+    -fx-pref-height: 42px;
+    -fx-cursor: hand;
+}
+
+.login-btn:hover {
+    -fx-background-color: -app-primary-hover;
+}
+
+.login-btn:pressed {
+    -fx-background-color: -app-primary-dark;
 }
 
 .close {
     -fx-background-color: transparent;
+    -fx-background-radius: 6px;
     -fx-cursor: hand;
 }
 
 .close:hover {
-    -fx-background-color: #ff3547;
+    -fx-background-color: -app-danger-bg;
 }
 
 .close-icon {
-    -fx-fill: black;
-    -fx-transition: fill 0.3s ease-in-out;
+    -fx-fill: -app-text-muted;
 }
 
 .close:hover .close-icon {
-    -fx-fill: #fff;
-}
-
-.textfield {
-    -fx-background-color: linear-gradient(to bottom, #efefef, #eeeeee);
-    -fx-border-radius: 10px;
-    -fx-background-radius: 10px;
-    -fx-border-color: #000;
-    -fx-border-width: .4px;
-    -fx-font-family: "Arial";
-    -fx-font-size:14px;
-}
-
-.textfield:focused {
-    -fx-background-color: #fff;
-    -fx-border-color: linear-gradient(to bottom, #004e64, #217d89);
-    -fx-border-width: .8px;
-}
-
-.login-btn {
-    -fx-background-color: linear-gradient(to bottom, #006A71, #9ACBD0);
-    -fx-font-family: "Arial";
-    -fx-font-size:16px;
-    -fx-cursor: hand;
-    -fx-text-fill: #bceff5;
-    -fx-border-radius: 8px;
-    -fx-background-radius: 8px;
-}
-
-.login-btn:hover {
-    -fx-background-color: linear-gradient(to bottom, #1F7D84, #3AE2F4);
-    -fx-text-fill: #fff;
-}
-
-.check-box {
-    -fx-font-family: "Arial";
-    -fx-font-size: 14px;
-    -fx-font-weight: bold; /* Để chữ in đậm */
-    -fx-font-style: italic; /* Để chữ nghiêng */
-    -fx-cursor: hand;
-    -fx-text-fill: #1f7d84;
-}
-
-.hlkNavToSignUpForm {
-    -fx-background-color: transparent;
-    -fx-border-color: transparent;
+    -fx-fill: -app-danger;
 }

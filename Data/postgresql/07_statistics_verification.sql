@@ -1,10 +1,9 @@
 -- =========================================================
--- Statistics verification queries (Business + HR)
+-- Statistics verification queries (Business)
 -- Scope:
 -- 1) Invoice creation integrity
 -- 2) Product quantity statistics (month/quarter/year)
 -- 3) Profit statistics (month/quarter/year)
--- 4) HR statistics data source checks
 -- =========================================================
 
 -- ---------------------------------------------------------
@@ -80,7 +79,7 @@ ORDER BY period_year;
 
 -- ---------------------------------------------------------
 -- [C] Profit statistics
--- Profit = Revenue - (ImportCost + SalaryCost)
+-- Profit = Revenue - (ImportCost)
 -- ---------------------------------------------------------
 
 -- C1. Revenue by month
@@ -100,29 +99,19 @@ import_month AS (
            SUM(im.total_price) AS import_cost
     FROM import im
     GROUP BY TO_CHAR(im.created_at, 'YYYY-MM')
-),
-salary_month AS (
-    SELECT TO_CHAR(ph.salary_period, 'YYYY-MM') AS period,
-           SUM(ph.net_salary) AS salary_cost
-    FROM payroll_history ph
-    GROUP BY TO_CHAR(ph.salary_period, 'YYYY-MM')
 )
 SELECT p.period,
        COALESCE(r.revenue, 0) AS revenue,
        COALESCE(im.import_cost, 0) AS import_cost,
-       COALESCE(sm.salary_cost, 0) AS salary_cost,
-       (COALESCE(im.import_cost, 0) + COALESCE(sm.salary_cost, 0)) AS total_cost,
-       (COALESCE(r.revenue, 0) - (COALESCE(im.import_cost, 0) + COALESCE(sm.salary_cost, 0))) AS profit
+       COALESCE(im.import_cost, 0) AS total_cost,
+       (COALESCE(r.revenue, 0) - COALESCE(im.import_cost, 0)) AS profit
 FROM (
     SELECT period FROM revenue_month
     UNION
     SELECT period FROM import_month
-    UNION
-    SELECT period FROM salary_month
 ) p
 LEFT JOIN revenue_month r ON r.period = p.period
 LEFT JOIN import_month im ON im.period = p.period
-LEFT JOIN salary_month sm ON sm.period = p.period
 ORDER BY p.period;
 
 -- C2. Quarter profit
@@ -142,28 +131,18 @@ import_quarter AS (
            SUM(im.total_price) AS import_cost
     FROM import im
     GROUP BY EXTRACT(YEAR FROM im.created_at), EXTRACT(QUARTER FROM im.created_at)
-),
-salary_quarter AS (
-    SELECT CONCAT(EXTRACT(YEAR FROM ph.salary_period), '-Q', EXTRACT(QUARTER FROM ph.salary_period)) AS period,
-           SUM(ph.net_salary) AS salary_cost
-    FROM payroll_history ph
-    GROUP BY EXTRACT(YEAR FROM ph.salary_period), EXTRACT(QUARTER FROM ph.salary_period)
 )
 SELECT p.period,
        COALESCE(r.revenue, 0) AS revenue,
        COALESCE(im.import_cost, 0) AS import_cost,
-       COALESCE(sm.salary_cost, 0) AS salary_cost,
-       (COALESCE(r.revenue, 0) - (COALESCE(im.import_cost, 0) + COALESCE(sm.salary_cost, 0))) AS profit
+       (COALESCE(r.revenue, 0) - COALESCE(im.import_cost, 0)) AS profit
 FROM (
     SELECT period FROM revenue_quarter
     UNION
     SELECT period FROM import_quarter
-    UNION
-    SELECT period FROM salary_quarter
 ) p
 LEFT JOIN revenue_quarter r ON r.period = p.period
 LEFT JOIN import_quarter im ON im.period = p.period
-LEFT JOIN salary_quarter sm ON sm.period = p.period
 ORDER BY p.period;
 
 -- C3. Year profit
@@ -183,58 +162,16 @@ import_year AS (
            SUM(im.total_price) AS import_cost
     FROM import im
     GROUP BY EXTRACT(YEAR FROM im.created_at)
-),
-salary_year AS (
-    SELECT EXTRACT(YEAR FROM ph.salary_period) AS period,
-           SUM(ph.net_salary) AS salary_cost
-    FROM payroll_history ph
-    GROUP BY EXTRACT(YEAR FROM ph.salary_period)
 )
 SELECT p.period,
        COALESCE(r.revenue, 0) AS revenue,
        COALESCE(im.import_cost, 0) AS import_cost,
-       COALESCE(sm.salary_cost, 0) AS salary_cost,
-       (COALESCE(r.revenue, 0) - (COALESCE(im.import_cost, 0) + COALESCE(sm.salary_cost, 0))) AS profit
+       (COALESCE(r.revenue, 0) - COALESCE(im.import_cost, 0)) AS profit
 FROM (
     SELECT period FROM revenue_year
     UNION
     SELECT period FROM import_year
-    UNION
-    SELECT period FROM salary_year
 ) p
 LEFT JOIN revenue_year r ON r.period = p.period
 LEFT JOIN import_year im ON im.period = p.period
-LEFT JOIN salary_year sm ON sm.period = p.period
 ORDER BY p.period;
-
--- ---------------------------------------------------------
--- [D] HR statistics source checks
--- ---------------------------------------------------------
-
--- D1. Attendance records by month
-SELECT TO_CHAR(ts.check_in, 'YYYY-MM') AS period_month,
-       COUNT(*) AS total_sessions,
-       COUNT(DISTINCT ts.employee_id) AS employee_count,
-       SUM(ts.work_hours) AS total_work_hours,
-       SUM(ts.ot_hours) AS total_ot_hours
-FROM time_sheet ts
-GROUP BY TO_CHAR(ts.check_in, 'YYYY-MM')
-ORDER BY period_month;
-
--- D2. Leave requests by month and status
-SELECT TO_CHAR(lr.start_date, 'YYYY-MM') AS period_month,
-       s.description AS status_desc,
-       COUNT(*) AS total_requests
-FROM leave_request lr
-LEFT JOIN status s ON s.id = lr.status_id
-GROUP BY TO_CHAR(lr.start_date, 'YYYY-MM'), s.description
-ORDER BY period_month, status_desc;
-
--- D3. Payroll (HR salary tab source)
-SELECT TO_CHAR(ph.salary_period, 'YYYY-MM') AS period_month,
-       COUNT(*) AS employee_rows,
-       SUM(ph.net_salary) AS total_net_salary,
-       AVG(ph.net_salary) AS avg_net_salary
-FROM payroll_history ph
-GROUP BY TO_CHAR(ph.salary_period, 'YYYY-MM')
-ORDER BY period_month;

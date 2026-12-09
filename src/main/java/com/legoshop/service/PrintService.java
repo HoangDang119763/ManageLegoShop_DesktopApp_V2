@@ -1,5 +1,7 @@
 package com.legoshop.service;
 
+import com.legoshop.util.AppMessages;
+
 import com.legoshop.service.InvoiceService;
 import com.legoshop.dto.BUSResult;
 import com.legoshop.enums.BUSOperationResult;
@@ -10,6 +12,7 @@ import com.itextpdf.text.pdf.*;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.awt.Desktop;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -28,31 +31,44 @@ public class PrintService {
     }
 
     public BUSResult printInvoiceForm(int invoiceId) {
+        return printInvoiceForm(invoiceId, null);
+    }
+
+    public BUSResult printInvoiceForm(int invoiceId, File targetFile) {
         try {
             InvoiceService invBus = InvoiceService.getInstance();
             InvoicePDFDTO invoice = invBus.getInvoiceForPDF(invoiceId);
 
             if (invoice == null) {
-                return new BUSResult(BUSOperationResult.FAIL, "Không tìm thấy hóa đơn hoặc chưa hoàn thành!");
+                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("print-service.khong-tim-thay-hoa-don-hoac-chua-hoan"));
             }
 
-            String folderName = "pdf";
-            File folder = new File(folderName);
-            if (!folder.exists()) {
-                folder.mkdirs();
-            }
+            String filePath;
+            if (targetFile != null) {
+                File parent = targetFile.getParentFile();
+                if (parent != null && !parent.exists()) {
+                    parent.mkdirs();
+                }
+                filePath = targetFile.getAbsolutePath();
+            } else {
+                String folderName = "pdf";
+                File folder = new File(folderName);
+                if (!folder.exists()) {
+                    folder.mkdirs();
+                }
 
-            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm-ss"));
-            String filePath = folderName + File.separator + "invoice_" + "ID" + invoice.getId() + "_" + timestamp
-                    + ".pdf";
+                String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm-ss"));
+                filePath = folderName + File.separator + "invoice_" + "ID" + invoice.getId() + "_" + timestamp
+                        + ".pdf";
+            }
 
             createInvoicePDF(invoice, filePath);
 
-            return new BUSResult(BUSOperationResult.SUCCESS, "Xuất PDF thành công!");
+            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("print-service.xuat-pdf-thanh-cong"));
         } catch (Exception e) {
             System.err.println("Lỗi khi in hóa đơn: " + e.getMessage());
             e.printStackTrace();
-            return new BUSResult(BUSOperationResult.FAIL, "Lỗi khi in hóa đơn: " + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("print-service.loi-khi-in-hoa-don") + e.getMessage());
         }
     }
 
@@ -62,8 +78,8 @@ public class PrintService {
             PdfWriter.getInstance(document, new FileOutputStream(filePath));
             document.open();
 
-            // 1. Khởi tạo Font
-            BaseFont baseFont = BaseFont.createFont(FONT_PATH, BaseFont.IDENTITY_H, BaseFont.EMBEDDED);
+            // 1. Khởi tạo Font (ưu tiên đọc từ classpath để chạy ổn định khi đóng gói JAR)
+            BaseFont baseFont = loadUnicodeFont();
             Font titleFont = new Font(baseFont, 26, Font.BOLD, PRIMARY_COLOR);
             Font headerFont = new Font(baseFont, 12, Font.BOLD, BaseColor.WHITE);
             Font boldFont = new Font(baseFont, 12, Font.BOLD);
@@ -189,6 +205,16 @@ public class PrintService {
             System.err.println("Lỗi xử lý PDF: " + e.getMessage());
             e.printStackTrace();
         }
+    }
+
+    private BaseFont loadUnicodeFont() throws Exception {
+        try (InputStream is = getClass().getResourceAsStream("/fonts/arial-unicode-ms.ttf")) {
+            if (is != null) {
+                byte[] fontBytes = is.readAllBytes();
+                return BaseFont.createFont("arial-unicode-ms.ttf", BaseFont.IDENTITY_H, BaseFont.EMBEDDED, true, fontBytes, null);
+            }
+        }
+        return BaseFont.createFont(FONT_PATH, BaseFont.IDENTITY_H, BaseFont.EMBEDDED);
     }
 
     private void addInfoCell(PdfPTable table, String text, Font font) {

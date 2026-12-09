@@ -1,5 +1,7 @@
 package com.legoshop.repository;
 
+import com.legoshop.repository.jdbc.SqlLoader;
+
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 
 import com.legoshop.dto.CustomerDTO;
@@ -82,7 +84,7 @@ public class CustomerRepository extends BaseRepository<CustomerDTO, Integer> {
     }
 
     public boolean updateStatus(int id, int newStatusId) {
-        String query = "UPDATE customer SET status_id = ? WHERE id = ?";
+        String query = SqlLoader.sql("customer/update-status.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 
@@ -99,7 +101,7 @@ public class CustomerRepository extends BaseRepository<CustomerDTO, Integer> {
     public ArrayList<CustomerDTO> searchByPhone(String phone) {
         ArrayList<CustomerDTO> list = new ArrayList<>();
         // Sử dụng LIKE để tìm kiếm một phần chuỗi
-        String query = "SELECT * FROM customer WHERE phone LIKE ?";
+        String query = SqlLoader.sql("customer/search-by-phone.sql");
 
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -122,7 +124,7 @@ public class CustomerRepository extends BaseRepository<CustomerDTO, Integer> {
             java.time.LocalDate dob, String address, int currentId) {
 
         // Sử dụng SELECT 1 và LIMIT 1 để tối ưu hiệu năng
-        StringBuilder sql = new StringBuilder("SELECT 1 FROM customer WHERE ");
+        StringBuilder sql = new StringBuilder((SqlLoader.sql("customer/exists-by-customer-data.sql") + " "));
         sql.append("first_name = ? AND last_name = ? AND phone = ? ");
 
         // Kiểm tra null cho ngày sinh và địa chỉ nếu DB cho phép null
@@ -166,20 +168,7 @@ public class CustomerRepository extends BaseRepository<CustomerDTO, Integer> {
         int offset = pageIndex * pageSize;
 
         // Sử dụng CONCAT để hỗ trợ tìm kiếm Full Name (Họ + Tên)
-        String sql = "SELECT " +
-                "c.id, c.first_name, c.last_name, c.phone, c.address, c.date_of_birth, " +
-                "c.status_id, s.description as status_description, c.updated_at, " +
-                "COUNT(*) OVER() as total_count " +
-                "FROM customer c " +
-                "LEFT JOIN status s ON c.status_id = s.id " +
-                "WHERE (? = '' OR (" +
-                "    CAST(c.id AS TEXT) LIKE ? " +
-                "    OR LOWER(c.first_name) LIKE ? " +
-                "    OR LOWER(c.last_name) LIKE ? " +
-                "    OR LOWER(CONCAT(c.first_name, ' ', c.last_name)) LIKE ?" +
-                ")) " +
-                "AND (? = -1 OR c.status_id = ?) " +
-                "LIMIT ? OFFSET ?";
+        String sql = SqlLoader.sql("customer/filter-customers-paged-for-manage-display.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -236,7 +225,7 @@ public class CustomerRepository extends BaseRepository<CustomerDTO, Integer> {
         ArrayList<CustomerForInvoiceDTO> list = new ArrayList<>();
 
         StringBuilder sql = new StringBuilder(
-                "SELECT id, first_name, last_name, phone, address FROM customer WHERE ");
+                (SqlLoader.sql("customer/filter-customers-by-keyword-for-invoice.sql") + " "));
 
         // Thêm cả LOWER cho first_name đơn lẻ để đảm bảo độ phủ 100%
         sql.append("(? = -1 OR status_id = ?) AND (? = '' OR (" +

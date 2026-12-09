@@ -3,6 +3,7 @@ package com.legoshop.controller;
 import com.legoshop.ui.component.ConfirmedAction;
 import com.legoshop.ui.component.PaginationController;
 import com.legoshop.ui.component.RowActionCell;
+import com.legoshop.ui.component.SearchableDropdown;
 import com.legoshop.ui.component.SearchField;
 import com.legoshop.ui.component.StatusBadgeCell;
 
@@ -23,6 +24,7 @@ import com.legoshop.service.ExcelImportService;
 import com.legoshop.security.SessionManagerService;
 import com.legoshop.service.TemplateGeneratorService;
 import com.legoshop.util.AppMessages;
+import com.legoshop.ui.dialog.FileDialogUtils;
 import com.legoshop.ui.dialog.ModalBuilder;
 import com.legoshop.ui.notification.NotificationUtils;
 import com.legoshop.ui.task.TaskUtil;
@@ -131,10 +133,13 @@ public class EmployeeController implements ScreenController {
         UiUtils.gI().addTooltipToColumn(tlb_col_role, 20);
         tlb_col_status.setCellFactory(StatusBadgeCell.forStatus());
 
+        int currentLoginId = SessionManagerService.getInstance().employeeLoginId();
         RowActionCell.Builder<EmployeeDisplayDTO> actions = RowActionCell.<EmployeeDisplayDTO>builder()
                 .onView(canViewDetailEmployee, this::handleDetailView)
                 .onEdit(canEditEmployee, this::handleEditBtn)
-                .onDelete(canDeleteEmployee, this::handleDeleteBtn);
+                .onDelete(canDeleteEmployee,
+                        row -> row.getEmployeeId() != 1 && row.getEmployeeId() != currentLoginId,
+                        this::handleDeleteBtn);
         tlb_col_actions.setCellFactory(actions.build());
         tlb_col_actions.setVisible(actions.hasActions());
     }
@@ -153,6 +158,7 @@ public class EmployeeController implements ScreenController {
         cbPositionFilter.getItems().addAll(posList);
         cbPositionFilter.getSelectionModel().selectFirst();
         cbStatusFilter.getSelectionModel().selectFirst();
+        SearchableDropdown.attach(cbPositionFilter, PositionDTO::getName);
     }
 
     @Override
@@ -164,7 +170,7 @@ public class EmployeeController implements ScreenController {
         refreshBtn.setOnAction(event -> {
             resetFilters();
             Stage currentStage = (Stage) refreshBtn.getScene().getWindow();
-            NotificationUtils.showToast(currentStage, "Làm mới thành công");
+            NotificationUtils.showToast(currentStage, AppMessages.text("general.refresh.success"));
         });
 
         addBtn.setOnAction(event -> handleAddBtn());
@@ -337,14 +343,19 @@ public class EmployeeController implements ScreenController {
     }
 
     private void handleExportExcel() {
+        Stage currentStage = (Stage) exportExcel.getScene().getWindow();
+        File targetFile = FileDialogUtils.chooseSaveExcel(
+                currentStage, "Lưu danh sách nhân viên", "DanhSachNhanVien.xlsx");
+        if (targetFile == null) {
+            return;
+        }
         TaskUtil.executePublic(loadingOverlay,
-                () -> ExcelService.getInstance().exportEmployeeToFileExcel(),
+                () -> ExcelService.getInstance().exportEmployeeToFileExcel(targetFile),
                 result -> {
-                    Stage currentStage = (Stage) exportExcel.getScene().getWindow();
                     if (result.isSuccess()) {
                         NotificationUtils.showToast(currentStage, result.getMessage());
                     } else {
-                        NotificationUtils.showErrorAlert(result.getMessage(), "Lỗi");
+                        NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.text("excel-file-handler.loi"));
                     }
                 });
     }
@@ -369,7 +380,7 @@ public class EmployeeController implements ScreenController {
                     () -> ExcelImportService.getInstance().readFromExcel(selectedFile.getAbsolutePath()),
                     result -> {
                         if (!result.isSuccess()) {
-                            NotificationUtils.showErrorAlert(result.getMessage(), "Lỗi");
+                            NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.text("excel-file-handler.loi"));
                             return;
                         }
 
@@ -377,7 +388,7 @@ public class EmployeeController implements ScreenController {
                         List<ImportEmployeeExcelDTO> importedData = (List<ImportEmployeeExcelDTO>) result.getData();
 
                         if (importedData == null || importedData.isEmpty()) {
-                            NotificationUtils.showErrorAlert("File Excel không chứa dữ liệu!", "Lỗi");
+                            NotificationUtils.showErrorAlert(AppMessages.text("employee-controller.file-excel-khong-chua-du-lieu"), AppMessages.text("excel-file-handler.loi"));
                             return;
                         }
 
@@ -399,7 +410,7 @@ public class EmployeeController implements ScreenController {
                         }
                     });
         } catch (Exception e) {
-            NotificationUtils.showErrorAlert("Lỗi: " + e.getMessage(), "Lỗi");
+            NotificationUtils.showErrorAlert(AppMessages.text("excel-import-service.loi") + e.getMessage(), AppMessages.text("excel-file-handler.loi"));
         }
     }
 
@@ -409,14 +420,19 @@ public class EmployeeController implements ScreenController {
     }
 
     private void handleDownloadTemplate() {
+        Stage currentStage = (Stage) btnDownloadTemplate.getScene().getWindow();
+        File targetFile = FileDialogUtils.chooseSaveExcel(
+                currentStage, "Lưu mẫu nhập nhân viên", "MauNhapNhanVien.xlsx");
+        if (targetFile == null) {
+            return;
+        }
         TaskUtil.executePublic(loadingOverlay,
-                () -> TemplateGeneratorService.getInstance().generateEmployeeImportTemplate(),
+                () -> TemplateGeneratorService.getInstance().generateEmployeeImportTemplate(targetFile),
                 result -> {
-                    Stage currentStage = (Stage) btnDownloadTemplate.getScene().getWindow();
                     if (result.isSuccess()) {
                         NotificationUtils.showToast(currentStage, result.getMessage());
                     } else {
-                        NotificationUtils.showErrorAlert(result.getMessage(), "Lỗi");
+                        NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.text("excel-file-handler.loi"));
                     }
                 });
     }

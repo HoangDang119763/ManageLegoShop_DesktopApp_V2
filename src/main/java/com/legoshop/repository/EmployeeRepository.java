@@ -1,5 +1,8 @@
 package com.legoshop.repository;
 
+import com.legoshop.repository.jdbc.SqlLoader;
+import com.legoshop.repository.jdbc.JdbcBatch;
+
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 
 import com.legoshop.dto.EmployeeDTO;
@@ -96,7 +99,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
      * Update: firstName, lastName, phone, email, dateOfBirth, gender, healthInsCode
      */
     public boolean updatePersonalInfoBySelf(EmployeeDTO obj) {
-        String query = "UPDATE employee SET first_name = ?, last_name = ?, phone = ?, email = ?, date_of_birth = ? WHERE id = ?";
+        String query = SqlLoader.sql("employee/update-personal-info-by-self.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 
@@ -115,7 +118,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
     }
 
     public boolean updatePersonalInfoByAdmin(EmployeeDTO obj) {
-        String query = "UPDATE employee SET first_name = ?, last_name = ?, phone = ?, email = ?, date_of_birth = ?, gender = ?, avatar_url = ?, status_id = ? WHERE id = ?";
+        String query = SqlLoader.sql("employee/update-personal-info-by-admin.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 
@@ -142,7 +145,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
      * Ghi nhật ký lịch sử điều chuyển trong employment_history table
      */
     public boolean updateJobPosition(EmployeeDTO obj) {
-        String query = "UPDATE employee SET department_id = ?, status_id = ?, updated_at = ? WHERE id = ?";
+        String query = SqlLoader.sql("employee/update-job-position.sql");
 
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -160,7 +163,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
     }
 
     public boolean updateJobInfo(Connection conn, EmployeeDTO obj) {
-        String query = "UPDATE employee SET department_id = ?, position_id = ? WHERE id = ?";
+        String query = SqlLoader.sql("employee/update-job-info.sql");
 
         // Không dùng try-with-resources cho Connection ở đây vì BUS quản lý vòng đời
         // của nó
@@ -184,10 +187,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
      * @return EmployeeDTO or null if not found
      */
     public EmployeeDTO getByAccountId(int accountId) {
-        String query = "SELECT e.*, a.role_id " +
-                "FROM employee e " +
-                "LEFT JOIN account a ON e.account_id = a.id " +
-                "WHERE e.account_id = ? LIMIT 1";
+        String query = SqlLoader.sql("employee/get-by-account-id.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 
@@ -204,14 +204,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
     }
 
     public EmployeeSessionDTO getEmployeeSessionByAccountId(int accountId) {
-        String sql = "SELECT a.id as account_id, e.id as employee_id, a.username, " +
-                "e.first_name, e.last_name, r.id as role_id, r.name as role_name, " +
-                "pos.id as position_id, pos.name as position_name " +
-                "FROM account a " +
-                "JOIN employee e ON a.id = e.account_id " +
-                "JOIN role r ON a.role_id = r.id " +
-                "JOIN position pos ON e.position_id = pos.id " +
-                "WHERE a.id = ? LIMIT 1";
+        String sql = SqlLoader.sql("employee/get-employee-session-by-account-id.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -242,9 +235,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
             return 0; // Trả về 0 nếu roleId không hợp lệ
         }
 
-        String query = "SELECT COUNT(*) FROM employee e " +
-                "INNER JOIN account a ON e.account_id = a.id " +
-                "WHERE a.role_id = ?";
+        String query = SqlLoader.sql("employee/count-by-role-id.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 
@@ -268,23 +259,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
      * @return EmployeeDetailDTO hoặc null nếu không tìm thấy
      */
     public EmployeeDetailDTO getDetailById(int employeeId) {
-        String sql = "SELECT " +
-                "e.*, " +
-                "r.id AS role_id_mapped, r.name AS role_name, " +
-                "pos.wage AS wage, " +
-                "pos.id AS position_id, pos.name AS position_name, " +
-                "st.id AS emp_status_id, st.description AS emp_status_desc, " +
-                "a.id AS account_id_mapped, a.username, a.status_id AS account_status_id, " +
-                "st_acc.description AS account_status_desc, " +
-                "d.name AS department_name " +
-                "FROM employee e " +
-                "LEFT JOIN account a ON e.account_id = a.id " +
-                "LEFT JOIN role r ON a.role_id = r.id " +
-                "LEFT JOIN position pos ON e.position_id = pos.id " +
-                "LEFT JOIN status st ON e.status_id = st.id " +
-                "LEFT JOIN status st_acc ON a.status_id = st_acc.id " +
-                "LEFT JOIN department d ON e.department_id = d.id " +
-                "WHERE e.id = ? LIMIT 1";
+        String sql = SqlLoader.sql("employee/get-detail-by-id.sql");
 
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -389,29 +364,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
         int totalItems = 0;
         int offset = pageIndex * pageSize;
 
-        String sql = "SELECT e.id, e.first_name, e.last_name, e.gender, e.status_id, e.account_id, " +
-                "pos.name AS positionName, " +
-                "pos.id AS position_id, " +
-                "s.description AS statusDescription, " +
-                "pos.wage AS wage, " +
-                "acc.username, " +
-                "acc.role_id, " + // Cần lấy role_id để check ẩn hiện trên UI
-                "COUNT(*) OVER() AS total_count " +
-                "FROM employee e " +
-                "LEFT JOIN account acc ON e.account_id = acc.id " +
-                "LEFT JOIN status s ON e.status_id = s.id " +
-                "LEFT JOIN position pos ON e.position_id = pos.id " +
-                "WHERE e.id != ? " + // Loại chính mình
-                "AND acc.role_id != 1 " + // PHÂN QUYỀN: Ẩn cấp trên dựa vào Role
-                "AND (? = '' OR (" +
-                "    CAST(e.id AS TEXT) LIKE ? " +
-                "    OR LOWER(e.first_name) LIKE ? " +
-                "    OR LOWER(e.last_name) LIKE ? " +
-                "    OR LOWER(CONCAT(e.first_name, ' ', e.last_name)) LIKE ?" +
-                ")) " +
-                "AND (? = -1 OR e.position_id = ?) " + // FILTER: Lọc theo Position (ID từ ComboBox)
-                "AND (? = -1 OR e.status_id = ?) " +
-                "LIMIT ? OFFSET ?";
+        String sql = SqlLoader.sql("employee/filter-employees-paged-for-manage-display.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -482,12 +435,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
      * @return EmployeePersonalInfoDTO hoặc null nếu không tìm thấy
      */
     public EmployeePersonalInfoDTO getPersonalInfo(int employeeId) {
-        String sql = "SELECT e.id AS employee_id, e.first_name, e.last_name, e.date_of_birth, e.gender, " +
-                "e.phone, e.email, e.status_id, st.description AS status_name, " +
-                "e.avatar_url, e.created_at, e.updated_at " +
-                "FROM employee e " +
-                "LEFT JOIN status st ON e.status_id = st.id " +
-                "WHERE e.id = ? LIMIT 1";
+        String sql = SqlLoader.sql("employee/get-personal-info.sql");
 
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -532,14 +480,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
      * @return EmployeeAccountInfoDTO hoặc null nếu không tìm thấy
      */
     public EmployeeAccountInfoDTO getAccountInfo(int employeeId) {
-        String sql = "SELECT a.id AS account_id, a.username, a.role_id, r.name AS role_name, " +
-                "a.status_id AS account_status_id, st_acc.description AS account_status, " +
-                "a.last_login, e.created_at, e.updated_at " +
-                "FROM employee e " +
-                "LEFT JOIN account a ON e.account_id = a.id " +
-                "LEFT JOIN role r ON a.role_id = r.id " +
-                "LEFT JOIN status st_acc ON a.status_id = st_acc.id " +
-                "WHERE e.id = ? LIMIT 1";
+        String sql = SqlLoader.sql("employee/get-account-info.sql");
 
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -586,16 +527,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
      */
     public EmployeeJobInfoDTO getJobInfo(int employeeId) {
         // Câu SQL JOIN các bảng để lấy Position từ Employee
-        String sql = "SELECT " +
-                "e.department_id, d.name AS department_name, " +
-                "pos.id AS position_id, pos.name AS position_name, pos.wage, " +
-                "e.status_id, st.description AS status_description, " +
-                "e.created_at, e.updated_at " +
-                "FROM employee e " +
-                "LEFT JOIN department d ON e.department_id = d.id " +
-                "LEFT JOIN status st ON e.status_id = st.id " +
-                "LEFT JOIN position pos ON e.position_id = pos.id " + // Lấy Position từ Employee
-                "WHERE e.id = ? LIMIT 1";
+        String sql = SqlLoader.sql("employee/get-job-info.sql");
 
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -643,7 +575,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
      * @throws SQLException
      */
     public boolean insertWithConn(Connection conn, EmployeeDTO obj) throws SQLException {
-        String sql = "INSERT INTO employee " + getInsertQuery();
+        String sql = (SqlLoader.sql("employee/insert-with-conn.sql") + " ") + getInsertQuery();
 
         // Sử dụng RETURN_GENERATED_KEYS để lấy ID tự tăng sau khi chèn thành công
         try (PreparedStatement statement = conn.prepareStatement(sql, new String[] { "id" })) {
@@ -667,31 +599,8 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
         }
     }
 
-    public boolean hasArchivedHrRecords(int employeeId) {
-        String sql = """
-                SELECT EXISTS (
-                    SELECT 1 FROM employment_history WHERE employee_id = ? OR approver_id = ?
-                    UNION ALL SELECT 1 FROM fine WHERE employee_id = ?
-                    UNION ALL SELECT 1 FROM leave_request WHERE employee_id = ?
-                    UNION ALL SELECT 1 FROM payroll_history WHERE employee_id = ?
-                    UNION ALL SELECT 1 FROM time_sheet WHERE employee_id = ?
-                )
-                """;
-        try (Connection connection = connectionFactory.newConnection();
-                PreparedStatement statement = connection.prepareStatement(sql)) {
-            for (int parameter = 1; parameter <= 6; parameter++) {
-                statement.setInt(parameter, employeeId);
-            }
-            try (ResultSet rows = statement.executeQuery()) {
-                return rows.next() && rows.getBoolean(1);
-            }
-        } catch (SQLException e) {
-            throw new IllegalStateException("Could not check archived employee records", e);
-        }
-    }
-
     public boolean updateStatus(int id, int newStatusId) {
-        String query = "UPDATE employee SET status_id = ? WHERE id = ?";
+        String query = SqlLoader.sql("employee/update-status.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 
@@ -710,7 +619,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
      */
     public ArrayList<EmployeeDTO> getByStatusId(int statusId) {
         ArrayList<EmployeeDTO> list = new ArrayList<>();
-        String query = "SELECT * FROM employee WHERE status_id = ? ORDER BY id";
+        String query = SqlLoader.sql("employee/get-by-status-id.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 
@@ -732,57 +641,44 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
      * JOINs: Position, Department, Account, Status
      */
     public ArrayList<EmployeeExcelDTO> getAllEmployeesForExcel() {
-        ArrayList<EmployeeExcelDTO> list = new ArrayList<>();
-        String query = "SELECT " +
-                "e.id, CONCAT(e.first_name, ' ', e.last_name) as full_name, e.gender, " +
-                "COALESCE(p.name, 'N/A') as position_name, " +
-                "e.health_insurance_code, e.social_insurance_code, e.unemployment_insurance_code, " +
-                "e.is_meal_support, e.is_transportation_support, e.is_accommodation_support, e.num_dependents, " +
-                "COALESCE(d.name, 'N/A') as department_name, " +
-                "COALESCE(a.username, 'N/A') as username, " +
-                "COALESCE(s.description, 'N/A') as status_description, " +
-                "COALESCE(p.wage, 0) as wage " +
-                "FROM employee e " +
-                "LEFT JOIN position p ON e.position_id = p.id " +
-                "LEFT JOIN department d ON e.department_id = d.id " +
-                "LEFT JOIN account a ON e.account_id = a.id " +
-                "LEFT JOIN status s ON e.status_id = s.id " +
-                "ORDER BY e.id";
-
-        try (Connection conn = connectionFactory.newConnection();
-                PreparedStatement pstmt = conn.prepareStatement(query)) {
-
-            ResultSet rs = pstmt.executeQuery();
-            while (rs.next()) {
-                EmployeeExcelDTO emp = new EmployeeExcelDTO();
-                emp.setId(rs.getInt("id"));
-                emp.setFullName(rs.getString("full_name"));
-                emp.setGender(rs.getString("gender"));
-                emp.setPositionName(rs.getString("position_name"));
-                emp.setDepartmentName(rs.getString("department_name"));
-                emp.setHealthInsCode(rs.getString("health_insurance_code"));
-                emp.setSocialInsCode(rs.getString("social_insurance_code"));
-                emp.setUnemploymentInsCode(rs.getString("unemployment_insurance_code"));
-                emp.setMealSupport(rs.getBoolean("is_meal_support"));
-                emp.setTransportationSupport(rs.getBoolean("is_transportation_support"));
-                emp.setAccommodationSupport(rs.getBoolean("is_accommodation_support"));
-                emp.setNumDependents(rs.getInt("num_dependents"));
-                emp.setUsername(rs.getString("username"));
-                emp.setStatusDescription(rs.getString("status_description"));
-
-                Object wage = rs.getObject("wage");
-                if (wage != null) {
-                    emp.setWage(rs.getBigDecimal("wage"));
-                } else {
-                    emp.setWage(java.math.BigDecimal.ZERO);
-                }
-
-                list.add(emp);
-            }
-        } catch (SQLException e) {
-            System.err.println("Lỗi DAL getallEmployeesForExcel: " + e.getMessage());
+        ArrayList<EmployeeExcelDTO> rows = new ArrayList<>();
+        try {
+            streamForExcel(rows::add);
+            return rows;
+        } catch (SQLException error) {
+            throw new IllegalStateException("Could not read employee export", error);
         }
-        return list;
+    }
+
+    public void streamForExcel(java.util.function.Consumer<EmployeeExcelDTO> sink) throws SQLException {
+        JdbcBatch.read(connectionFactory, SqlLoader.sql("employee/get-all-employees-for-excel.sql"),
+                this::mapExcelRow, sink);
+    }
+
+    private EmployeeExcelDTO mapExcelRow(ResultSet rs) throws SQLException {
+        EmployeeExcelDTO emp = new EmployeeExcelDTO();
+        emp.setId(rs.getInt("id"));
+        emp.setFullName(rs.getString("full_name"));
+        emp.setGender(rs.getString("gender"));
+        emp.setPositionName(rs.getString("position_name"));
+        emp.setDepartmentName(rs.getString("department_name"));
+        emp.setHealthInsCode(rs.getString("health_insurance_code"));
+        emp.setSocialInsCode(rs.getString("social_insurance_code"));
+        emp.setUnemploymentInsCode(rs.getString("unemployment_insurance_code"));
+        emp.setMealSupport(rs.getBoolean("is_meal_support"));
+        emp.setTransportationSupport(rs.getBoolean("is_transportation_support"));
+        emp.setAccommodationSupport(rs.getBoolean("is_accommodation_support"));
+        emp.setNumDependents(rs.getInt("num_dependents"));
+        emp.setUsername(rs.getString("username"));
+        emp.setStatusDescription(rs.getString("status_description"));
+
+        Object wage = rs.getObject("wage");
+        if (wage != null) {
+            emp.setWage(rs.getBigDecimal("wage"));
+        } else {
+            emp.setWage(java.math.BigDecimal.ZERO);
+        }
+        return emp;
     }
 
     /**
@@ -799,7 +695,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
             return 0;
         }
 
-        String sql = "INSERT INTO employee " + getInsertQuery();
+        String sql = (SqlLoader.sql("employee/insert-with-conn.sql") + " ") + getInsertQuery();
         int successCount = 0;
 
         try (PreparedStatement statement = conn.prepareStatement(sql, new String[] { "id" })) {
@@ -811,7 +707,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
             }
 
             // Execute batch
-            statement.executeBatch();
+            JdbcBatch.execute(statement, employees.size());
 
             // Get generated keys and assign to objects
             try (ResultSet generatedKeys = statement.getGeneratedKeys()) {
@@ -833,13 +729,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
     // ===== HR STATISTIC HELPERS =====
 
     public int countActiveEmployees() {
-        final String sql = """
-                SELECT COUNT(*) AS cnt
-                FROM employee e
-                JOIN status s ON e.status_id = s.id
-                WHERE LOWER(s.type) = 'employee'
-                  AND LOWER(s.name) = 'active'
-                """;
+        final String sql = SqlLoader.sql("employee/count-active-employees.sql");
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql);
                 ResultSet rs = ps.executeQuery()) {
@@ -853,11 +743,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
     }
 
     public int countNewEmployeesInMonth(int month, int year) {
-        final String sql = """
-                SELECT COUNT(*) AS cnt
-                FROM employee
-                WHERE EXTRACT(MONTH FROM created_at) = ? AND EXTRACT(YEAR FROM created_at) = ?
-                """;
+        final String sql = SqlLoader.sql("employee/count-new-employees-in-month.sql");
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, month);

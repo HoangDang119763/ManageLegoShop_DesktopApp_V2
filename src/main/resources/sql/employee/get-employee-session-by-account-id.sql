@@ -1,0 +1,1 @@
+SELECT a.id as account_id, e.id as employee_id, a.username, e.first_name, e.last_name, r.id as role_id, r.name as role_name, pos.id as position_id, pos.name as position_name FROM account a JOIN employee e ON a.id = e.account_id JOIN role r ON a.role_id = r.id JOIN position pos ON e.position_id = pos.id WHERE a.id = ? LIMIT 1

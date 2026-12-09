@@ -1,5 +1,8 @@
 package com.legoshop.repository;
 
+import com.legoshop.repository.jdbc.SqlLoader;
+import com.legoshop.repository.jdbc.JdbcBatch;
+
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 
 import com.legoshop.dto.PagedResponse;
@@ -46,24 +49,45 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
 
     @Override
     protected String getInsertQuery() {
-        // Chỉ giữ lại: id, name, stock_quantity, selling_price, status_id, description,
-        // image_url, category_id
-        // Bỏ qua: import_price (set mặc định 0 ở BUS/DB), created_at, updated_at (DB tự
-        // sinh)
-        return "(id, name, stock_quantity, selling_price, import_price, status_id, description, image_url, category_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        // PostgreSQL assigns the identity and default timestamps.
+        return "(name, stock_quantity, selling_price, import_price, status_id, description, image_url, category_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
     }
 
     @Override
     protected void setInsertParameters(PreparedStatement statement, ProductDTO obj) throws SQLException {
-        statement.setString(1, obj.getId());
-        statement.setString(2, obj.getName());
-        statement.setInt(3, obj.getStockQuantity());
-        statement.setBigDecimal(4, obj.getSellingPrice());
-        statement.setBigDecimal(5, obj.getImportPrice());
-        statement.setInt(6, obj.getStatusId());
-        statement.setString(7, obj.getDescription());
-        statement.setString(8, obj.getImageUrl());
-        statement.setInt(9, obj.getCategoryId());
+        statement.setString(1, obj.getName());
+        statement.setInt(2, obj.getStockQuantity());
+        statement.setBigDecimal(3, obj.getSellingPrice());
+        statement.setBigDecimal(4, obj.getImportPrice());
+        statement.setInt(5, obj.getStatusId());
+        statement.setString(6, obj.getDescription());
+        statement.setString(7, obj.getImageUrl());
+        statement.setInt(8, obj.getCategoryId());
+    }
+
+    @Override
+    protected boolean shouldUseGeneratedKeys() {
+        return true;
+    }
+
+    @Override
+    protected void setGeneratedKey(ProductDTO product, ResultSet keys) throws SQLException {
+        if (keys.next()) {
+            product.setId(keys.getString("id"));
+        }
+    }
+
+    @Override
+    protected void setIdParameter(PreparedStatement statement, String id, int index) throws SQLException {
+        bindProductId(statement, index, id);
+    }
+
+    static void bindProductId(PreparedStatement statement, int index, String id) throws SQLException {
+        try {
+            statement.setInt(index, Integer.parseInt(id));
+        } catch (NumberFormatException invalid) {
+            throw new SQLException("Invalid numeric product ID", invalid);
+        }
     }
 
     @Override
@@ -81,11 +105,11 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
         statement.setString(4, obj.getDescription());
         statement.setString(5, obj.getImageUrl());
         statement.setInt(6, obj.getCategoryId());
-        statement.setString(7, obj.getId()); // Tham số cho điều kiện WHERE
+        bindProductId(statement, 7, obj.getId()); // Tham số cho điều kiện WHERE
     }
 
     public boolean updateProductQuantityAndSellingPrice(ArrayList<ProductDTO> list) {
-        String query = "UPDATE product SET stock_quantity = ?, selling_price = ?, import_price = ?, updated_at = ? WHERE id = ?";
+        String query = SqlLoader.sql("product/update-product-quantity-and-selling-price.sql");
 
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -95,7 +119,7 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
                 statement.setBigDecimal(2, obj.getSellingPrice());
                 statement.setBigDecimal(3, obj.getImportPrice());
                 statement.setObject(4, obj.getUpdatedAt());
-                statement.setString(5, obj.getId());
+                bindProductId(statement, 5, obj.getId());
                 statement.addBatch();
             }
 
@@ -115,82 +139,51 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
         }
     }
 
-    public boolean insertListProductExcel(ArrayList<ProductDTO> list) {
-        final String query = "INSERT INTO product (id, name, stock_quantity, selling_price, import_price, status_id, description, image_url, category_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-        try (Connection connection = connectionFactory.newConnection();
-                PreparedStatement statement = connection.prepareStatement(query)) {
-
-            for (ProductDTO obj : list) {
-                statement.setString(1, obj.getId());
-                statement.setString(2, obj.getName());
-                statement.setInt(3, obj.getStockQuantity());
-                statement.setBigDecimal(4, obj.getSellingPrice());
-                statement.setBigDecimal(5, obj.getImportPrice());
-                statement.setInt(6, obj.getStatusId());
-                statement.setString(7, obj.getDescription());
-                statement.setString(8, obj.getImageUrl());
-                statement.setInt(9, obj.getCategoryId());
-                statement.setObject(10, obj.getCreatedAt());
-                statement.setObject(11, obj.getUpdatedAt());
-                statement.addBatch();
-            }
-
-            int[] results = statement.executeBatch();
-
-            for (int result : results) {
-                if (result < 0) {
-                    return false;
+    public boolean insertListProductExcel(ArrayList<ProductDTO> products) {
+        String sql = SqlLoader.sql("product/insert-list-product-excel.sql");
+        try (Connection connection = connectionFactory.newConnection()) {
+            connection.setAutoCommit(false);
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                int pending = 0;
+                int batchSize = JdbcBatch.importSize();
+                for (ProductDTO product : products) {
+                    setInsertParameters(statement, product);
+                    statement.setObject(9, product.getCreatedAt());
+                    statement.setObject(10, product.getUpdatedAt());
+                    statement.addBatch();
+                    if (++pending == batchSize) {
+                        JdbcBatch.execute(statement, pending);
+                        pending = 0;
+                    }
                 }
+                if (pending > 0) {
+                    JdbcBatch.execute(statement, pending);
+                }
+                connection.commit();
+                return true;
+            } catch (SQLException | RuntimeException error) {
+                connection.rollback();
+                throw error;
             }
-
-            return true;
-
-        } catch (SQLException e) {
-            System.err.println("Error inserting detail invoice: " + e.getMessage());
+        } catch (SQLException error) {
+            System.err.println("Product import batch failed: " + error.getMessage());
             return false;
         }
     }
 
     public boolean updateStatus(String id, int newStatusId) {
-        String query = "UPDATE product SET status_id = ? WHERE id = ?";
+        String query = SqlLoader.sql("product/update-status.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 
             statement.setInt(1, newStatusId);
-            statement.setString(2, id);
+            bindProductId(statement, 2, id);
 
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
             System.err.println("Error updating product status: " + e.getMessage());
             return false;
         }
-    }
-
-    /**
-     * [STATELESS] Generate next product ID by querying database
-     * No local cache needed
-     * 
-     * @return next product ID (e.g., "SP00001")
-     */
-    public String getNextProductId() {
-        String query = "SELECT MAX(CAST(SUBSTRING(id, 3) AS BIGINT)) as max_id FROM product WHERE id ~ '^SP[0-9]+$'";
-        try (Connection connection = connectionFactory.newConnection();
-                PreparedStatement statement = connection.prepareStatement(query)) {
-
-            try (ResultSet rs = statement.executeQuery()) {
-                if (rs.next()) {
-                    int maxId = rs.getInt("max_id");
-                    if (maxId == 0) {
-                        return "SP00001";
-                    }
-                    return String.format("SP%05d", maxId + 1);
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("Error getting next product ID: " + e.getMessage());
-        }
-        return "SP00001";
     }
 
     /**
@@ -206,7 +199,7 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
             return false;
         }
 
-        String query = "SELECT COUNT(*) as count FROM product WHERE LOWER(TRIM(name)) = LOWER(TRIM(?))";
+        String query = SqlLoader.sql("product/is-product-name-exists.sql");
         if (exceptId != null && !exceptId.isEmpty()) {
             query += " AND id != ?";
         }
@@ -216,7 +209,7 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
 
             statement.setString(1, name);
             if (exceptId != null && !exceptId.isEmpty()) {
-                statement.setString(2, exceptId);
+                bindProductId(statement, 2, exceptId);
             }
 
             try (ResultSet rs = statement.executeQuery()) {
@@ -238,7 +231,7 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
      * @return true if category is used, false otherwise
      */
     public boolean isCategoryInUse(int categoryId) {
-        String query = "SELECT 1 FROM product WHERE category_id = ? LIMIT 1";
+        String query = SqlLoader.sql("product/is-category-in-use.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 
@@ -264,14 +257,7 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
 
         // Sử dụng SQL động để lọc đa điều kiện
         // ? = -1 hoặc ? = '' là mẹo để bỏ qua filter nếu người dùng chọn "Tất cả"
-        String sql = "SELECT *, COUNT(*) OVER() as total_count FROM product " +
-                "WHERE (? = '' OR (id LIKE ? OR name LIKE ?)) " +
-                "AND (? = -1 OR category_id = ?) " +
-                "AND (? = -1 OR status_id = ?) " +
-                "AND (? IS NULL OR selling_price >= ?) " +
-                "AND (? IS NULL OR selling_price <= ?) " +
-                "AND (? = 0 OR stock_quantity > 0) " +
-                "LIMIT ? OFFSET ?";
+        String sql = SqlLoader.sql("product/filter-products-paged.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -325,21 +311,7 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
         int offset = pageIndex * pageSize;
 
         // JOIN với category và status tables để lấy name và description
-        String sql = "SELECT " +
-                "p.*, " +
-                "c.name as category_name, " +
-                "s.description as status_description, " +
-                "COUNT(*) OVER() as total_count " +
-                "FROM product p " +
-                "LEFT JOIN category c ON p.category_id = c.id " +
-                "LEFT JOIN status s ON p.status_id = s.id " +
-                "WHERE (? = '' OR (CAST(p.id AS TEXT) LIKE ? OR LOWER(p.name) LIKE ?)) " +
-                "AND (? = -1 OR p.category_id = ?) " +
-                "AND (? = -1 OR p.status_id = ?) " +
-                "AND (? IS NULL OR p.selling_price >= ?) " +
-                "AND (? IS NULL OR p.selling_price <= ?) " +
-                "AND (? = 0 OR p.stock_quantity > 0) " +
-                "LIMIT ? OFFSET ?";
+        String sql = SqlLoader.sql("product/filter-products-paged-for-manage-display.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -406,17 +378,15 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
      * @return List of ProductDisplayDTO với category_name và status_description
      *         JOIN từ DB
      */
+    public void streamForDisplay(java.util.function.Consumer<ProductDisplayDTO> sink) throws SQLException {
+        JdbcBatch.read(connectionFactory, SqlLoader.sql("product/get-all-for-display.sql"),
+                this::mapResultSetToProductDisplay, sink);
+    }
+
     public List<ProductDisplayDTO> getAllForDisplay() {
         List<ProductDisplayDTO> items = new ArrayList<>();
 
-        String sql = "SELECT " +
-                "p.*, " +
-                "c.name as category_name, " +
-                "s.description as status_description " +
-                "FROM product p " +
-                "LEFT JOIN category c ON p.category_id = c.id " +
-                "LEFT JOIN status s ON p.status_id = s.id " +
-                "ORDER BY p.id";
+        String sql = SqlLoader.sql("product/get-all-for-display.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 Statement stmt = conn.createStatement();
@@ -460,17 +430,7 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
         }
 
         // Sửa SQL: Thêm điều kiện (LOWER(p.name) LIKE ? OR LOWER(p.id) LIKE ?)
-        String sql = "SELECT " +
-                "  p.id, p.name, p.image_url, p.import_price, p.stock_quantity, " +
-                "  p.category_id, c.name as category_name, " +
-                "  s.name as status_name, s.description as status_description, " +
-                "  COUNT(*) OVER() as total_count " +
-                "FROM product p " +
-                "LEFT JOIN category c ON p.category_id = c.id " +
-                "LEFT JOIN status s ON p.status_id = s.id " +
-                "WHERE p.status_id != ? " +
-                "  AND (? = '' OR (LOWER(p.name) LIKE ? OR LOWER(p.id) LIKE ?)) " +
-                "  AND (? = -1 OR p.category_id = ?) " +
+        String sql = (SqlLoader.sql("product/filter-products-paged-for-import.sql") + " ") +
                 orderByClause + " " +
                 "LIMIT ? OFFSET ?";
 
@@ -534,12 +494,12 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
             placeholders.append("?");
         }
 
-        String sql = "SELECT id, stock_quantity FROM product WHERE id IN (" + placeholders + ")";
+        String sql = SqlLoader.sql("product/get-stocks-by-product-ids.sql") + placeholders + ")";
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             // Set parameters
             for (int i = 0; i < productIds.size(); i++) {
-                ps.setString(i + 1, productIds.get(i));
+                bindProductId(ps, i + 1, productIds.get(i));
             }
 
             try (ResultSet rs = ps.executeQuery()) {
@@ -574,13 +534,13 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
             placeholders.append("?");
         }
 
-        String sql = "SELECT id, stock_quantity, import_price FROM product WHERE id IN (" + placeholders
+        String sql = SqlLoader.sql("product/get-stock-and-price-by-product-ids.sql") + placeholders
                 + ")";
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             // Set parameters
             for (int i = 0; i < productIds.size(); i++) {
-                ps.setString(i + 1, productIds.get(i));
+                bindProductId(ps, i + 1, productIds.get(i));
             }
 
             try (ResultSet rs = ps.executeQuery()) {
@@ -608,12 +568,12 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
             return true;
         }
 
-        String sql = "UPDATE product SET stock_quantity = stock_quantity + ? WHERE id = ?";
+        String sql = SqlLoader.sql("product/batch-update-stock.sql");
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             for (com.legoshop.dto.UpdateStockInfoDTO info : stockUpdateList) {
                 ps.setInt(1, info.getQuantity());
-                ps.setString(2, info.getProductId());
+                bindProductId(ps, 2, info.getProductId());
                 ps.addBatch();
             }
 
@@ -639,13 +599,13 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
             return true;
         }
 
-        String sql = "UPDATE product SET import_price = ?, selling_price = ? WHERE id = ?";
+        String sql = SqlLoader.sql("product/batch-update-price-after-import.sql");
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             for (com.legoshop.dto.PriceUpdateInfoDTO info : priceUpdateList) {
                 ps.setBigDecimal(1, info.getImportPrice());
                 ps.setBigDecimal(2, info.getSellingPrice());
-                ps.setString(3, info.getProductId());
+                bindProductId(ps, 3, info.getProductId());
                 ps.addBatch();
             }
 
@@ -683,18 +643,7 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
         }
 
         // Sửa chỗ này: Thêm p.id LIKE ? vào điều kiện tìm kiếm
-        String sql = "SELECT " +
-                "  p.id, p.name, p.image_url, p.selling_price, p.stock_quantity, " +
-                "  p.category_id, c.name as category_name, " +
-                "  s.name as status_name, s.description as status_description, " +
-                "  COUNT(*) OVER() as total_count " +
-                "FROM product p " +
-                "LEFT JOIN category c ON p.category_id = c.id " +
-                "LEFT JOIN status s ON p.status_id = s.id " +
-                "WHERE p.status_id = ? " +
-                "  AND (? = '' OR (LOWER(p.name) LIKE ? OR LOWER(p.id) LIKE ?)) " + // Tìm theo Tên HOẶC Mã
-                "  AND (? = -1 OR p.category_id = ?) " +
-                "  AND p.stock_quantity > 0 " +
+        String sql = (SqlLoader.sql("product/filter-products-paged-for-selling.sql") + " ") +
                 orderByClause + " " +
                 "LIMIT ? OFFSET ?";
 
@@ -752,12 +701,12 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
             return true;
         }
 
-        String sql = "UPDATE product SET stock_quantity = ? WHERE id = ?";
+        String sql = SqlLoader.sql("product/batch-set-stock-quantity.sql");
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             for (Map.Entry<String, Integer> entry : stockSetMap.entrySet()) {
                 ps.setInt(1, entry.getValue()); // SET stock_quantity = ?
-                ps.setString(2, entry.getKey()); // WHERE id = ?
+                bindProductId(ps, 2, entry.getKey()); // WHERE id = ?
                 ps.addBatch();
             }
 
@@ -784,13 +733,7 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
      */
     public ArrayList<ProductDisplayForImportDTO> getAllValidImportProduct(int inActiveStatusId) {
         ArrayList<ProductDisplayForImportDTO> result = new ArrayList<>();
-        String query = "SELECT p.id, p.name, p.stock_quantity, p.import_price, p.image_url, " +
-                "p.category_id, c.name as category_name, p.status_id, s.name as status_name, s.description as status_description "
-                +
-                "FROM product p " +
-                "LEFT JOIN category c ON p.category_id = c.id " +
-                "LEFT JOIN status s ON p.status_id = s.id " +
-                "WHERE p.status_id != ? ";
+        String query = (SqlLoader.sql("product/get-all-valid-import-product.sql") + " ");
 
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {

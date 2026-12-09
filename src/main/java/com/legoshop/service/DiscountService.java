@@ -98,7 +98,7 @@ public class DiscountService extends BaseService<DiscountDTO, String> {
         // bằng)
         if (!isValidDetailDiscountAmountLogic(details))
             return new BUSResult(BUSOperationResult.INVALID_DATA,
-                    "Số tiền giảm giá không hợp lệ. Mốc giá lớn hơn phải có discount ≥ mốc giá nhỏ hơn.");
+                    AppMessages.text("discount-service.so-tien-giam-gia-khong-hop-le-moc"));
 
         // 3. Kiểm tra trùng Code
         if (DiscountRepository.getInstance().existsByCode(obj.getCode(), null))
@@ -249,7 +249,7 @@ public class DiscountService extends BaseService<DiscountDTO, String> {
         // bằng)
         if (!isValidDetailDiscountAmountLogic(details))
             return new BUSResult(BUSOperationResult.INVALID_DATA,
-                    "Số tiền giảm giá không hợp lệ. Mốc giá lớn hơn phải có discount ≥ mốc giá nhỏ hơn.");
+                    AppMessages.text("discount-service.so-tien-giam-gia-khong-hop-le-moc"));
 
         Connection conn = null;
         BUSResult finalResult = null;

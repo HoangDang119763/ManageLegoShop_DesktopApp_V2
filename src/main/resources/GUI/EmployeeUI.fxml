@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.legoshop.ui.component.FilterPopoverButton?>
 <?import com.legoshop.ui.component.PageHeader?>
 <?import com.legoshop.ui.component.SearchField?>
 <?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.AnchorPane?>
@@ -47,9 +49,27 @@
 
                 <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="filter-bar">
                     <children>
-                        <SearchField fx:id="searchField" prefWidth="260.0" promptText="Tìm theo mã, họ tên, tài khoản..." />
-                        <ComboBox fx:id="cbPositionFilter" prefWidth="175.0" styleClass="app-combo" />
-                        <ComboBox fx:id="cbStatusFilter" prefWidth="180.0" styleClass="app-combo" />
+                        <SearchField fx:id="searchField" prefWidth="320.0" promptText="Tìm theo mã, họ tên, tài khoản..." />
+                        <FilterPopoverButton text="Bộ lọc">
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="Vị trí công tác" />
+                                    <ComboBox fx:id="cbPositionFilter" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="Trạng thái" />
+                                    <ComboBox fx:id="cbStatusFilter" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
+                                </children>
+                            </VBox>
+                        </FilterPopoverButton>
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="refreshBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Làm mới">
+                            <graphic>
+                                <FontAwesomeIcon glyphName="REFRESH" size="1.05em" styleClass="btn-icon" />
+                            </graphic>
+                        </Button>
                     </children>
                 </HBox>
 
@@ -73,14 +93,8 @@
                     </children>
                 </VBox>
 
-                <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="footer-bar">
+                <HBox alignment="CENTER_RIGHT" spacing="10.0" styleClass="footer-bar">
                     <children>
-                        <Button fx:id="refreshBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Làm mới">
-                            <graphic>
-                                <FontAwesomeIcon glyphName="REFRESH" size="1.05em" styleClass="btn-icon" />
-                            </graphic>
-                        </Button>
-                        <Region HBox.hgrow="ALWAYS" />
                         <fx:include fx:id="pagination" source="PaginationControl.fxml" />
                     </children>
                 </HBox>

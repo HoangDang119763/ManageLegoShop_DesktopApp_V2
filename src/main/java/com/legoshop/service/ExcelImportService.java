@@ -1,5 +1,7 @@
 package com.legoshop.service;
 
+import com.legoshop.util.AppMessages;
+
 import com.legoshop.service.DepartmentService;
 import com.legoshop.service.PositionService;
 import com.legoshop.service.StatusService;
@@ -62,7 +64,7 @@ public class ExcelImportService {
 
             Sheet sheet = workbook.getSheetAt(0);
             if (sheet == null || sheet.getPhysicalNumberOfRows() <= 1) {
-                return new BUSResult(BUSOperationResult.FAIL, "File Excel rỗng hoặc không có dữ liệu");
+                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-import-service.file-excel-rong-hoac-khong-co-du-lieu"));
             }
 
             // Skip header row (row 0)
@@ -80,11 +82,11 @@ public class ExcelImportService {
                 }
             }
 
-            return new BUSResult(BUSOperationResult.SUCCESS, "Thành công", resultList);
+            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("excel-import-service.thanh-cong"), resultList);
         } catch (IOException e) {
-            return new BUSResult(BUSOperationResult.FAIL, "Lỗi đọc file Excel: " + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-import-service.loi-doc-file-excel") + e.getMessage());
         } catch (Exception e) {
-            return new BUSResult(BUSOperationResult.FAIL, "Lỗi: " + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-import-service.loi") + e.getMessage());
         }
     }
 

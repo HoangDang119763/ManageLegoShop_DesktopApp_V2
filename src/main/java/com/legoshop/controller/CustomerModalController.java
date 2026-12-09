@@ -148,11 +148,11 @@ public class CustomerModalController implements ModalController {
 
         // Validate Họ
         if (firstName.isEmpty()) {
-            NotificationUtils.showErrorAlert("Họ khách hàng không được để trống.", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("customer-modal-controller.ho-khach-hang-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
             clearAndFocus(txtFirstName);
             isValid = false;
         } else if (!validator.validateVietnameseText100(firstName)) {
-            NotificationUtils.showErrorAlert("Họ không hợp lệ (tối đa 100 ký tự).", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("customer-modal-controller.ho-khong-hop-le-toi-da-100-ky"), AppMessages.DIALOG_TITLE);
             clearAndFocus(txtFirstName);
             isValid = false;
         }
@@ -160,11 +160,11 @@ public class CustomerModalController implements ModalController {
         // Validate Tên
         if (isValid) {
             if (lastName.isEmpty()) {
-                NotificationUtils.showErrorAlert("Tên khách hàng không được để trống.", AppMessages.DIALOG_TITLE);
+                NotificationUtils.showErrorAlert(AppMessages.text("customer-modal-controller.ten-khach-hang-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
                 clearAndFocus(txtLastName);
                 isValid = false;
             } else if (!validator.validateVietnameseText100(lastName)) {
-                NotificationUtils.showErrorAlert("Tên không hợp lệ (tối đa 100 ký tự).", AppMessages.DIALOG_TITLE);
+                NotificationUtils.showErrorAlert(AppMessages.text("customer-modal-controller.ten-khong-hop-le-toi-da-100-ky"), AppMessages.DIALOG_TITLE);
                 clearAndFocus(txtLastName);
                 isValid = false;
             }
@@ -173,11 +173,11 @@ public class CustomerModalController implements ModalController {
         // Validate Số điện thoại
         if (isValid) {
             if (phone.isEmpty()) {
-                NotificationUtils.showErrorAlert("Số điện thoại không được để trống.", AppMessages.DIALOG_TITLE);
+                NotificationUtils.showErrorAlert(AppMessages.text("customer-modal-controller.so-dien-thoai-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
                 clearAndFocus(txtPhone);
                 isValid = false;
             } else if (!validator.validateVietnamesePhoneNumber(phone)) {
-                NotificationUtils.showErrorAlert("Số điện thoại không hợp lệ (Số 0 đứng đầu và theo sau 9 ký tự).",
+                NotificationUtils.showErrorAlert(AppMessages.text("customer-modal-controller.so-dien-thoai-khong-hop-le-so-0"),
                         AppMessages.DIALOG_TITLE);
                 clearAndFocus(txtPhone);
                 isValid = false;
@@ -187,7 +187,7 @@ public class CustomerModalController implements ModalController {
         // Validate Địa chỉ (Chỉ validate nếu có nhập)
         if (isValid && !address.isEmpty()) {
             if (!validator.validateVietnameseText255(address)) {
-                NotificationUtils.showErrorAlert("Địa chỉ không hợp lệ (tối đa 255 ký tự).", AppMessages.DIALOG_TITLE);
+                NotificationUtils.showErrorAlert(AppMessages.text("customer-modal-controller.dia-chi-khong-hop-le-toi-da-255"), AppMessages.DIALOG_TITLE);
                 clearAndFocus(txtAddress);
                 isValid = false;
             }
@@ -197,7 +197,7 @@ public class CustomerModalController implements ModalController {
         if (isValid) {
             LocalDate date = dateOfBirth.getValue();
             if (date != null && !validator.validateDateOfBirth(date)) {
-                NotificationUtils.showErrorAlert("Ngày sinh không hợp lệ (phải trước ngày hiện tại).",
+                NotificationUtils.showErrorAlert(AppMessages.text("customer-modal-controller.ngay-sinh-khong-hop-le-phai-truoc-ngay"),
                         AppMessages.DIALOG_TITLE);
                 isValid = false;
             }

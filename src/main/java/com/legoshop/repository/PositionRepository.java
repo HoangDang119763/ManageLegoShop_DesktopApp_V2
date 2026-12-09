@@ -1,5 +1,7 @@
 package com.legoshop.repository;
 
+import com.legoshop.repository.jdbc.SqlLoader;
+
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 
 import com.legoshop.dto.PositionDTO;
@@ -78,7 +80,7 @@ public class PositionRepository extends BaseRepository<PositionDTO, Integer> {
 
     @Override
     public ArrayList<PositionDTO> getAll() {
-        String sql = "SELECT id, name, wage, min_experience, max_experience, created_at, updated_at FROM position ORDER BY name ASC";
+        String sql = SqlLoader.sql("position/get-all.sql");
         ArrayList<PositionDTO> result = new ArrayList<>();
 
         try (Connection conn = connectionFactory.newConnection();

@@ -28,6 +28,7 @@ import com.legoshop.util.AppMessages;
 import com.legoshop.ui.notification.NotificationUtils;
 import com.legoshop.ui.task.TaskUtil;
 import com.legoshop.ui.UiUtils;
+import com.legoshop.ui.component.SearchableDropdown;
 import com.legoshop.validation.ValidationUtils;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -126,7 +127,7 @@ public class EmployeeModalController implements ModalController {
     @FXML
     private Label lblUpdatedAt;
     @FXML
-    private Button closeBtn;
+    private Button closeBtn, headerCloseBtn;
     @FXML
     private StackPane loadingOverlay;
 
@@ -255,6 +256,7 @@ public class EmployeeModalController implements ModalController {
     private void setupDepartmentComboBox() {
         ArrayList<DepartmentDTO> departmentOptions = departmentService.getAll();
         cbDepartment.setItems(FXCollections.observableArrayList(departmentOptions));
+        SearchableDropdown.attach(cbDepartment, DepartmentDTO::getName);
 
         // Format inactive departments (màu xám, in nghiêng)
         int inactiveDeptId = statusService
@@ -289,6 +291,7 @@ public class EmployeeModalController implements ModalController {
     private void setupPositionComboBox() {
         ArrayList<PositionDTO> positions = positionService.getAll();
         cbPosition.setItems(FXCollections.observableArrayList(positions));
+        SearchableDropdown.attach(cbPosition, PositionDTO::getName);
     }
 
     private void loadRoleComboBox() {
@@ -296,6 +299,7 @@ public class EmployeeModalController implements ModalController {
         if (SessionManagerService.getInstance().employeeRoleId() != 1)
             roles.removeIf(role -> role.getId() == 1);
         cbRole.getItems().addAll(roles);
+        SearchableDropdown.attach(cbRole, RoleDTO::getName);
     }
 
     private void loadStatusComboBox() {
@@ -317,6 +321,9 @@ public class EmployeeModalController implements ModalController {
         saveJobBtn.setOnAction(e -> handleSaveJob());
         btnResetPassword.setOnAction(e -> handleResetPassword());
         closeBtn.setOnAction(e -> handleClose());
+        if (headerCloseBtn != null) {
+            headerCloseBtn.setOnAction(e -> handleClose());
+        }
 
         // Avatar button listeners
         choseImg.setOnAction(e -> handleChooseAvatar());
@@ -573,27 +580,27 @@ public class EmployeeModalController implements ModalController {
     private void handleSavePersonal() {
         // Validation
         if (txtFirstName.getText().trim().isEmpty() || txtLastName.getText().trim().isEmpty()) {
-            NotificationUtils.showErrorAlert("Họ tên không được để trống", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.ho-ten-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
             return;
         }
 
         if (dpDateOfBirth.getValue() == null) {
-            NotificationUtils.showErrorAlert("Ngày sinh không được để trống", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.ngay-sinh-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
             return;
         }
 
         if (cbGender.getSelectionModel().getSelectedItem() == null) {
-            NotificationUtils.showErrorAlert("Giới tính không được để trống", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.gioi-tinh-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
             return;
         }
 
         if (txtPhone.getText().trim().isEmpty()) {
-            NotificationUtils.showErrorAlert("Số điện thoại không được để trống", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.so-dien-thoai-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
             return;
         }
 
         if (cbStatus.getSelectionModel().getSelectedItem() == null) {
-            NotificationUtils.showErrorAlert("Trạng thái không được để trống", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.trang-thai-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
             return;
         }
 
@@ -609,7 +616,7 @@ public class EmployeeModalController implements ModalController {
                     finalAvatarUrl = avatarUrl.startsWith("images/") ? avatarUrl : null;
                 }
             } catch (IOException ex) {
-                NotificationUtils.showErrorAlert("Lỗi lưu ảnh: " + ex.getMessage(), AppMessages.DIALOG_TITLE);
+                NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.loi-luu-anh") + ex.getMessage(), AppMessages.DIALOG_TITLE);
                 return;
             }
         }
@@ -645,19 +652,19 @@ public class EmployeeModalController implements ModalController {
      */
     private void handleSaveAccount() {
         if (currentEmployeeId <= 0) {
-            NotificationUtils.showErrorAlert("Thông tin nhân viên không hợp lệ", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.thong-tin-nhan-vien-khong-hop-le"), AppMessages.DIALOG_TITLE);
             return;
         }
 
         RoleDTO selectedRole = cbRole.getSelectionModel().getSelectedItem();
         if (selectedRole == null) {
-            NotificationUtils.showErrorAlert("Vai trò hệ thống không được để trống", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.vai-tro-he-thong-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
             return;
         }
 
         StatusDTO selectedStatus = cbAccountStatus.getSelectionModel().getSelectedItem();
         if (selectedStatus == null) {
-            NotificationUtils.showErrorAlert("Trạng thái tài khoản không được để trống", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.trang-thai-tai-khoan-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
             return;
         }
 
@@ -683,13 +690,13 @@ public class EmployeeModalController implements ModalController {
         // Validation
         DepartmentDTO selectedDept = cbDepartment.getSelectionModel().getSelectedItem();
         if (selectedDept == null) {
-            NotificationUtils.showErrorAlert("Phòng ban không được để trống", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.phong-ban-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
             return;
         }
 
         PositionDTO selectedPosition = cbPosition.getSelectionModel().getSelectedItem();
         if (selectedPosition == null) {
-            NotificationUtils.showErrorAlert("Vị trí không được để trống", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.vi-tri-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
             return;
         }
 
@@ -718,13 +725,13 @@ public class EmployeeModalController implements ModalController {
      */
     private void handleResetPassword() {
         if (currentEmployeeId <= 0) {
-            NotificationUtils.showErrorAlert("Thông tin nhân viên không hợp lệ", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.thong-tin-nhan-vien-khong-hop-le"), AppMessages.DIALOG_TITLE);
             return;
         }
 
         // Confirm before reset
         boolean confirmed = UiUtils.gI().showConfirmAlert(
-                "Bạn chắc chắn muốn reset mật khẩu nhân viên này? - Mật khẩu sẽ được reset về 123456",
+                AppMessages.text("employee-modal-controller.ban-chac-chan-muon-reset-mat-khau-nhan"),
                 AppMessages.DIALOG_TITLE);
 
         if (!confirmed)
@@ -771,7 +778,7 @@ public class EmployeeModalController implements ModalController {
      * Reset ảnh đại diện về mặc định
      */
     private void handleResetAvatar() {
-        if (!UiUtils.gI().showConfirmAlert("Bạn có chắc muốn xóa ảnh đại diện?", AppMessages.DIALOG_TITLE_CONFIRM)) {
+        if (!UiUtils.gI().showConfirmAlert(AppMessages.text("employee-modal-controller.ban-co-chac-muon-xoa-anh-dai-dien"), AppMessages.DIALOG_TITLE_CONFIRM)) {
             return;
         }
 
@@ -788,7 +795,7 @@ public class EmployeeModalController implements ModalController {
             // Force fill ImageView bằng cách reload properties
             imgAvatar.setPreserveRatio(false);
             avatarUrl = null; // Set null để xóa avatar
-            NotificationUtils.showInfoAlert("Ảnh đại diện đã được xóa", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showInfoAlert(AppMessages.text("employee-modal-controller.anh-dai-dien-da-duoc-xoa"), AppMessages.DIALOG_TITLE);
         }
     }
 

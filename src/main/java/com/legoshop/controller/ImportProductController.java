@@ -1,6 +1,11 @@
 package com.legoshop.controller;
 
+import com.legoshop.util.AppMessages;
+
 import com.legoshop.ui.component.PaginationController;
+import com.legoshop.ui.component.ProductCard;
+import com.legoshop.ui.component.SearchField;
+import com.legoshop.ui.component.SearchableDropdown;
 
 import com.legoshop.service.CategoryService;
 import com.legoshop.service.ImportService;
@@ -11,11 +16,13 @@ import com.legoshop.controller.ScreenController;
 import com.legoshop.security.SessionManagerService;
 import com.legoshop.service.TemplateGeneratorService;
 import com.legoshop.service.ExcelService;
+import com.legoshop.ui.dialog.FileDialogUtils;
 import com.legoshop.ui.dialog.ModalBuilder;
 import com.legoshop.ui.notification.NotificationUtils;
 import com.legoshop.ui.task.TaskUtil;
 import com.legoshop.ui.UiUtils;
 import com.legoshop.validation.ValidationUtils;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
@@ -50,6 +57,7 @@ public class ImportProductController implements ScreenController {
 
     // ==================== FILTER & SEARCH CONTROLS ====================
     @FXML
+    private SearchField searchField;
     private TextField txtProductNameSearch;
     @FXML
     private ComboBox<CategoryDTO> cbCategoryFilter;
@@ -90,6 +98,10 @@ public class ImportProductController implements ScreenController {
     @FXML
     private Button btnExitImportingForm;
     @FXML
+    private Button minimizeBtn;
+    @FXML
+    private Button closeBtn;
+    @FXML
     private Button btnGetSupInfo;
     @FXML
     private Button btnImportListProductRemove;
@@ -126,6 +138,7 @@ public class ImportProductController implements ScreenController {
     // ==================== LIFECYCLE ====================
     @FXML
     public void initialize() {
+        txtProductNameSearch = searchField.getTextField();
         productService = ProductService.getInstance();
         categoryService = CategoryService.getInstance();
         session = SessionManagerService.getInstance();
@@ -164,6 +177,7 @@ public class ImportProductController implements ScreenController {
         cbCategoryFilter.getItems().add(allCategories);
         cbCategoryFilter.getItems().addAll(categoryService.getAll());
         cbCategoryFilter.getSelectionModel().selectFirst();
+        SearchableDropdown.attach(cbCategoryFilter, CategoryDTO::getName);
     }
 
     /**
@@ -270,7 +284,8 @@ public class ImportProductController implements ScreenController {
         tlb_col_totalPrice.setCellValueFactory(cellData -> new SimpleStringProperty(
                 validationUtils.formatCurrency(cellData.getValue().getTotalPrice())));
 
-        tbvDetailImportProduct.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        tbvDetailImportProduct.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
+        tbvDetailImportProduct.setPlaceholder(new Label("Chưa có sản phẩm trong phiếu nhập"));
         tbvDetailImportProduct.setEditable(true);
         tbvDetailImportProduct.setItems(detailImportList);
     }
@@ -297,7 +312,7 @@ public class ImportProductController implements ScreenController {
         btnClearProduct.setOnAction(e -> {
             resetFilters();
             Stage currentStage = (Stage) btnClearProduct.getScene().getWindow();
-            NotificationUtils.showToast(currentStage, "Làm mới danh sách sản phẩm");
+            NotificationUtils.showToast(currentStage, AppMessages.text("import-product-controller.lam-moi-danh-sach-san-pham"));
         });
 
         btnExitImportingForm.setOnAction(e -> {
@@ -306,6 +321,15 @@ public class ImportProductController implements ScreenController {
             stage.close();
             UiUtils.gI().openStage1("/GUI/MainUI.fxml", "Lego Store");
         });
+        if (minimizeBtn != null) {
+            minimizeBtn.setOnAction(e -> {
+                Stage stage = (Stage) minimizeBtn.getScene().getWindow();
+                stage.setIconified(true);
+            });
+        }
+        if (closeBtn != null) {
+            closeBtn.setOnAction(e -> Platform.exit());
+        }
 
         btnGetSupInfo.setOnAction(e -> openSupplierModalForSelection());
 
@@ -371,140 +395,19 @@ public class ImportProductController implements ScreenController {
     }
 
     /**
-     * Tạo HBox card cho một sản phẩm - design mới (ngang)
-     * Chứa: ImageView (80x80 bên trái) + Content VBox (tên, kho, giá, trạng thái
-     * bên phải)
+     * Tạo reusable ProductCard cho sản phẩm nhập
      */
     private HBox createProductCard(ProductDisplayForImportDTO product) {
-        // Main container - HBox ngang
-        HBox card = new HBox();
-        // Trạng thái bình thường: Border xanh nhạt, hòa quyện với màu của Line trong
-        // FXML
-        card.setStyle("-fx-background-color: white; " +
-                "-fx-border-color:  #30bac4; " + // Đổi từ #eee sang xanh nhạt
-                "-fx-border-width: 1.5; " + // Tăng độ dày một chút để thấy màu
-                "-fx-border-radius: 8; " +
-                "-fx-background-radius: 8; " +
-                "-fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.06), 5, 0, 0, 2);");
-
-        // Thêm hiệu ứng Hover để card "nổi" lên khi nhân viên rê chuột vào
-        card.setOnMouseEntered(e -> card.setStyle("-fx-background-color: white; " +
-                "-fx-border-color: #1f7d84; " +
-                "-fx-border-width: 1.5; " +
-                "-fx-border-radius: 8; " +
-                "-fx-background-radius: 8; " +
-                "-fx-cursor: hand; " + // Đảm bảo cursor vẫn là hand
-                "-fx-effect: dropshadow(three-pass-box, rgba(31,125,132,0.2), 10, 0, 0, 0);"));
-        card.setOnMouseExited(e -> card.setStyle("-fx-background-color: white; " +
-                "-fx-border-color:  #30bac4; " + // Đổi từ #eee sang xanh nhạt
-                "-fx-border-width: 1.5; " + // Tăng độ dày một chút để thấy màu
-                "-fx-border-radius: 8; " +
-                "-fx-background-radius: 8; " +
-                "-fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.06), 5, 0, 0, 2);"));
-        card.setSpacing(10);
-        card.setPadding(new Insets(8));
-        card.setMinHeight(120);
-
-        // Image container (80x80)
-        VBox imageContainer = new VBox();
-        imageContainer.setStyle("-fx-background-color: #f1f2f6; -fx-background-radius: 5;");
-        imageContainer.setAlignment(javafx.geometry.Pos.CENTER);
-        imageContainer.setMinWidth(85);
-        imageContainer.setPrefWidth(85);
-        imageContainer.setMinHeight(85);
-
-        // Load image hoặc show placeholder
-        if (product.getImageUrl() != null && !product.getImageUrl().isEmpty()) {
-            try {
-                File imageFile = new File(product.getImageUrl());
-                if (imageFile.exists()) {
-                    ImageView imageView = new ImageView(new Image(imageFile.toURI().toString()));
-                    imageView.setFitHeight(85);
-                    imageView.setFitWidth(85);
-                    // imageView.setPreserveRatio(true);
-                    imageContainer.getChildren().add(imageView);
-                } else {
-                    imageContainer.getChildren().add(UiUtils.gI().createPlaceholderIcon());
-                }
-            } catch (Exception e) {
-                imageContainer.getChildren().add(UiUtils.gI().createPlaceholderIcon());
-            }
-        } else {
-            imageContainer.getChildren().add(UiUtils.gI().createPlaceholderIcon());
-        }
-
-        // Content VBox
-        VBox contentBox = new VBox();
-        contentBox.setSpacing(4);
-        HBox.setHgrow(contentBox, javafx.scene.layout.Priority.ALWAYS);
-
-        // Product name - với tooltip
-        Label nameLabel = new Label(product.getId() + "-" + product.getName());
-        nameLabel.setMaxWidth(130);
-        nameLabel.setWrapText(false);
-        nameLabel.setStyle("-fx-text-fill: #2c3e50; -fx-font-weight: bold; -fx-font-size: 12;");
-        nameLabel.setTextOverrun(OverrunStyle.ELLIPSIS);
-        UiUtils.gI().addTooltipToLabel(nameLabel, 20); // Tooltip nếu tên dài hơn 20 ký tự
-
-        // Status badge - color based on status
-        Label statusLabel = new Label(product.getStatusDescription() != null ? product.getStatusDescription() : "N/A");
-        statusLabel.setStyle("-fx-padding: 2 6; -fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: white; " +
-                "-fx-background-radius: 3;");
-
-        // Determine color based on status
-        String statusColor = getStatusColor(product.getStatusName());
-        statusLabel.setStyle(statusLabel.getStyle() + " -fx-background-color: " + statusColor + ";");
-
-        // Stock quantity
-        Label stockLabel = new Label("Kho: " + product.getStockQuantity());
-        stockLabel.setStyle("-fx-text-fill: #16a085; -fx-font-weight: bold; -fx-font-size: 11;");
-
-        // Spacer để đẩy giá xuống dưới
-        Region spacer = new Region();
-        VBox.setVgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
-
-        // Price box - ở dưới cùng, right align
-        HBox priceBox = new HBox();
-        priceBox.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
-
-        String priceText = validationUtils.formatCurrency(product.getImportPrice());
-        Label priceLabel = new Label(priceText);
-        priceLabel.setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold; -fx-font-size: 14;");
-        UiUtils.gI().addTooltipToLabel(priceLabel, 8); // Tooltip nếu giá dài (e.g., "1.234.567đ")
-
-        priceBox.getChildren().add(priceLabel);
-
-        // Add to content
-        contentBox.getChildren().addAll(nameLabel, statusLabel, stockLabel, spacer, priceBox);
-
-        // Add to card
-        card.getChildren().addAll(imageContainer, contentBox);
-
-        // Add click event
-        card.setOnMouseClicked(e -> handleProductCardClick(product));
-        card.setStyle(card.getStyle() + "; -fx-cursor: hand;");
-
-        return card;
-    }
-
-    /**
-     * Determine status color based on statusName
-     * ACTIVE -> #27ae60 (green)
-     * SUSPENDED -> #f39c12 (yellow/orange)
-     * Default -> #95a5a6 (gray)
-     */
-    private String getStatusColor(String statusName) {
-        if (statusName == null)
-            return "#95a5a6";
-
-        switch (statusName.toUpperCase()) {
-            case "ACTIVE":
-                return "#27ae60"; // Green
-            case "SUSPENDED":
-                return "#f39c12"; // Yellow/Orange
-            default:
-                return "#95a5a6"; // Gray
-        }
+        String priceText = validationUtils.formatCurrency(product.getImportPrice()) + " đ";
+        return new ProductCard(
+                String.valueOf(product.getId()),
+                product.getName(),
+                product.getImageUrl(),
+                product.getStatusName(),
+                product.getStatusDescription(),
+                product.getStockQuantity(),
+                priceText,
+                () -> handleProductCardClick(product));
     }
 
     /**
@@ -520,7 +423,7 @@ public class ImportProductController implements ScreenController {
                 recalculateTotalPrice(item);
                 tbvDetailImportProduct.refresh();
                 Stage currentStage = (Stage) btnClearProduct.getScene().getWindow();
-                NotificationUtils.showToast(currentStage, "Tăng SL: " + product.getName());
+                NotificationUtils.showToast(currentStage, AppMessages.text("import-product-controller.tang-sl") + product.getName());
                 return;
             }
         }
@@ -541,7 +444,7 @@ public class ImportProductController implements ScreenController {
         updateTotalImportPrice();
 
         Stage currentStage = (Stage) btnClearProduct.getScene().getWindow();
-        NotificationUtils.showToast(currentStage, "Thêm: " + product.getName());
+        NotificationUtils.showToast(currentStage, AppMessages.text("import-product-controller.them") + product.getName());
     }
 
     /**
@@ -647,7 +550,7 @@ public class ImportProductController implements ScreenController {
 
         if (selectedItem == null) {
             Stage currentStage = (Stage) btnImportListProductRemove.getScene().getWindow();
-            NotificationUtils.showToast(currentStage, "Vui lòng chọn sản phẩm để xóa");
+            NotificationUtils.showToast(currentStage, AppMessages.text("import-product-controller.vui-long-chon-san-pham-de-xoa"));
             return;
         }
 
@@ -656,7 +559,7 @@ public class ImportProductController implements ScreenController {
         updateTotalImportPrice();
 
         Stage currentStage = (Stage) btnImportListProductRemove.getScene().getWindow();
-        NotificationUtils.showToast(currentStage, "Xóa: " + selectedItem.getName());
+        NotificationUtils.showToast(currentStage, AppMessages.text("import-product-controller.xoa") + selectedItem.getName());
     }
 
     /**
@@ -687,9 +590,11 @@ public class ImportProductController implements ScreenController {
         updateTotalImportPrice();
         lbTotalImportPrice.setText(validationUtils.formatCurrency(BigDecimal.ZERO) + " VNĐ");
         txtSupplierName.setText("Chọn nhà cung cấp...");
-        scrollPane.setHvalue(0);
+        if (scrollPane != null) {
+            scrollPane.setHvalue(0);
+        }
         Stage currentStage = (Stage) btnImportListProductClear.getScene().getWindow();
-        NotificationUtils.showToast(currentStage, "Đã xóa toàn bộ dữ liệu nhập");
+        NotificationUtils.showToast(currentStage, AppMessages.text("import-product-controller.da-xoa-toan-bo-du-lieu-nhap"));
     }
 
     /**
@@ -739,7 +644,7 @@ public class ImportProductController implements ScreenController {
             setSelectedSupplier(modalController.getSelectedSupplier());
             Stage currentStage = (Stage) btnGetSupInfo.getScene().getWindow();
             txtSupplierName.setText("ID: " + selectedSupplier.getId() + " - " + selectedSupplier.getName());
-            NotificationUtils.showToast(currentStage, "Nhà cung cấp: " + selectedSupplier.getName());
+            NotificationUtils.showToast(currentStage, AppMessages.text("import-product-controller.nha-cung-cap") + selectedSupplier.getName());
         }
     }
 
@@ -771,13 +676,13 @@ public class ImportProductController implements ScreenController {
     private boolean validateImportData() {
         // 1. Kiểm tra Nhà cung cấp
         if (selectedSupplier == null) {
-            NotificationUtils.showErrorAlert("Vui lòng chọn nhà cung cấp trước khi nhập hàng!", "Thiếu thông tin");
+            NotificationUtils.showErrorAlert(AppMessages.text("import-product-controller.vui-long-chon-nha-cung-cap-truoc-khi"), AppMessages.text("import-product-controller.thieu-thong-tin"));
             return false;
         }
 
         // 2. Kiểm tra danh sách sản phẩm nhập
         if (detailImportList.isEmpty()) {
-            NotificationUtils.showErrorAlert("Danh sách sản phẩm nhập đang trống!", "Thiếu thông tin");
+            NotificationUtils.showErrorAlert(AppMessages.text("import-product-controller.danh-sach-san-pham-nhap-dang-trong"), AppMessages.text("import-product-controller.thieu-thong-tin"));
             return false;
         }
 
@@ -786,21 +691,21 @@ public class ImportProductController implements ScreenController {
             // Kiểm tra Số lượng (Phải > 0)
             if (item.getQuantity() <= 0) {
                 NotificationUtils.showErrorAlert(
-                        "Sản phẩm '" + item.getName() + "' có số lượng không hợp lệ (phải > 0)!", "Lỗi dữ liệu");
+                        AppMessages.text("import-product-controller.san-pham") + item.getName() + AppMessages.text("import-product-controller.co-so-luong-khong-hop-le-phai-0"), AppMessages.text("import-product-controller.loi-du-lieu"));
                 return false;
             }
 
             // Kiểm tra Giá nhập (Phải > 0)
             if (item.getImportPrice() == null || item.getImportPrice().compareTo(BigDecimal.ZERO) <= 0) {
-                NotificationUtils.showErrorAlert("Sản phẩm '" + item.getName() + "' chưa có giá nhập hợp lệ!",
-                        "Lỗi dữ liệu");
+                NotificationUtils.showErrorAlert(AppMessages.text("import-product-controller.san-pham") + item.getName() + AppMessages.text("import-product-controller.chua-co-gia-nhap-hop-le"),
+                        AppMessages.text("import-product-controller.loi-du-lieu"));
                 return false;
             }
 
             // Kiểm tra Lợi nhuận (Thường là >= 0, vì có thể bán hòa vốn nhưng không nên âm)
             if (item.getProfitPercent() == null || item.getProfitPercent().compareTo(BigDecimal.ZERO) < 0) {
                 NotificationUtils.showErrorAlert(
-                        "Sản phẩm '" + item.getName() + "' có tỷ lệ lợi nhuận không hợp lệ (>= 0)!", "Lỗi dữ liệu");
+                        AppMessages.text("import-product-controller.san-pham") + item.getName() + AppMessages.text("import-product-controller.co-ty-le-loi-nhuan-khong-hop-le"), AppMessages.text("import-product-controller.loi-du-lieu"));
                 return false;
             }
         }
@@ -837,7 +742,7 @@ public class ImportProductController implements ScreenController {
             List<TempDetailImportDTO> importedData = excelService.readImportDataFromExcel(selectedFile);
 
             if (importedData == null || importedData.isEmpty()) {
-                NotificationUtils.showErrorAlert("File Excel không chứa dữ liệu hợp lệ!", "Lỗi");
+                NotificationUtils.showErrorAlert(AppMessages.text("import-product-controller.file-excel-khong-chua-du-lieu-hop-le"), AppMessages.text("excel-file-handler.loi"));
                 return;
             }
 
@@ -846,7 +751,7 @@ public class ImportProductController implements ScreenController {
 
             if (!validationResult.isSuccess()) {
                 // Show validation errors
-                NotificationUtils.showErrorAlert(validationResult.getMessage(), "Lỗi dữ liệu nhập");
+                NotificationUtils.showErrorAlert(validationResult.getMessage(), AppMessages.text("import-product-controller.loi-du-lieu-nhap"));
                 return;
             }
 
@@ -857,9 +762,9 @@ public class ImportProductController implements ScreenController {
 
             // Ask user if they want to append or replace current data
             boolean append = UiUtils.gI().showConfirmAlert(
-                    "Bạn có muốn thêm dữ liệu vào danh sách hiện tại không?\n" +
-                            "Chọn 'OK' để thêm vào, 'Cancel' để thay thế toàn bộ.",
-                    "Xác nhận nhập dữ liệu");
+                    AppMessages.text("import-product-controller.ban-co-muon-them-du-lieu-vao-danh") +
+                            AppMessages.text("import-product-controller.chon-ok-de-them-vao-cancel-de-thay"),
+                    AppMessages.text("import-product-controller.xac-nhan-nhap-du-lieu"));
 
             if (!append) {
                 // Clear current list
@@ -874,14 +779,14 @@ public class ImportProductController implements ScreenController {
 
             Stage currentStage = (Stage) btnImportFromExcel.getScene().getWindow();
             NotificationUtils.showToast(currentStage,
-                    "Nhập thành công " + importedData.size() + " sản phẩm từ file Excel!");
+                    AppMessages.text("import-product-controller.nhap-thanh-cong") + importedData.size() + AppMessages.text("import-product-controller.san-pham-tu-file-excel"));
 
         } catch (IOException e) {
-            NotificationUtils.showErrorAlert("Lỗi khi đọc file Excel:\n" + e.getMessage(), "Lỗi");
+            NotificationUtils.showErrorAlert(AppMessages.text("import-product-controller.loi-khi-doc-file-excel") + e.getMessage(), AppMessages.text("excel-file-handler.loi"));
             System.err.println("Error reading Excel: " + e.getMessage());
             e.printStackTrace();
         } catch (Exception e) {
-            NotificationUtils.showErrorAlert("Lỗi xảy ra:\n" + e.getMessage(), "Lỗi");
+            NotificationUtils.showErrorAlert(AppMessages.text("import-product-controller.loi-xay-ra") + e.getMessage(), AppMessages.text("excel-file-handler.loi"));
             System.err.println("Error importing from Excel: " + e.getMessage());
             e.printStackTrace();
         }
@@ -892,14 +797,19 @@ public class ImportProductController implements ScreenController {
      * Generate and download Excel template file with sample data
      */
     private void handleDownloadTemplate() {
+        Stage currentStage = (Stage) btnDownloadTemplate.getScene().getWindow();
+        File targetFile = FileDialogUtils.chooseSaveExcel(
+                currentStage, "Lưu mẫu nhập hàng", "MauNhapHang.xlsx");
+        if (targetFile == null) {
+            return;
+        }
         TaskUtil.executePublic(loadingOverlay,
-                () -> TemplateGeneratorService.getInstance().generateImportTemplate(),
+                () -> TemplateGeneratorService.getInstance().generateImportTemplate(targetFile),
                 result -> {
-                    Stage currentStage = (Stage) btnDownloadTemplate.getScene().getWindow();
                     if (result.isSuccess()) {
                         NotificationUtils.showToast(currentStage, result.getMessage());
                     } else {
-                        NotificationUtils.showErrorAlert(result.getMessage(), "Lỗi");
+                        NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.text("excel-file-handler.loi"));
                     }
                 });
     }
@@ -910,7 +820,7 @@ public class ImportProductController implements ScreenController {
             btnSubmitImport.setDisable(true);
             btnGetSupInfo.setDisable(true);
             btnImportFromExcel.setDisable(true);
-            NotificationUtils.showErrorAlert("Bạn không có quyền nhập hàng.", "Lỗi phân quyền");
+            NotificationUtils.showErrorAlert(AppMessages.text("import-product-controller.ban-khong-co-quyen-nhap-hang"), AppMessages.text("import-product-controller.loi-phan-quyen"));
         }
     }
 }

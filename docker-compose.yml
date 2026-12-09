@@ -11,6 +11,10 @@ services:
       - "${POSTGRES_BIND_ADDRESS:-127.0.0.1}:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - lego_postgres:/var/lib/postgresql/data
+      - ./Data/postgresql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./Data/postgresql/03_triggers.sql:/docker-entrypoint-initdb.d/03_triggers.sql:ro
+      - ./Data/postgresql/04_seed_data.sql:/docker-entrypoint-initdb.d/04_seed_data.sql:ro
+      - ./Data/postgresql/05_sync_identity.sql:/docker-entrypoint-initdb.d/05_sync_identity.sql:ro
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_NAME:-lego_shop}" ]
       interval: 5s

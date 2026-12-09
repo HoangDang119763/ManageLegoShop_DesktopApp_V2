@@ -3,6 +3,9 @@ package com.legoshop.controller;
 
 import com.legoshop.ui.component.ConfirmedAction;
 import com.legoshop.ui.component.PaginationController;
+import com.legoshop.ui.component.RowActionCell;
+import com.legoshop.ui.component.SearchField;
+import com.legoshop.ui.component.StatusBadgeCell;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -15,6 +18,7 @@ import com.legoshop.dto.ImportDisplayDTO;
 import com.legoshop.dto.PagedResponse;
 import com.legoshop.dto.StatusDTO;
 import com.legoshop.enums.PermissionKey;
+import com.legoshop.enums.Status;
 import com.legoshop.enums.StatusType;
 import com.legoshop.controller.ScreenController;
 import com.legoshop.security.SessionManagerService;
@@ -49,6 +53,8 @@ public class ImportController implements ScreenController {
     @FXML
     private TableColumn<ImportDisplayDTO, String> tlb_col_status;
     @FXML
+    private TableColumn<ImportDisplayDTO, Void> tlb_col_actions;
+    @FXML
     private TableView<DetailImportDTO> tblDetailImport;
     @FXML
     private TableColumn<DetailImportDTO, String> tlb_col_productId;
@@ -80,21 +86,15 @@ public class ImportController implements ScreenController {
     @FXML
     private TextField status;
     @FXML
-    private HBox functionBtns;
-    @FXML
     private Button addImportBtn;
-    @FXML
-    private Button exportPdf;
-    @FXML
-    private Button approveImportBtn;
-    @FXML
-    private Button deleteImportBtn;
     @FXML
     private Button refreshBtn;
     @FXML
     private Button advanceSearchBtn;
     @FXML
+    private SearchField searchField;
     private TextField txtSearch;
+    private boolean canApproveImport;
     @FXML
     private ComboBox<StatusDTO> cbStatusFilter;
     @FXML
@@ -115,6 +115,7 @@ public class ImportController implements ScreenController {
 
     @FXML
     public void initialize() {
+        txtSearch = searchField.getTextField();
         statusService = StatusService.getInstance();
         importService = ImportService.getInstance();
         detailImportService = DetailImportService.getInstance();
@@ -146,8 +147,22 @@ public class ImportController implements ScreenController {
         tlb_col_totalPrice.setCellValueFactory(
                 cellData -> formatCell(validationUtils.formatCurrency(cellData.getValue().getTotalPrice())));
         tlb_col_status.setCellValueFactory(new PropertyValueFactory<>("statusDescription"));
-        UiUtils.gI().addTooltipToColumn(tlb_col_createDate, 10);
+        tlb_col_status.setCellFactory(StatusBadgeCell.forStatus());
+        UiUtils.gI().addTooltipToColumn(tlb_col_createDate, 16);
         tblImport.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+
+        StatusDTO draftStatus = statusService.getByTypeAndStatusName(StatusType.IMPORT, Status.Import.DRAFT);
+        int draftStatusId = draftStatus != null ? draftStatus.getId() : -1;
+
+        RowActionCell.Builder<ImportDisplayDTO> actions = RowActionCell.<ImportDisplayDTO>builder()
+                .onCustom(canApproveImport, "CHECK_CIRCLE", "Duyệt phiếu nhập", "row-action-edit",
+                        row -> draftStatusId != -1 && row.getStatusId() == draftStatusId,
+                        this::handleApproveImport)
+                .onDelete(canApproveImport,
+                        row -> draftStatusId != -1 && row.getStatusId() == draftStatusId,
+                        this::handleDeleteImport);
+        tlb_col_actions.setCellFactory(actions.build());
+        tlb_col_actions.setVisible(actions.hasActions());
     }
 
     private void loadComboBox() {
@@ -211,10 +226,8 @@ public class ImportController implements ScreenController {
         refreshBtn.setOnAction(event -> {
             resetFilters();
             Stage currentStage = (Stage) refreshBtn.getScene().getWindow();
-            NotificationUtils.showToast(currentStage, "Làm mới thành công");
+            NotificationUtils.showToast(currentStage, AppMessages.text("general.refresh.success"));
         });
-        approveImportBtn.setOnAction(event -> handleApproveImport());
-        deleteImportBtn.setOnAction(event -> handleDeleteImport());
         addImportBtn.setOnAction(event -> handleAddImportBtn());
     }
 
@@ -245,12 +258,12 @@ public class ImportController implements ScreenController {
     }
 
     private void handleAddImportBtn() {
-        // Lấy stage hiện tại (MainUI) từ button
         Stage currentStage = (Stage) addImportBtn.getScene().getWindow();
-        currentStage.close();
-
-        // Mở ImportProduct mới
-        UiUtils.gI().openStage("/GUI/ImportProduct.fxml", "Nhập hàng");
+        if (UiUtils.gI().openStage1("/GUI/ImportProduct.fxml", "Nhập hàng") != null) {
+            currentStage.close();
+        } else {
+            NotificationUtils.showErrorAlert(AppMessages.text("navigation.open-screen.error"), AppMessages.DIALOG_TITLE);
+        }
     }
 
     private void clearSubTable() {
@@ -314,19 +327,15 @@ public class ImportController implements ScreenController {
             txtSearch.setDisable(true);
             cbStatusFilter.setDisable(true);
             advanceSearchBtn.setDisable(true);
-            UiUtils.gI().setVisibleItem(functionBtns);
+            UiUtils.gI().setVisibleItem(addImportBtn);
             NotificationUtils.showErrorAlert(AppMessages.UNAUTHORIZED, AppMessages.DIALOG_TITLE);
             return;
         }
 
         boolean canInsert = sessionManagerService.hasPermission(PermissionKey.IMPORT_INSERT);
-        boolean canApprove = sessionManagerService.hasPermission(PermissionKey.IMPORT_APPROVE);
+        canApproveImport = sessionManagerService.hasPermission(PermissionKey.IMPORT_APPROVE);
         if (!canInsert)
             UiUtils.gI().setVisibleItem(addImportBtn);
-        if (!canApprove) {
-            UiUtils.gI().setVisibleItem(approveImportBtn);
-            UiUtils.gI().setVisibleItem(deleteImportBtn);
-        }
     }
 
     private boolean isSelectedImport() {
@@ -334,21 +343,22 @@ public class ImportController implements ScreenController {
         return selectedImport != null;
     }
 
-    private void handleApproveImport() {
-        if (!isSelectedImport()) {
-            NotificationUtils.showErrorAlert("Vui lòng chọn một phiếu nhập để duyệt!", AppMessages.DIALOG_TITLE);
+    private void handleApproveImport(ImportDisplayDTO importRow) {
+        if (importRow == null) {
+            NotificationUtils.showErrorAlert(AppMessages.text("import-controller.vui-long-chon-mot-phieu-nhap-de-duyet"), AppMessages.DIALOG_TITLE);
             return;
         }
-        if (!UiUtils.gI().showConfirmAlert("Bạn có chắc chắn muốn duyệt phiếu nhập này không?\n" +
-                "(Hành động này sẽ cập nhật tồn kho và giá sản phẩm)", AppMessages.DIALOG_TITLE_CONFIRM)) {
+        selectedImport = importRow;
+        if (!UiUtils.gI().showConfirmAlert(AppMessages.text("import-controller.ban-co-chac-chan-muon-duyet-phieu-nhap") +
+                AppMessages.text("import-controller.hanh-dong-nay-se-cap-nhat-ton-kho"), AppMessages.DIALOG_TITLE_CONFIRM)) {
             return;
         }
 
         TaskUtil.executeSecure(loadingOverlay, PermissionKey.IMPORT_APPROVE,
-                () -> importService.approveImport(selectedImport.getId()),
+                () -> importService.approveImport(importRow.getId()),
                 result -> {
                     if (result.isSuccess()) {
-                        Stage currentStage = (Stage) approveImportBtn.getScene().getWindow();
+                        Stage currentStage = (Stage) tblImport.getScene().getWindow();
                         NotificationUtils.showToast(currentStage, result.getMessage());
                         applyFilters();
                     } else {
@@ -357,8 +367,8 @@ public class ImportController implements ScreenController {
                 });
     }
 
-    private void handleDeleteImport() {
-        ConfirmedAction.run(deleteImportBtn, loadingOverlay, tblImport.getSelectionModel().getSelectedItem(),
+    private void handleDeleteImport(ImportDisplayDTO importRow) {
+        ConfirmedAction.run(tblImport, loadingOverlay, importRow,
                 "Vui lòng chọn một phiếu nhập để xóa!",
                 "Bạn có chắc chắn muốn xóa phiếu nhập này không?\n(Chỉ có thể xóa phiếu nhập ở trạng thái DRAFT)",
                 PermissionKey.IMPORT_APPROVE,

@@ -1,5 +1,7 @@
 package com.legoshop.repository;
 
+import com.legoshop.repository.jdbc.SqlLoader;
+
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 import com.legoshop.repository.jdbc.PagedJdbcQuery;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -76,7 +78,7 @@ public class SupplierRepository extends BaseRepository<SupplierDTO, Integer> {
     }
 
     public boolean updateStatus(int id, int newStatusId) {
-        String query = "UPDATE supplier SET status_id = ? WHERE id = ?";
+        String query = SqlLoader.sql("supplier/update-status.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 
@@ -92,16 +94,7 @@ public class SupplierRepository extends BaseRepository<SupplierDTO, Integer> {
 
     public PagedResponse<SupplierDisplayDTO> filterSuppliersPagedForManageDisplay(
             String keyword, int statusId, int pageIndex, int pageSize) {
-        String sql = """
-                SELECT s.id, s.name, s.phone, s.address, s.email, s.status_id,
-                       st.description AS status_description, COUNT(*) OVER() AS total_count
-                FROM supplier s
-                LEFT JOIN status st ON s.status_id = st.id
-                WHERE (:statusId = -1 OR s.status_id = :statusId)
-                  AND (CAST(s.id AS TEXT) LIKE :pattern OR LOWER(s.name) LIKE :pattern
-                       OR s.phone LIKE :pattern OR LOWER(s.email) LIKE :pattern)
-                ORDER BY s.id
-                """;
+        String sql = SqlLoader.sql("supplier/filter-suppliers-paged-for-manage-display.sql");
         String term = keyword == null ? "" : keyword.trim().toLowerCase(java.util.Locale.ROOT);
         var filters = new MapSqlParameterSource("statusId", statusId)
                 .addValue("pattern", "%" + term + "%");
@@ -123,7 +116,7 @@ public class SupplierRepository extends BaseRepository<SupplierDTO, Integer> {
     public boolean existsBySupplierData(String name, String phone, String address, String email, int currentId) {
         // Sử dụng SELECT 1 để tối ưu: Chỉ cần biết có tồn tại hay không, không cần lấy
         // dữ liệu
-        StringBuilder sql = new StringBuilder("SELECT 1 FROM supplier WHERE ");
+        StringBuilder sql = new StringBuilder((SqlLoader.sql("supplier/exists-by-supplier-data.sql") + " "));
 
         // Các trường NOT NULL dùng so sánh trực tiếp
         sql.append("name = ? AND phone = ? AND address = ? ");
@@ -160,12 +153,7 @@ public class SupplierRepository extends BaseRepository<SupplierDTO, Integer> {
     public ArrayList<SupplierForImportDTO> filterSuppliersByKeywordForImport(String keyword, int statusId) {
         ArrayList<SupplierForImportDTO> result = new ArrayList<>();
 
-        String sql = "SELECT id, name, phone, address FROM supplier " +
-                "WHERE (? = -1 OR status_id = ?) " +
-                "AND (? = '' OR (" +
-                "    LOWER(name) LIKE ? " +
-                "    OR phone LIKE ?" +
-                "))";
+        String sql = SqlLoader.sql("supplier/filter-suppliers-by-keyword-for-import.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.legoshop.ui.component.FilterPopoverButton?>
+<?import com.legoshop.ui.component.SearchField?>
 <?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
@@ -9,222 +11,257 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.shape.Line?>
-<?import javafx.scene.text.Font?>
 
-<AnchorPane maxHeight="700.0" maxWidth="1174.0" minHeight="700.0" minWidth="1174.0" prefHeight="700.0" prefWidth="1174.0" styleClass="white-bg" stylesheets="@../css/base.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.legoshop.controller.SellingProductController">
-    <children>
-        <BorderPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-
-            <top>
-                <AnchorPane prefHeight="50.0" prefWidth="1174.0" BorderPane.alignment="CENTER">
-                    <children>
-                        <Button fx:id="btnExitSellingForm" layoutX="1010.0" layoutY="8.0" prefHeight="35.0" prefWidth="45.0" styleClass="close" AnchorPane.bottomAnchor="10.0" AnchorPane.rightAnchor="15.0">
-                            <graphic><FontAwesomeIcon fill="#7f8c8d" glyphName="CLOSE" size="1.8em" /></graphic>
+<AnchorPane minHeight="700.0" minWidth="1240.0" prefHeight="720.0" prefWidth="1320.0" styleClass="app-canvas" stylesheets="@../css/main.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.legoshop.controller.SellingProductController">
+   <children>
+      <BorderPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+         <top>
+            <HBox alignment="CENTER_LEFT" prefHeight="48.0" spacing="10.0" styleClass="top-form">
+               <padding>
+                  <Insets left="14.0" right="10.0" />
+               </padding>
+               <children>
+                  <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../images/icon/logo.png" />
+                     </image>
+                  </ImageView>
+                  <Label styleClass="app-brand-title" text="Lego Store — Bán hàng (POS)" />
+                  <Region HBox.hgrow="ALWAYS" />
+                  <HBox alignment="CENTER" spacing="6.0">
+                     <children>
+                        <Button fx:id="btnExitSellingForm" minHeight="30.0" mnemonicParsing="false" prefHeight="30.0" styleClass="topbar-back-btn" text="Quay lại">
+                           <graphic>
+                              <FontAwesomeIcon glyphName="ARROW_LEFT" size="0.95em" styleClass="topbar-back-icon" />
+                           </graphic>
                         </Button>
-                        <Line endX="1144.0" layoutX="15.0" layoutY="45.0" stroke="#eee" strokeWidth="2.0" />
-                    </children>
-                </AnchorPane>
-            </top>
+                        <Button fx:id="minimizeBtn" mnemonicParsing="false" prefHeight="30.0" prefWidth="36.0" styleClass="minimize">
+                           <graphic>
+                              <FontAwesomeIcon glyphName="MINUS" size="1.05em" styleClass="minimize-icon" />
+                           </graphic>
+                        </Button>
+                        <Button fx:id="closeBtn" mnemonicParsing="false" prefHeight="30.0" prefWidth="36.0" styleClass="close">
+                           <graphic>
+                              <FontAwesomeIcon glyphName="CLOSE" size="1.15em" styleClass="close-icon" />
+                           </graphic>
+                        </Button>
+                     </children>
+                  </HBox>
+               </children>
+            </HBox>
+         </top>
 
-            <center>
-                <HBox spacing="10.0" BorderPane.alignment="CENTER">
-                    <padding><Insets bottom="10.0" left="10.0" right="10.0" top="0.0" /></padding>
-                    <children>
+         <center>
+            <HBox spacing="14.0" BorderPane.alignment="CENTER">
+               <padding>
+                  <Insets bottom="14.0" left="14.0" right="14.0" top="14.0" />
+               </padding>
+               <children>
+                  <!-- LEFT: PRODUCT CATALOG -->
+                  <VBox spacing="12.0" styleClass="app-card" HBox.hgrow="ALWAYS">
+                     <padding>
+                        <Insets bottom="14.0" left="16.0" right="16.0" top="14.0" />
+                     </padding>
+                     <children>
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                           <children>
+                              <FontAwesomeIcon fill="#0D7377" glyphName="TH_LARGE" size="1.45em" />
+                              <VBox spacing="1.0">
+                                 <children>
+                                    <Label styleClass="section-title" text="Danh sách sản phẩm" />
+                                    <Label styleClass="page-subtitle" text="Nhấn vào sản phẩm để thêm nhanh vào hóa đơn bán hàng" />
+                                 </children>
+                              </VBox>
+                           </children>
+                        </HBox>
 
-                        <VBox maxWidth="738.0" minWidth="738.0" prefWidth="738.0" spacing="12.0" styleClass="white-bg, shadow">
-                            <padding><Insets bottom="10.0" left="15.0" right="15.0" top="15.0" /></padding>
-                            <children>
-                                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="filter-bar">
+                           <children>
+                              <SearchField fx:id="searchField" prefWidth="280.0" promptText="Tìm theo mã, tên sản phẩm..." HBox.hgrow="ALWAYS" />
+                              <FilterPopoverButton text="Bộ lọc">
+                                 <VBox spacing="5.0">
                                     <children>
-                                        <FontAwesomeIcon fill="#1f7d84" glyphName="TH" size="1.8em" />
-                                        <Label text="DANH SÁCH SẢN PHẨM" textFill="#1f7d84">
-                                            <font><Font name="System Bold" size="20.0" /></font>
-                                        </Label>
+                                       <Label styleClass="filter-field-label" text="Thể loại" />
+                                       <ComboBox fx:id="cbCategoryFilter" maxWidth="1.7976931348623157E308" prefHeight="36.0" promptText="Thể loại" styleClass="app-combo" />
                                     </children>
-                                </HBox>
-                                <Line endX="705.0" stroke="#58c9c9" strokeWidth="2.0" />
-
-                                <HBox alignment="CENTER_LEFT" spacing="15.0">
+                                 </VBox>
+                                 <VBox spacing="5.0">
                                     <children>
-                                        <AnchorPane HBox.hgrow="ALWAYS">
-                                            <children>
-                                                <TextField fx:id="txtProductNameSearch" prefHeight="35.0" prefWidth="250.0" promptText="Tìm tên sản phẩm..." style="-fx-padding: 0 10 0 35;" styleClass="textfield" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
-                                                <FontAwesomeIcon fill="#58c9c9" glyphName="SEARCH" layoutX="10.0" layoutY="24.0" size="1.2em" />
-                                            </children>
-                                        </AnchorPane>
-                                        <ComboBox fx:id="cbCategoryFilter" prefHeight="35.0" prefWidth="130.0" promptText="Thể loại" />
-                                        <ComboBox fx:id="cbPriceSortOrder" prefHeight="35.0" prefWidth="160.0" promptText="Sắp xếp giá" />
-                                        <Button fx:id="btnClearProduct" prefHeight="35.0" prefWidth="90.0" styleClass="action-btn" text="LÀM MỚI" />
+                                       <Label styleClass="filter-field-label" text="Sắp xếp giá" />
+                                       <ComboBox fx:id="cbPriceSortOrder" maxWidth="1.7976931348623157E308" prefHeight="36.0" promptText="Sắp xếp giá" styleClass="app-combo" />
                                     </children>
-                                </HBox>
+                                 </VBox>
+                              </FilterPopoverButton>
+                              <Button fx:id="btnClearProduct" mnemonicParsing="false" prefHeight="36.0" styleClass="btn-neutral" text="Làm mới">
+                                 <graphic>
+                                    <FontAwesomeIcon fill="#4A6062" glyphName="REFRESH" size="1.0em" />
+                                 </graphic>
+                              </Button>
+                           </children>
+                        </HBox>
 
-                                <StackPane VBox.vgrow="ALWAYS">
-                                    <children>
-                                        <ScrollPane fx:id="spShowProductContainer" fitToWidth="true" hbarPolicy="NEVER" style="-fx-background-color: transparent;">
-                                            <content>
-                                                <GridPane fx:id="gpShowProductWrapper" hgap="10.0" vgap="10.0">
-                                                    <padding><Insets bottom="10.0" left="5.0" right="15.0" top="10.0" /></padding>
-                                                    <columnConstraints>
-                                                        <ColumnConstraints hgrow="ALWAYS" minWidth="225.0" prefWidth="230.0" />
-                                                        <ColumnConstraints hgrow="ALWAYS" minWidth="225.0" prefWidth="230.0" />
-                                                        <ColumnConstraints hgrow="ALWAYS" minWidth="225.0" prefWidth="230.0" />
-                                                    </columnConstraints>
-                                                    <children>
-                                                        <HBox prefHeight="130.0" spacing="12.0" style="-fx-background-color: white; -fx-border-color: #eee; -fx-border-radius: 8; -fx-background-radius: 8; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.08), 8, 0, 0, 2);">
-                                                            <padding><Insets bottom="10.0" left="10.0" right="10.0" top="10.0" /></padding>
-                                                            <children>
-                                                                <VBox alignment="CENTER" minHeight="110.0" minWidth="110.0" prefHeight="110.0" prefWidth="110.0" style="-fx-background-color: #f1f2f6; -fx-background-radius: 5;">
-                                                                    <children><FontAwesomeIcon fill="#30bac4" glyphName="IMAGE" size="3.5em" /></children>
-                                                                </VBox>
-                                                                <VBox spacing="3.0" HBox.hgrow="ALWAYS">
-                                                                    <children>
-                                                                        <Label maxWidth="150.0" text="Lego Technic Bugatti" textFill="#2c3e50" textOverrun="ELLIPSIS">
-                                                                            <font><Font name="System Bold" size="14.0" /></font>
-                                                                        </Label>
-                                                                        <Label text="Còn: 24 bộ" textFill="#16a085"><font><Font name="System Bold" size="12.0" /></font></Label>
-                                                                        <AnchorPane VBox.vgrow="ALWAYS" />
-                                                                        <Label text="2.500.000 Đ" textFill="#e74c3c"><font><Font name="System Bold" size="16.0" /></font></Label>
-                                                                    </children>
-                                                                </VBox>
-                                                            </children>
-                                                        </HBox>
-                                                    </children>
+                        <StackPane VBox.vgrow="ALWAYS">
+                           <children>
+                              <ScrollPane fx:id="spShowProductContainer" fitToWidth="true" hbarPolicy="NEVER" styleClass="pos-grid-scroll">
+                                 <content>
+                                    <GridPane fx:id="gpShowProductWrapper" hgap="12.0" vgap="12.0">
+                                       <padding>
+                                          <Insets bottom="8.0" left="2.0" right="8.0" top="4.0" />
+                                       </padding>
+                                       <columnConstraints>
+                                          <ColumnConstraints hgrow="ALWAYS" percentWidth="33.33" />
+                                          <ColumnConstraints hgrow="ALWAYS" percentWidth="33.33" />
+                                          <ColumnConstraints hgrow="ALWAYS" percentWidth="33.33" />
+                                       </columnConstraints>
                                        <rowConstraints>
                                           <RowConstraints />
                                        </rowConstraints>
-                                                </GridPane>
-                                            </content>
-                                        </ScrollPane>
-                                    </children>
-                                </StackPane>
-
-                                <HBox alignment="CENTER" prefHeight="45.0">
-                                    <children>
-                                        <fx:include fx:id="pagination" source="PaginationControl.fxml" />
-                                    </children>
-                                </HBox>
-                            </children>
-                        </VBox>
-
-                        <VBox maxWidth="406.0" minWidth="406.0" prefWidth="406.0" spacing="0.0" styleClass="white-bg, shadow">
-                            <children>
-                                <VBox spacing="10.0" VBox.vgrow="ALWAYS">
-                                    <padding><Insets bottom="10.0" left="15.0" right="15.0" top="15.0" /></padding>
-                                    <children>
-                                        <HBox alignment="CENTER_LEFT" spacing="10.0">
-                                            <children>
-                                                <FontAwesomeIcon fill="#1f7d84" glyphName="FILE_TEXT_ALT" size="1.8em" />
-                                                <Label styleClass="label-header" text="CHI TIẾT HÓA ĐƠN" textFill="#1f7d84">
-                                                    <font><Font name="System Bold" size="18.0" /></font>
-                                                </Label>
-                                                <AnchorPane HBox.hgrow="ALWAYS" />
-                                                <TextField fx:id="txtInvoiceId" alignment="CENTER_RIGHT" editable="false" prefHeight="26.0" prefWidth="55.0" styleClass="textfield-1, readonly" />
-                                            </children>
-                                        </HBox>
-                                        <Line endX="376.0" stroke="#58c9c9" strokeWidth="2.0" />
-
-                                        <GridPane hgap="10.0" vgap="10.0">
-                                            <columnConstraints>
-                                                <ColumnConstraints halignment="RIGHT" minWidth="90.0" />
-                                                <ColumnConstraints hgrow="ALWAYS" />
-                                                <ColumnConstraints halignment="RIGHT" minWidth="30.0" />
-                                            </columnConstraints>
-                                            <children>
-                                                <Label styleClass="label-s" text="Nhân viên:" />
-                                                <TextField fx:id="txtEmployeeFullName" editable="false" prefHeight="30.0" styleClass="textfield-1, readonly" GridPane.columnIndex="1" GridPane.columnSpan="2" />
-                                                <Label styleClass="label-s" text="Khách hàng:" GridPane.rowIndex="1" />
-                                                <TextField fx:id="txtCustomerName" editable="false" prefHeight="30.0" styleClass="textfield-1, readonly" text="Chọn khách..." GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                                                <Button fx:id="btnGetCusInfo" prefHeight="30.0" prefWidth="35.0" styleClass="action-btn" text="..." GridPane.columnIndex="2" GridPane.rowIndex="1" />
-                                                <Label styleClass="label-s" text="Mã KM:" GridPane.rowIndex="2" />
-                                                <TextField fx:id="txtCodeDiscount" editable="false" prefHeight="30.0" styleClass="textfield-1, readonly" text="Chọn khuyến mãi..." GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                                                <Button fx:id="btnGetDiscount" prefHeight="30.0" prefWidth="35.0" styleClass="action-btn" text="..." GridPane.columnIndex="2" GridPane.rowIndex="2" />
-                                            </children>
-                                            <rowConstraints>
-                                                <RowConstraints />
-                                                <RowConstraints />
-                                                <RowConstraints />
-                                            </rowConstraints>
-                                        </GridPane>
-                              <ScrollPane fx:id="scrollPane" VBox.vgrow="ALWAYS">
-                                 <content>
-      
-                                              <TableView fx:id="tbvDetailInvoiceProduct">
-                                                  <columns>
-                                          <TableColumn fx:id="tlb_col_index" minWidth="100.0" prefWidth="100.0" text="ID" />
-                                                      <TableColumn fx:id="tlb_col_productName" minWidth="180.0" prefWidth="180.0" text="Tên SP" />
-                                                      <TableColumn fx:id="tlb_col_quantity" minWidth="80.0" text="SL" />
-                                          <TableColumn fx:id="tlb_col_price" minWidth="130.0" prefWidth="130.0" text="Đơn giá" />
-                                                      <TableColumn fx:id="tlb_col_totalPrice" minWidth="130.0" prefWidth="130.0" text="Thành tiền" />
-                                                  </columns>
-                                              </TableView>
+                                    </GridPane>
                                  </content>
                               </ScrollPane>
+                           </children>
+                        </StackPane>
 
-                                        <GridPane hgap="10.0" style="-fx-background-color: #f9f9f9; -fx-padding: 12; -fx-background-radius: 8; -fx-border-color: #ddd; -fx-border-radius: 8;" vgap="8.0">
-                                            <columnConstraints>
-                                                <ColumnConstraints halignment="RIGHT" minWidth="110.0" />
-                                                <ColumnConstraints hgrow="ALWAYS" />
-                                            </columnConstraints>
-                                            <children>
-                                                <Label styleClass="label-a" text="Thành tiền:" />
-                                                <TextField fx:id="lbTotalInvoicePrice" alignment="CENTER_RIGHT" editable="false" prefHeight="30.0" styleClass="textfield-1, readonly" GridPane.columnIndex="1" />
-                                                <Label styleClass="label-a" text="Giảm giá:" GridPane.rowIndex="1" />
-                                                <TextField fx:id="lbDiscountPrice" alignment="CENTER_RIGHT" editable="false" prefHeight="30.0" style="-fx-text-fill: #e67e22;" styleClass="textfield-1, readonly" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                                                <Label styleClass="label-m" text="TỔNG CỘNG" textFill="#1f7d84" GridPane.rowIndex="2">
-                                                    <font><Font name="System Bold" size="13.0" /></font>
-                                                </Label>
-                                                <TextField fx:id="lbFinalTotalInvoicePrice" alignment="CENTER_RIGHT" editable="false" prefHeight="35.0" style="-fx-text-fill: #e74c3c; -fx-font-weight: bold; -fx-font-size: 16px;" styleClass="textfield-1, readonly" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                                            </children>
-                                            <rowConstraints>
-                                                <RowConstraints />
-                                                <RowConstraints />
-                                                <RowConstraints />
-                                            </rowConstraints>
-                                        </GridPane>
-                                    </children>
-                                </VBox>
+                        <HBox alignment="CENTER" styleClass="pos-footer-bar">
+                           <children>
+                              <fx:include fx:id="pagination" source="PaginationControl.fxml" />
+                           </children>
+                        </HBox>
+                     </children>
+                  </VBox>
 
-                                <AnchorPane prefHeight="100.0">
-                                    <children>
-                                        <Line endX="376.0" layoutX="15.0" stroke="#eee" strokeWidth="1.5" AnchorPane.topAnchor="0.0" />
-                                        <GridPane hgap="10.0" layoutX="15.0" layoutY="12.0" prefWidth="376.0" vgap="10.0" AnchorPane.bottomAnchor="10.0">
-                                            <columnConstraints>
-                                                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                                                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                                            </columnConstraints>
-                                            <children>
-                                                <Button fx:id="btnInvoiceListProductClear" maxWidth="1.7976931348623157E308" prefHeight="35.0" styleClass="action-btn" text="BÁN MỚI">
-                                                    <graphic><FontAwesomeIcon fill="WHITE" glyphName="FILE" /></graphic>
-                                                </Button>
-                                                <Button fx:id="btnInvoiceListProductRemove" maxWidth="1.7976931348623157E308" prefHeight="35.0" styleClass="action-btn" text="XÓA SP" GridPane.columnIndex="1">
-                                                    <graphic><FontAwesomeIcon fill="WHITE" glyphName="TRASH" /></graphic>
-                                                </Button>
-                                                <Button fx:id="btnSubmitInvoice" maxWidth="1.7976931348623157E308" prefHeight="45.0" styleClass="action-btn" text="THANH TOÁN" GridPane.columnSpan="2" GridPane.rowIndex="1">
-                                                    <graphic><FontAwesomeIcon fill="WHITE" glyphName="CHECK_CIRCLE" size="1.5em" /></graphic>
-                                                    <font><Font name="System Bold" size="16.0" /></font>
-                                                </Button>
-                                            </children>
-                                            <rowConstraints>
-                                                <RowConstraints />
-                                                <RowConstraints />
-                                            </rowConstraints>
-                                        </GridPane>
-                                    </children>
-                                </AnchorPane>
-                            </children>
+                  <!-- RIGHT: INVOICE CART -->
+                  <VBox maxWidth="460.0" minWidth="440.0" prefWidth="450.0" spacing="12.0" styleClass="app-card">
+                     <padding>
+                        <Insets bottom="14.0" left="16.0" right="16.0" top="14.0" />
+                     </padding>
+                     <children>
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                           <children>
+                              <FontAwesomeIcon fill="#0D7377" glyphName="FILE_TEXT_ALT" size="1.4em" />
+                              <Label styleClass="section-title" text="Chi tiết hóa đơn" />
+                              <Region HBox.hgrow="ALWAYS" />
+                              <Label styleClass="modal-label" text="Mã HĐ:" />
+                              <TextField fx:id="txtInvoiceId" alignment="CENTER" editable="false" prefHeight="28.0" prefWidth="64.0" styleClass="pos-doc-id" />
+                           </children>
+                        </HBox>
+
+                        <Region styleClass="pos-divider" />
+
+                        <GridPane hgap="8.0" vgap="8.0">
+                           <columnConstraints>
+                              <ColumnConstraints halignment="LEFT" minWidth="82.0" prefWidth="86.0" />
+                              <ColumnConstraints hgrow="ALWAYS" />
+                              <ColumnConstraints halignment="RIGHT" minWidth="36.0" prefWidth="36.0" />
+                           </columnConstraints>
+                           <rowConstraints>
+                              <RowConstraints />
+                              <RowConstraints />
+                              <RowConstraints />
+                           </rowConstraints>
+                           <children>
+                              <Label styleClass="modal-label" text="Nhân viên" />
+                              <TextField fx:id="txtEmployeeFullName" editable="false" prefHeight="34.0" styleClass="modal-readonly-field" GridPane.columnIndex="1" GridPane.columnSpan="2" />
+
+                              <Label styleClass="modal-label" text="Khách hàng" GridPane.rowIndex="1" />
+                              <TextField fx:id="txtCustomerName" editable="false" prefHeight="34.0" styleClass="modal-readonly-field" text="Chọn khách..." GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                              <Button fx:id="btnGetCusInfo" mnemonicParsing="false" styleClass="btn-secondary, pos-picker-btn" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                                 <graphic>
+                                    <FontAwesomeIcon fill="#0D7377" glyphName="USER_PLUS" size="1.05em" />
+                                 </graphic>
+                              </Button>
+
+                              <Label styleClass="modal-label" text="Khuyến mãi" GridPane.rowIndex="2" />
+                              <TextField fx:id="txtCodeDiscount" editable="false" prefHeight="34.0" styleClass="modal-readonly-field" text="Chọn khuyến mãi..." GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                              <Button fx:id="btnGetDiscount" mnemonicParsing="false" styleClass="btn-secondary, pos-picker-btn" GridPane.columnIndex="2" GridPane.rowIndex="2">
+                                 <graphic>
+                                    <FontAwesomeIcon fill="#0D7377" glyphName="TAG" size="1.05em" />
+                                 </graphic>
+                              </Button>
+                           </children>
+                        </GridPane>
+
+                        <TableView fx:id="tbvDetailInvoiceProduct" minHeight="160.0" styleClass="app-table" VBox.vgrow="ALWAYS">
+                           <columns>
+                              <TableColumn fx:id="tlb_col_index" minWidth="55.0" prefWidth="58.0" text="Mã" />
+                              <TableColumn fx:id="tlb_col_productName" minWidth="160.0" prefWidth="175.0" text="Tên sản phẩm" />
+                              <TableColumn fx:id="tlb_col_quantity" minWidth="52.0" prefWidth="56.0" text="SL" />
+                              <TableColumn fx:id="tlb_col_price" minWidth="95.0" prefWidth="105.0" text="Đơn giá" />
+                              <TableColumn fx:id="tlb_col_totalPrice" minWidth="105.0" prefWidth="115.0" text="Thành tiền" />
+                           </columns>
+                           <columnResizePolicy>
+                              <TableView fx:constant="UNCONSTRAINED_RESIZE_POLICY" />
+                           </columnResizePolicy>
+                        </TableView>
+
+                        <VBox spacing="6.0" styleClass="pos-summary-box">
+                           <children>
+                              <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                 <children>
+                                    <Label styleClass="pos-summary-label" text="Tạm tính" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <TextField fx:id="lbTotalInvoicePrice" alignment="CENTER_RIGHT" editable="false" prefWidth="190.0" styleClass="pos-summary-value" text="0 VNĐ" />
+                                 </children>
+                              </HBox>
+                              <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                 <children>
+                                    <Label styleClass="pos-summary-label" text="Giảm giá" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <TextField fx:id="lbDiscountPrice" alignment="CENTER_RIGHT" editable="false" prefWidth="190.0" styleClass="pos-summary-discount" text="0 VNĐ" />
+                                 </children>
+                              </HBox>
+                              <Region styleClass="pos-divider" />
+                              <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                 <children>
+                                    <Label styleClass="pos-summary-total-label" text="TỔNG CỘNG" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <TextField fx:id="lbFinalTotalInvoicePrice" alignment="CENTER_RIGHT" editable="false" prefWidth="210.0" styleClass="pos-summary-total" text="0 VNĐ" />
+                                 </children>
+                              </HBox>
+                           </children>
                         </VBox>
-                    </children>
-                </HBox>
-            </center>
-        </BorderPane>
-    </children>
+
+                        <VBox spacing="8.0">
+                           <children>
+                              <HBox spacing="10.0">
+                                 <children>
+                                    <Button fx:id="btnInvoiceListProductClear" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="36.0" styleClass="btn-neutral" text="Bán mới" HBox.hgrow="ALWAYS">
+                                       <graphic>
+                                          <FontAwesomeIcon fill="#4A6062" glyphName="FILE_ALT" size="1.0em" />
+                                       </graphic>
+                                    </Button>
+                                    <Button fx:id="btnInvoiceListProductRemove" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="36.0" styleClass="btn-danger" text="Xóa sản phẩm" HBox.hgrow="ALWAYS">
+                                       <graphic>
+                                          <FontAwesomeIcon fill="#DC2626" glyphName="TRASH" size="1.0em" />
+                                       </graphic>
+                                    </Button>
+                                 </children>
+                              </HBox>
+                              <Button fx:id="btnSubmitInvoice" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="42.0" styleClass="btn-primary" text="THANH TOÁN">
+                                 <graphic>
+                                    <FontAwesomeIcon fill="WHITE" glyphName="CHECK_CIRCLE" size="1.25em" />
+                                 </graphic>
+                              </Button>
+                           </children>
+                        </VBox>
+                     </children>
+                  </VBox>
+               </children>
+            </HBox>
+         </center>
+      </BorderPane>
+
+      <fx:include fx:id="loadingOverlay" source="LoadingOverlay.fxml" visible="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
+   </children>
 </AnchorPane>

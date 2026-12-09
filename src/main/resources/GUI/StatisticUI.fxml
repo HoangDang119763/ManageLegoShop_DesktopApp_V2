@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.legoshop.ui.component.PageHeader?>
 <?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.chart.BarChart?>
 <?import javafx.scene.chart.CategoryAxis?>
 <?import javafx.scene.chart.LineChart?>
@@ -16,642 +18,787 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
-<AnchorPane xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.legoshop.controller.StatisticController"
-            stylesheets="@../css/base.css"
-            AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0"
-            AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+<AnchorPane styleClass="app-canvas" stylesheets="@../css/base.css" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.legoshop.controller.StatisticController">
     <children>
-        <VBox spacing="10.0"
-              style="-fx-padding: 14 18 0 18; -fx-background-color: #f8f9fa;"
-              AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0"
-              AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+        <VBox spacing="12.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+            <padding>
+                <Insets bottom="14.0" left="18.0" right="18.0" top="14.0" />
+            </padding>
+            <children>
+                <PageHeader subtitle="Theo dõi doanh thu, chi phí nhập hàng, lợi nhuận và doanh số sản phẩm theo kỳ" title="Thống kê &amp; Báo cáo" />
 
-            <!-- Tiêu đề -->
-            <Label text="Thống kê doanh thu – doanh số" textFill="#006A71"
-                   style="-fx-font-size: 20px; -fx-font-weight: bold;">
-                <font><Font name="Arial Bold" size="20.0"/></font>
-            </Label>
+                <!-- Bộ lọc dùng chung -->
+                <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="filter-bar">
+                    <children>
+                        <Label styleClass="form-label" text="Từ ngày" />
+                        <TextField fx:id="fromDate" prefWidth="122.0" promptText="dd/MM/yyyy" styleClass="app-input" />
+                        <Label styleClass="form-label" text="Đến ngày" />
+                        <TextField fx:id="toDate" prefWidth="122.0" promptText="dd/MM/yyyy" styleClass="app-input" />
+                        <Label styleClass="form-label" text="Xem theo" />
+                        <ComboBox fx:id="viewByCombo" prefWidth="130.0" styleClass="app-combo" />
+                        <Button fx:id="btnFilter" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="Lọc dữ liệu">
+                            <graphic>
+                                <FontAwesomeIcon fill="WHITE" glyphName="SEARCH" size="1.0em" />
+                            </graphic>
+                        </Button>
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnRefresh" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Làm mới">
+                            <graphic>
+                                <FontAwesomeIcon fill="#4A6062" glyphName="REFRESH" size="1.0em" />
+                            </graphic>
+                        </Button>
+                    </children>
+                </HBox>
 
-            <!-- Bộ lọc dùng chung -->
-            <HBox alignment="CENTER_LEFT" spacing="10.0"
-                  style="-fx-background-color: white; -fx-padding: 8 14 8 14;
-                         -fx-background-radius: 8; -fx-border-color: #e0e0e0;
-                         -fx-border-radius: 8; -fx-border-width: 1;">
-                <Label text="Từ ngày" textFill="#006A71"
-                       style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                <TextField fx:id="fromDate" prefWidth="110.0" style="-fx-font-size: 13px;"
-                           promptText="dd/MM/yyyy"/>
-                <Label text="Đến ngày" textFill="#006A71"
-                       style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                <TextField fx:id="toDate" prefWidth="110.0" style="-fx-font-size: 13px;"
-                           promptText="dd/MM/yyyy"/>
-                <Label text="Xem theo" textFill="#006A71"
-                       style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                <ComboBox fx:id="viewByCombo" prefWidth="100.0" style="-fx-font-size: 13px;"/>
-                <Button fx:id="btnFilter" mnemonicParsing="false"
-                        prefHeight="30.0" prefWidth="100.0"
-                        styleClass="action-btn" stylesheets="@../css/base.css" text="Lọc">
-                    <font><Font size="13.0"/></font>
-                    <graphic><FontAwesomeIcon glyphName="SEARCH" styleClass="action-icon"/></graphic>
-                </Button>
-                <Button fx:id="btnRefresh" mnemonicParsing="false"
-                        prefHeight="30.0" prefWidth="110.0"
-                        styleClass="action-btn" stylesheets="@../css/base.css" text="Làm mới">
-                    <font><Font size="13.0"/></font>
-                    <graphic><FontAwesomeIcon glyphName="REFRESH" styleClass="action-icon"/></graphic>
-                </Button>
-            </HBox>
+                <!-- TabPane -->
+                <TabPane styleClass="app-tab-pane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+                    <tabs>
+                        <!-- ══════════ Tab 1: Tổng quan ══════════ -->
+                        <Tab text="Tổng quan">
+                            <content>
+                                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="stat-scroll">
+                                    <content>
+                                        <VBox spacing="14.0">
+                                            <padding>
+                                                <Insets bottom="16.0" left="2.0" right="6.0" top="8.0" />
+                                            </padding>
+                                            <children>
+                                                <!-- 5 KPI Cards trên 1 hàng cân đối -->
+                                                <HBox spacing="12.0">
+                                                    <children>
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-teal" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Tổng doanh thu" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-teal">
+                                                                            <children><FontAwesomeIcon fill="#0D7377" glyphName="LINE_CHART" size="1.1em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblOverviewRevenue" styleClass="stat-kpi-value" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Hóa đơn hoàn thành" />
+                                                            </children>
+                                                        </VBox>
 
-            <!-- TabPane -->
-            <TabPane tabClosingPolicy="UNAVAILABLE"
-                     style="-fx-background-color: white;"
-                     VBox.vgrow="ALWAYS">
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-danger" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Tổng chi phí" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-danger">
+                                                                            <children><FontAwesomeIcon fill="#DC2626" glyphName="SHOPPING_CART" size="1.1em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblOverviewCost" styleClass="stat-kpi-value, stat-kpi-value-danger" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Chi phí trong kỳ" />
+                                                            </children>
+                                                        </VBox>
 
-                <!-- ══════════ Tab 1: Tổng quan ══════════ -->
-                <Tab text="Tổng quan">
-                    <content>
-                        <AnchorPane>
-                            <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
-                                        AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
-                                        AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0"
-                                        style="-fx-background-color: white; -fx-background: white;">
-                                <content>
-                                    <VBox spacing="14.0"
-                                          style="-fx-padding: 14 12 18 12; -fx-background-color: white;">
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-success" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Lợi nhuận" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-success">
+                                                                            <children><FontAwesomeIcon fill="#059669" glyphName="MONEY" size="1.1em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblOverviewProfit" styleClass="stat-kpi-value, stat-kpi-value-success" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Doanh thu – chi phí" />
+                                                            </children>
+                                                        </VBox>
 
-                                        <!-- KPI Cards – Hàng 1 -->
-                                        <HBox alignment="CENTER_LEFT" spacing="14.0">
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="190.0" minHeight="90.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #9ACBD0; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 12;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 5, 0, 0, 2);">
-                                                <Label text="Tổng doanh thu" textFill="#006A71"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblOverviewRevenue" text="—" textFill="#1F7D84"
-                                                       style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-                                                <Label text="trong kỳ" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="190.0" minHeight="90.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #e57373; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 12;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 5, 0, 0, 2);">
-                                                <Label text="Tổng chi phí" textFill="#c62828"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblOverviewCost" text="—" textFill="#e53935"
-                                                       style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-                                                <Label text="nhập hàng" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="190.0" minHeight="90.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #81C784; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 12;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 5, 0, 0, 2);">
-                                                <Label text="Lợi nhuận" textFill="#2e7d32"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblOverviewProfit" text="—" textFill="#4CAF50"
-                                                       style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-                                                <Label text="trong kỳ" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="160.0" minHeight="90.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #9ACBD0; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 12;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 5, 0, 0, 2);">
-                                                <Label text="Số hóa đơn" textFill="#006A71"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblOverviewInvoiceCount" text="—" textFill="#1F7D84"
-                                                       style="-fx-font-size: 26px; -fx-font-weight: bold;"/>
-                                                <Label text="hóa đơn" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                        </HBox>
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-amber" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Tiền nhập hàng" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-amber">
+                                                                            <children><FontAwesomeIcon fill="#D97706" glyphName="TRUCK" size="1.1em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblOverviewImportCost" styleClass="stat-kpi-value, stat-kpi-value-amber" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Tổng giá trị nhập kho" />
+                                                            </children>
+                                                        </VBox>
 
-                                        <!-- KPI Cards – Hàng 2: Chi tiết chi phí -->
-                                        <HBox alignment="CENTER_LEFT" spacing="14.0">
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="230.0" minHeight="78.0"
-                                                  style="-fx-background-color: #fff8f8; -fx-background-radius: 10;
-                                                         -fx-border-color: #FFAB91; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 10;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.07), 4, 0, 0, 2);">
-                                                <Label text="Tổng tiền nhập hàng" textFill="#BF360C"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblOverviewImportCost" text="—" textFill="#E64A19"
-                                                       style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
-                                                <Label text="chi phí nhập hàng" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                        </HBox>
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-teal" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Số hóa đơn" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-teal">
+                                                                            <children><FontAwesomeIcon fill="#0D7377" glyphName="FILE_TEXT_ALT" size="1.1em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblOverviewInvoiceCount" styleClass="stat-kpi-value" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Đơn đã thanh toán" />
+                                                            </children>
+                                                        </VBox>
+                                                    </children>
+                                                </HBox>
 
-                                        <!-- LineChart: Doanh thu vs Chi nhập hàng -->
-                                        <VBox spacing="5.0">
-                                            <Label text="Xu hướng doanh thu – chi phí theo kỳ" textFill="#006A71"
-                                                   style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                                            <LineChart fx:id="overviewTrendChart"
-                                                       prefHeight="260.0" minHeight="260.0" maxHeight="260.0"
-                                                       animated="false"
-                                                       style="-fx-background-color: transparent;">
-                                                <xAxis><CategoryAxis/></xAxis>
-                                                <yAxis><NumberAxis label="Triệu đồng"/></yAxis>
-                                            </LineChart>
+                                                <!-- 2 Biểu đồ đặt cạnh nhau -->
+                                                <HBox spacing="14.0">
+                                                    <children>
+                                                        <VBox spacing="8.0" styleClass="stat-chart-card" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                                    <children>
+                                                                        <FontAwesomeIcon fill="#0D7377" glyphName="AREA_CHART" size="1.15em" />
+                                                                        <Label styleClass="stat-chart-title" text="Xu hướng doanh thu – chi phí theo kỳ" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <Label styleClass="stat-unit-pill" text="Triệu đồng" />
+                                                                    </children>
+                                                                </HBox>
+                                                                <LineChart fx:id="overviewTrendChart" animated="false" maxHeight="300.0" minHeight="300.0" prefHeight="300.0" styleClass="stat-chart">
+                                                                    <xAxis><CategoryAxis /></xAxis>
+                                                                    <yAxis><NumberAxis label="Triệu đồng" /></yAxis>
+                                                                </LineChart>
+                                                            </children>
+                                                        </VBox>
+
+                                                        <VBox spacing="8.0" styleClass="stat-chart-card" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                                    <children>
+                                                                        <FontAwesomeIcon fill="#0D7377" glyphName="BAR_CHART" size="1.15em" />
+                                                                        <Label styleClass="stat-chart-title" text="Doanh thu theo danh mục" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <Label styleClass="stat-unit-pill" text="Triệu đồng" />
+                                                                    </children>
+                                                                </HBox>
+                                                                <BarChart fx:id="overviewCategoryChart" animated="false" barGap="4.0" categoryGap="16.0" legendVisible="false" maxHeight="300.0" minHeight="300.0" prefHeight="300.0" styleClass="stat-chart">
+                                                                    <xAxis><CategoryAxis /></xAxis>
+                                                                    <yAxis><NumberAxis label="Triệu đồng" /></yAxis>
+                                                                </BarChart>
+                                                            </children>
+                                                        </VBox>
+                                                    </children>
+                                                </HBox>
+                                            </children>
                                         </VBox>
+                                    </content>
+                                </ScrollPane>
+                            </content>
+                        </Tab>
 
-                                        <!-- BarChart: Doanh thu theo danh mục -->
-                                        <VBox spacing="5.0">
-                                            <Label text="Doanh thu theo danh mục sản phẩm" textFill="#006A71"
-                                                   style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                                            <BarChart fx:id="overviewCategoryChart"
-                                                      prefHeight="240.0" minHeight="240.0" maxHeight="240.0"
-                                                      animated="false" legendVisible="false"
-                                                      categoryGap="14.0" barGap="4.0"
-                                                      style="-fx-background-color: transparent;">
-                                                <xAxis><CategoryAxis/></xAxis>
-                                                <yAxis><NumberAxis label="Triệu đồng"/></yAxis>
-                                            </BarChart>
+                        <!-- ══════════ Tab 2: Doanh thu ══════════ -->
+                        <Tab text="Doanh thu">
+                            <content>
+                                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="stat-scroll">
+                                    <content>
+                                        <VBox spacing="14.0">
+                                            <padding>
+                                                <Insets bottom="16.0" left="2.0" right="6.0" top="8.0" />
+                                            </padding>
+                                            <children>
+                                                <HBox spacing="12.0">
+                                                    <children>
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-teal" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Tổng doanh thu" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-teal">
+                                                                            <children><FontAwesomeIcon fill="#0D7377" glyphName="LINE_CHART" size="1.1em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblTotalRevenue" styleClass="stat-kpi-value" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Hóa đơn hoàn thành" />
+                                                            </children>
+                                                        </VBox>
+
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-teal" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Số hóa đơn" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-teal">
+                                                                            <children><FontAwesomeIcon fill="#0D7377" glyphName="FILE_TEXT_ALT" size="1.1em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblTotalInvoices" styleClass="stat-kpi-value" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Hóa đơn hoàn thành" />
+                                                            </children>
+                                                        </VBox>
+
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-amber" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Trung bình / hóa đơn" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-amber">
+                                                                            <children><FontAwesomeIcon fill="#D97706" glyphName="CALCULATOR" size="1.05em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblAvgInvoice" styleClass="stat-kpi-value, stat-kpi-value-amber" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Giá trị trung bình mỗi đơn" />
+                                                            </children>
+                                                        </VBox>
+                                                    </children>
+                                                </HBox>
+
+                                                <HBox spacing="14.0">
+                                                    <children>
+                                                        <VBox spacing="8.0" styleClass="stat-chart-card" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                                    <children>
+                                                                        <FontAwesomeIcon fill="#0D7377" glyphName="LINE_CHART" size="1.15em" />
+                                                                        <Label styleClass="stat-chart-title" text="Doanh thu theo thời gian" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <Label styleClass="stat-unit-pill" text="Triệu đồng" />
+                                                                    </children>
+                                                                </HBox>
+                                                                <LineChart fx:id="revenueLineChart" animated="false" legendVisible="false" maxHeight="260.0" minHeight="260.0" prefHeight="260.0" styleClass="stat-chart">
+                                                                    <xAxis><CategoryAxis /></xAxis>
+                                                                    <yAxis><NumberAxis label="Triệu đồng" /></yAxis>
+                                                                </LineChart>
+                                                            </children>
+                                                        </VBox>
+
+                                                        <VBox spacing="8.0" styleClass="stat-chart-card" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                                    <children>
+                                                                        <FontAwesomeIcon fill="#0D7377" glyphName="BAR_CHART" size="1.15em" />
+                                                                        <Label styleClass="stat-chart-title" text="Doanh thu theo danh mục" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <Label styleClass="stat-unit-pill" text="Triệu đồng" />
+                                                                    </children>
+                                                                </HBox>
+                                                                <BarChart fx:id="revenueCategoryChart" animated="false" barGap="4.0" categoryGap="16.0" legendVisible="false" maxHeight="260.0" minHeight="260.0" prefHeight="260.0" styleClass="stat-chart">
+                                                                    <xAxis><CategoryAxis /></xAxis>
+                                                                    <yAxis><NumberAxis label="Triệu đồng" /></yAxis>
+                                                                </BarChart>
+                                                            </children>
+                                                        </VBox>
+                                                    </children>
+                                                </HBox>
+
+                                                <VBox spacing="10.0" styleClass="stat-chart-card">
+                                                    <children>
+                                                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                            <children>
+                                                                <FontAwesomeIcon fill="#0D7377" glyphName="TABLE" size="1.1em" />
+                                                                <Label styleClass="stat-chart-title" text="Chi tiết doanh thu theo kỳ" />
+                                                            </children>
+                                                        </HBox>
+                                                        <TableView fx:id="tblRevenue" prefHeight="230.0" styleClass="app-table">
+                                                            <columns>
+                                                                <TableColumn fx:id="colRevPeriod" prefWidth="200.0" styleClass="col-center" text="Kỳ" />
+                                                                <TableColumn fx:id="colRevAmount" prefWidth="240.0" styleClass="col-right" text="Doanh thu" />
+                                                                <TableColumn fx:id="colRevCount" prefWidth="160.0" styleClass="col-center" text="Số hóa đơn" />
+                                                            </columns>
+                                                        </TableView>
+                                                    </children>
+                                                </VBox>
+                                            </children>
                                         </VBox>
+                                    </content>
+                                </ScrollPane>
+                            </content>
+                        </Tab>
 
-                                    </VBox>
-                                </content>
-                            </ScrollPane>
-                        </AnchorPane>
-                    </content>
-                </Tab>
+                        <!-- ══════════ Tab 3: Chi ══════════ -->
+                        <Tab text="Chi">
+                            <content>
+                                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="stat-scroll">
+                                    <content>
+                                        <VBox spacing="14.0">
+                                            <padding>
+                                                <Insets bottom="16.0" left="2.0" right="6.0" top="8.0" />
+                                            </padding>
+                                            <children>
+                                                <HBox spacing="12.0">
+                                                    <children>
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-danger" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Tổng chi phí" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-danger">
+                                                                            <children><FontAwesomeIcon fill="#DC2626" glyphName="SHOPPING_CART" size="1.1em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblTotalCost" styleClass="stat-kpi-value, stat-kpi-value-danger" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Tổng chi trong kỳ" />
+                                                            </children>
+                                                        </VBox>
 
-                <!-- ══════════ Tab 2: Doanh thu ══════════ -->
-                <Tab text="Doanh thu">
-                    <content>
-                        <AnchorPane>
-                            <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
-                                        AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
-                                        AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0"
-                                        style="-fx-background-color: white; -fx-background: white;">
-                                <content>
-                                    <VBox spacing="14.0"
-                                          style="-fx-padding: 14 12 18 12; -fx-background-color: white;">
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-amber" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Chi nhập hàng" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-amber">
+                                                                            <children><FontAwesomeIcon fill="#D97706" glyphName="TRUCK" size="1.1em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblImportCost" styleClass="stat-kpi-value, stat-kpi-value-amber" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Tổng giá trị phiếu nhập" />
+                                                            </children>
+                                                        </VBox>
 
-                                        <!-- KPI Cards -->
-                                        <HBox alignment="CENTER_LEFT" spacing="14.0">
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="220.0" minHeight="90.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #9ACBD0; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 12;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 5, 0, 0, 2);">
-                                                <Label text="Tổng doanh thu" textFill="#006A71"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblTotalRevenue" text="—" textFill="#1F7D84"
-                                                       style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-                                                <Label text="(hóa đơn hoàn thành)" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="175.0" minHeight="90.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #9ACBD0; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 12;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 5, 0, 0, 2);">
-                                                <Label text="Số hóa đơn" textFill="#006A71"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblTotalInvoices" text="—" textFill="#1F7D84"
-                                                       style="-fx-font-size: 26px; -fx-font-weight: bold;"/>
-                                                <Label text="hóa đơn hoàn thành" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="220.0" minHeight="90.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #9ACBD0; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 12;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 5, 0, 0, 2);">
-                                                <Label text="Trung bình / hóa đơn" textFill="#006A71"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblAvgInvoice" text="—" textFill="#1F7D84"
-                                                       style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-                                                <Label text="trên mỗi hóa đơn" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                        </HBox>
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-teal" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Số phiếu nhập" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-teal">
+                                                                            <children><FontAwesomeIcon fill="#0D7377" glyphName="ARCHIVE" size="1.05em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblImportCount" styleClass="stat-kpi-value" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Phiếu nhập đã duyệt" />
+                                                            </children>
+                                                        </VBox>
+                                                    </children>
+                                                </HBox>
 
-                                        <!-- LineChart: Doanh thu theo thời gian -->
-                                        <VBox spacing="5.0">
-                                            <Label text="Doanh thu theo thời gian" textFill="#006A71"
-                                                   style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                                            <LineChart fx:id="revenueLineChart"
-                                                       prefHeight="260.0" minHeight="260.0" maxHeight="260.0"
-                                                       animated="false" legendVisible="false"
-                                                       style="-fx-background-color: transparent;">
-                                                <xAxis><CategoryAxis/></xAxis>
-                                                <yAxis><NumberAxis label="Triệu đồng"/></yAxis>
-                                            </LineChart>
+                                                <HBox spacing="14.0">
+                                                    <children>
+                                                        <VBox spacing="8.0" styleClass="stat-chart-card" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                                    <children>
+                                                                        <FontAwesomeIcon fill="#DC2626" glyphName="BAR_CHART" size="1.15em" />
+                                                                        <Label styleClass="stat-chart-title" text="Chi phí nhập hàng theo thời gian" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <Label styleClass="stat-unit-pill" text="Triệu đồng" />
+                                                                    </children>
+                                                                </HBox>
+                                                                <BarChart fx:id="costTimelineChart" animated="false" barGap="4.0" categoryGap="14.0" maxHeight="260.0" minHeight="260.0" prefHeight="260.0" styleClass="stat-chart, stat-chart-danger">
+                                                                    <xAxis><CategoryAxis /></xAxis>
+                                                                    <yAxis><NumberAxis label="Triệu đồng" /></yAxis>
+                                                                </BarChart>
+                                                            </children>
+                                                        </VBox>
+
+                                                        <VBox spacing="8.0" styleClass="stat-chart-card" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                                    <children>
+                                                                        <FontAwesomeIcon fill="#0D7377" glyphName="TRUCK" size="1.15em" />
+                                                                        <Label styleClass="stat-chart-title" text="Chi nhập theo nhà cung cấp (Top 10)" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <Label styleClass="stat-unit-pill" text="Triệu đồng" />
+                                                                    </children>
+                                                                </HBox>
+                                                                <BarChart fx:id="supplierCostChart" animated="false" barGap="4.0" categoryGap="18.0" legendVisible="false" maxHeight="260.0" minHeight="260.0" prefHeight="260.0" styleClass="stat-chart">
+                                                                    <xAxis><CategoryAxis /></xAxis>
+                                                                    <yAxis><NumberAxis label="Triệu đồng" /></yAxis>
+                                                                </BarChart>
+                                                            </children>
+                                                        </VBox>
+                                                    </children>
+                                                </HBox>
+
+                                                <VBox spacing="10.0" styleClass="stat-chart-card">
+                                                    <children>
+                                                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                            <children>
+                                                                <FontAwesomeIcon fill="#0D7377" glyphName="TABLE" size="1.1em" />
+                                                                <Label styleClass="stat-chart-title" text="Chi tiết chi phí theo tháng" />
+                                                            </children>
+                                                        </HBox>
+                                                        <TableView fx:id="tblCost" prefHeight="230.0" styleClass="app-table">
+                                                            <columns>
+                                                                <TableColumn fx:id="colCostPeriod" prefWidth="160.0" styleClass="col-center" text="Tháng" />
+                                                                <TableColumn fx:id="colCostImport" prefWidth="220.0" styleClass="col-right" text="Chi nhập hàng" />
+                                                                <TableColumn fx:id="colCostTotal" prefWidth="220.0" styleClass="col-right" text="Tổng chi" />
+                                                            </columns>
+                                                        </TableView>
+                                                    </children>
+                                                </VBox>
+                                            </children>
                                         </VBox>
+                                    </content>
+                                </ScrollPane>
+                            </content>
+                        </Tab>
 
-                                        <!-- BarChart: Doanh thu theo danh mục -->
-                                        <VBox spacing="5.0">
-                                            <Label text="Doanh thu theo danh mục" textFill="#006A71"
-                                                   style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                                            <BarChart fx:id="revenueCategoryChart"
-                                                      prefHeight="220.0" minHeight="220.0" maxHeight="220.0"
-                                                      animated="false" legendVisible="false"
-                                                      categoryGap="14.0" barGap="4.0"
-                                                      style="-fx-background-color: transparent;">
-                                                <xAxis><CategoryAxis/></xAxis>
-                                                <yAxis><NumberAxis label="Triệu đồng"/></yAxis>
-                                            </BarChart>
+                        <!-- ══════════ Tab 4: Lợi nhuận ══════════ -->
+                        <Tab text="Lợi nhuận">
+                            <content>
+                                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="stat-scroll">
+                                    <content>
+                                        <VBox spacing="14.0">
+                                            <padding>
+                                                <Insets bottom="16.0" left="2.0" right="6.0" top="8.0" />
+                                            </padding>
+                                            <children>
+                                                <HBox spacing="12.0">
+                                                    <children>
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-teal" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Tổng doanh thu" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-teal">
+                                                                            <children><FontAwesomeIcon fill="#0D7377" glyphName="LINE_CHART" size="1.1em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblProfitRevenue" styleClass="stat-kpi-value" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Doanh thu trong kỳ" />
+                                                            </children>
+                                                        </VBox>
+
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-danger" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Tổng chi phí" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-danger">
+                                                                            <children><FontAwesomeIcon fill="#DC2626" glyphName="SHOPPING_CART" size="1.1em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblProfitCost" styleClass="stat-kpi-value, stat-kpi-value-danger" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Chi phí nhập hàng" />
+                                                            </children>
+                                                        </VBox>
+
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-success" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Lợi nhuận" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-success">
+                                                                            <children><FontAwesomeIcon fill="#059669" glyphName="MONEY" size="1.1em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblProfitAmount" styleClass="stat-kpi-value, stat-kpi-value-success" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Doanh thu – chi phí" />
+                                                            </children>
+                                                        </VBox>
+
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-success" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Tỷ lệ lợi nhuận" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-success">
+                                                                            <children><FontAwesomeIcon fill="#059669" glyphName="PERCENT" size="1.0em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblProfitRate" styleClass="stat-kpi-value, stat-kpi-value-success" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Biên lợi nhuận / doanh thu" />
+                                                            </children>
+                                                        </VBox>
+                                                    </children>
+                                                </HBox>
+
+                                                <VBox spacing="8.0" styleClass="stat-chart-card">
+                                                    <children>
+                                                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                            <children>
+                                                                <FontAwesomeIcon fill="#0D7377" glyphName="LINE_CHART" size="1.15em" />
+                                                                <Label styleClass="stat-chart-title" text="Xu hướng doanh thu – chi phí – lợi nhuận theo tháng" />
+                                                                <Region HBox.hgrow="ALWAYS" />
+                                                                <Label styleClass="stat-unit-pill" text="Triệu đồng" />
+                                                            </children>
+                                                        </HBox>
+                                                        <LineChart fx:id="profitLineChart" animated="false" maxHeight="280.0" minHeight="280.0" prefHeight="280.0" styleClass="stat-chart">
+                                                            <xAxis><CategoryAxis /></xAxis>
+                                                            <yAxis><NumberAxis label="Triệu đồng" /></yAxis>
+                                                        </LineChart>
+                                                    </children>
+                                                </VBox>
+
+                                                <VBox spacing="10.0" styleClass="stat-chart-card">
+                                                    <children>
+                                                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                            <children>
+                                                                <FontAwesomeIcon fill="#0D7377" glyphName="TABLE" size="1.1em" />
+                                                                <Label styleClass="stat-chart-title" text="Chi tiết lợi nhuận theo tháng" />
+                                                            </children>
+                                                        </HBox>
+                                                        <TableView fx:id="tblProfit" prefHeight="250.0" styleClass="app-table">
+                                                            <columns>
+                                                                <TableColumn fx:id="colProfitPeriod" prefWidth="110.0" styleClass="col-center" text="Tháng" />
+                                                                <TableColumn fx:id="colProfitRevenue" prefWidth="170.0" styleClass="col-right" text="Doanh thu" />
+                                                                <TableColumn fx:id="colProfitCost" prefWidth="170.0" styleClass="col-right" text="Tổng chi" />
+                                                                <TableColumn fx:id="colProfitAmount" prefWidth="170.0" styleClass="col-right" text="Lợi nhuận" />
+                                                                <TableColumn fx:id="colProfitRate" prefWidth="100.0" styleClass="col-center" text="Tỷ lệ %" />
+                                                            </columns>
+                                                        </TableView>
+                                                    </children>
+                                                </VBox>
+                                            </children>
                                         </VBox>
+                                    </content>
+                                </ScrollPane>
+                            </content>
+                        </Tab>
 
-                                        <!-- TableView -->
-                                        <VBox spacing="6.0">
-                                            <Label text="Chi tiết doanh thu theo kỳ" textFill="#006A71"
-                                                   style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                                            <TableView fx:id="tblRevenue" prefHeight="230.0"
-                                                       styleClass="table-view" stylesheets="@../css/base.css">
-                                                <columns>
-                                                    <TableColumn fx:id="colRevPeriod" text="Kỳ" prefWidth="180.0"/>
-                                                    <TableColumn fx:id="colRevAmount" text="Doanh thu" prefWidth="220.0"/>
-                                                    <TableColumn fx:id="colRevCount" text="Số hóa đơn" prefWidth="140.0"/>
-                                                </columns>
-                                            </TableView>
+                        <!-- ══════════ Tab 5: Doanh số ══════════ -->
+                        <Tab text="Doanh số">
+                            <content>
+                                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="stat-scroll">
+                                    <content>
+                                        <VBox spacing="14.0">
+                                            <padding>
+                                                <Insets bottom="16.0" left="2.0" right="6.0" top="8.0" />
+                                            </padding>
+                                            <children>
+                                                <HBox spacing="12.0">
+                                                    <children>
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-teal" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Tổng số lượng bán" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-teal">
+                                                                            <children><FontAwesomeIcon fill="#0D7377" glyphName="CUBES" size="1.1em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblTotalQuantity" styleClass="stat-kpi-value" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Sản phẩm đã bán" />
+                                                            </children>
+                                                        </VBox>
+
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-success" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Số loại sản phẩm" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-success">
+                                                                            <children><FontAwesomeIcon fill="#059669" glyphName="TAGS" size="1.1em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblProductCount" styleClass="stat-kpi-value, stat-kpi-value-success" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Sản phẩm phát sinh doanh số" />
+                                                            </children>
+                                                        </VBox>
+
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-amber" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="SL trung bình / loại" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-amber">
+                                                                            <children><FontAwesomeIcon fill="#D97706" glyphName="CALCULATOR" size="1.05em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblAvgQuantity" styleClass="stat-kpi-value, stat-kpi-value-amber" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Sản phẩm / mã hàng" />
+                                                            </children>
+                                                        </VBox>
+                                                    </children>
+                                                </HBox>
+
+                                                <HBox spacing="14.0">
+                                                    <children>
+                                                        <VBox spacing="8.0" styleClass="stat-chart-card" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                                    <children>
+                                                                        <FontAwesomeIcon fill="#0D7377" glyphName="BAR_CHART" size="1.15em" />
+                                                                        <Label styleClass="stat-chart-title" text="Doanh số theo danh mục" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <Label styleClass="stat-unit-pill" text="Số lượng" />
+                                                                    </children>
+                                                                </HBox>
+                                                                <BarChart fx:id="salesCategoryChart" animated="false" barGap="4.0" categoryGap="16.0" legendVisible="false" maxHeight="250.0" minHeight="250.0" prefHeight="250.0" styleClass="stat-chart">
+                                                                    <xAxis><CategoryAxis /></xAxis>
+                                                                    <yAxis><NumberAxis label="Số lượng" /></yAxis>
+                                                                </BarChart>
+                                                            </children>
+                                                        </VBox>
+
+                                                        <VBox spacing="8.0" styleClass="stat-chart-card" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                                    <children>
+                                                                        <FontAwesomeIcon fill="#059669" glyphName="TROPHY" size="1.15em" />
+                                                                        <Label styleClass="stat-chart-title" text="Top 10 sản phẩm bán chạy nhất" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <Label styleClass="stat-unit-pill" text="Số lượng" />
+                                                                    </children>
+                                                                </HBox>
+                                                                <BarChart fx:id="topProductChart" animated="false" barGap="4.0" categoryGap="16.0" legendVisible="false" maxHeight="250.0" minHeight="250.0" prefHeight="250.0" styleClass="stat-chart">
+                                                                    <xAxis><CategoryAxis /></xAxis>
+                                                                    <yAxis><NumberAxis label="Số lượng" /></yAxis>
+                                                                </BarChart>
+                                                            </children>
+                                                        </VBox>
+                                                    </children>
+                                                </HBox>
+
+                                                <VBox spacing="10.0" styleClass="stat-chart-card">
+                                                    <children>
+                                                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                                            <children>
+                                                                <FontAwesomeIcon fill="#0D7377" glyphName="TABLE" size="1.1em" />
+                                                                <Label styleClass="stat-chart-title" text="Chi tiết doanh số theo sản phẩm" />
+                                                            </children>
+                                                        </HBox>
+                                                        <TableView fx:id="tblSales" prefHeight="250.0" styleClass="app-table">
+                                                            <columns>
+                                                                <TableColumn fx:id="colSalesProduct" prefWidth="300.0" text="Sản phẩm" />
+                                                                <TableColumn fx:id="colSalesCategory" prefWidth="200.0" text="Danh mục" />
+                                                                <TableColumn fx:id="colSalesQuantity" prefWidth="150.0" styleClass="col-center" text="Số lượng bán" />
+                                                            </columns>
+                                                        </TableView>
+                                                    </children>
+                                                </VBox>
+                                            </children>
                                         </VBox>
+                                    </content>
+                                </ScrollPane>
+                            </content>
+                        </Tab>
 
-                                    </VBox>
-                                </content>
-                            </ScrollPane>
-                        </AnchorPane>
-                    </content>
-                </Tab>
+                        <!-- ══════════ Tab 6: Báo cáo ══════════ -->
+                        <Tab text="Báo cáo">
+                            <content>
+                                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="stat-scroll">
+                                    <content>
+                                        <VBox spacing="16.0">
+                                            <padding>
+                                                <Insets bottom="16.0" left="2.0" right="6.0" top="8.0" />
+                                            </padding>
+                                            <children>
+                                                <HBox spacing="12.0">
+                                                    <children>
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-teal" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Tổng doanh thu" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-teal">
+                                                                            <children><FontAwesomeIcon fill="#0D7377" glyphName="LINE_CHART" size="1.1em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblReportRevenue" styleClass="stat-kpi-value" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Hóa đơn hoàn thành" />
+                                                            </children>
+                                                        </VBox>
 
-                <!-- ══════════ Tab 3: Chi ══════════ -->
-                <Tab text="Chi">
-                    <content>
-                        <AnchorPane>
-                            <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
-                                        AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
-                                        AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0"
-                                        style="-fx-background-color: white; -fx-background: white;">
-                                <content>
-                                    <VBox spacing="14.0"
-                                          style="-fx-padding: 14 12 18 12; -fx-background-color: white;">
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-danger" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Tổng chi phí" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-danger">
+                                                                            <children><FontAwesomeIcon fill="#DC2626" glyphName="SHOPPING_CART" size="1.1em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblReportCost" styleClass="stat-kpi-value, stat-kpi-value-danger" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Chi phí nhập hàng" />
+                                                            </children>
+                                                        </VBox>
 
-                                        <!-- KPI Cards -->
-                                        <HBox alignment="CENTER_LEFT" spacing="14.0">
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="190.0" minHeight="90.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #e57373; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 12;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 5, 0, 0, 2);">
-                                                <Label text="Tổng chi phí" textFill="#c62828"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblTotalCost" text="—" textFill="#e53935"
-                                                       style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-                                                <Label text="nhập hàng" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="190.0" minHeight="90.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #e57373; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 12;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 5, 0, 0, 2);">
-                                                <Label text="Chi nhập hàng" textFill="#c62828"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblImportCost" text="—" textFill="#e53935"
-                                                       style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-                                                <Label text="tổng giá trị nhập" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="155.0" minHeight="90.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #9ACBD0; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 12;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 5, 0, 0, 2);">
-                                                <Label text="Số phiếu nhập" textFill="#006A71"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblImportCount" text="—" textFill="#1F7D84"
-                                                       style="-fx-font-size: 26px; -fx-font-weight: bold;"/>
-                                                <Label text="phiếu nhập hàng" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                        </HBox>
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-success" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Lợi nhuận" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-success">
+                                                                            <children><FontAwesomeIcon fill="#059669" glyphName="MONEY" size="1.1em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblReportProfit" styleClass="stat-kpi-value, stat-kpi-value-success" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Doanh thu – chi phí" />
+                                                            </children>
+                                                        </VBox>
 
-                                        <!-- BarChart: Chi theo thời gian (2 series) -->
-                                        <VBox spacing="5.0">
-                                            <Label text="Chi phí theo thời gian (nhập hàng)" textFill="#006A71"
-                                                   style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                                            <BarChart fx:id="costTimelineChart"
-                                                      prefHeight="260.0" minHeight="260.0" maxHeight="260.0"
-                                                      animated="false"
-                                                      categoryGap="10.0" barGap="3.0"
-                                                      style="-fx-background-color: transparent;">
-                                                <xAxis><CategoryAxis/></xAxis>
-                                                <yAxis><NumberAxis label="Triệu đồng"/></yAxis>
-                                            </BarChart>
+                                                        <VBox maxWidth="1.7976931348623157E308" spacing="6.0" styleClass="stat-kpi-card, stat-kpi-success" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <HBox alignment="CENTER_LEFT">
+                                                                    <children>
+                                                                        <Label styleClass="stat-kpi-title" text="Tỷ lệ lợi nhuận" />
+                                                                        <Region HBox.hgrow="ALWAYS" />
+                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-success">
+                                                                            <children><FontAwesomeIcon fill="#059669" glyphName="PERCENT" size="1.0em" /></children>
+                                                                        </StackPane>
+                                                                    </children>
+                                                                </HBox>
+                                                                <Label fx:id="lblReportRate" styleClass="stat-kpi-value, stat-kpi-value-success" text="—" />
+                                                                <Label styleClass="stat-kpi-sub" text="Biên lợi nhuận / doanh thu" />
+                                                            </children>
+                                                        </VBox>
+                                                    </children>
+                                                </HBox>
+
+                                                <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="stat-export-card">
+                                                    <children>
+                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-teal" style="-fx-min-width: 48px; -fx-pref-width: 48px; -fx-max-width: 48px; -fx-min-height: 48px; -fx-pref-height: 48px; -fx-max-height: 48px;">
+                                                            <children>
+                                                                <FontAwesomeIcon fill="#0D7377" glyphName="FILE_EXCEL_ALT" size="1.8em" />
+                                                            </children>
+                                                        </StackPane>
+                                                        <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                                            <children>
+                                                                <Label styleClass="section-title" text="Xuất báo cáo thống kê tổng hợp (.xlsx)" />
+                                                                <Label styleClass="page-subtitle" text="Tải xuống đầy đủ bảng doanh thu, chi phí nhập hàng, lợi nhuận và doanh số từng sản phẩm theo khoảng thời gian đã lọc." wrapText="true" />
+                                                            </children>
+                                                        </VBox>
+                                                        <Button fx:id="btnExport" minHeight="38.0" mnemonicParsing="false" prefHeight="38.0" styleClass="btn, btn-primary" text="Xuất báo cáo Excel">
+                                                            <graphic>
+                                                                <FontAwesomeIcon fill="WHITE" glyphName="DOWNLOAD" size="1.0em" />
+                                                            </graphic>
+                                                        </Button>
+                                                    </children>
+                                                </HBox>
+                                            </children>
                                         </VBox>
-
-                                        <!-- BarChart: Chi theo nhà cung cấp -->
-                                        <VBox spacing="5.0">
-                                            <Label text="Chi nhập hàng theo nhà cung cấp (Top 10)" textFill="#006A71"
-                                                   style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                                            <BarChart fx:id="supplierCostChart"
-                                                      prefHeight="240.0" minHeight="240.0" maxHeight="240.0"
-                                                      animated="false" legendVisible="false"
-                                                      categoryGap="20.0" barGap="4.0"
-                                                      style="-fx-background-color: transparent;">
-                                                <xAxis><CategoryAxis/></xAxis>
-                                                <yAxis><NumberAxis label="Triệu đồng"/></yAxis>
-                                            </BarChart>
-                                        </VBox>
-
-                                        <!-- TableView chi phí theo tháng -->
-                                        <VBox spacing="6.0">
-                                            <Label text="Chi tiết chi phí theo tháng" textFill="#006A71"
-                                                   style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                                            <TableView fx:id="tblCost" prefHeight="230.0"
-                                                       styleClass="table-view" stylesheets="@../css/base.css">
-                                                <columns>
-                                                    <TableColumn fx:id="colCostPeriod" text="Tháng" prefWidth="120.0"/>
-                                                    <TableColumn fx:id="colCostImport" text="Chi nhập hàng" prefWidth="180.0"/>
-                                                    <TableColumn fx:id="colCostTotal" text="Tổng chi" prefWidth="160.0"/>
-                                                </columns>
-                                            </TableView>
-                                        </VBox>
-
-                                    </VBox>
-                                </content>
-                            </ScrollPane>
-                        </AnchorPane>
-                    </content>
-                </Tab>
-
-                <!-- ══════════ Tab 4: Lợi nhuận ══════════ -->
-                <Tab text="Lợi nhuận">
-                    <content>
-                        <AnchorPane>
-                            <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
-                                        AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
-                                        AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0"
-                                        style="-fx-background-color: white; -fx-background: white;">
-                                <content>
-                                    <VBox spacing="14.0"
-                                          style="-fx-padding: 14 12 18 12; -fx-background-color: white;">
-
-                                        <!-- KPI Cards -->
-                                        <HBox alignment="CENTER_LEFT" spacing="14.0">
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="190.0" minHeight="90.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #9ACBD0; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 12;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 5, 0, 0, 2);">
-                                                <Label text="Tổng doanh thu" textFill="#006A71"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblProfitRevenue" text="—" textFill="#1F7D84"
-                                                       style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-                                                <Label text="trong kỳ" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="190.0" minHeight="90.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #e57373; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 12;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 5, 0, 0, 2);">
-                                                <Label text="Tổng chi phí" textFill="#c62828"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblProfitCost" text="—" textFill="#e53935"
-                                                       style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-                                                <Label text="nhập hàng" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="190.0" minHeight="90.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #81C784; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 12;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 5, 0, 0, 2);">
-                                                <Label text="Lợi nhuận" textFill="#2e7d32"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblProfitAmount" text="—" textFill="#4CAF50"
-                                                       style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-                                                <Label text="doanh thu – chi phí" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="155.0" minHeight="90.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #81C784; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 12;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 5, 0, 0, 2);">
-                                                <Label text="Tỷ lệ lợi nhuận" textFill="#2e7d32"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblProfitRate" text="—" textFill="#4CAF50"
-                                                       style="-fx-font-size: 26px; -fx-font-weight: bold;"/>
-                                                <Label text="trên doanh thu" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                        </HBox>
-
-                                        <!-- LineChart 3 series -->
-                                        <VBox spacing="5.0">
-                                            <Label text="Xu hướng lợi nhuận theo tháng" textFill="#006A71"
-                                                   style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                                            <LineChart fx:id="profitLineChart"
-                                                       prefHeight="280.0" minHeight="280.0" maxHeight="280.0"
-                                                       animated="false"
-                                                       style="-fx-background-color: transparent;">
-                                                <xAxis><CategoryAxis/></xAxis>
-                                                <yAxis><NumberAxis label="Triệu đồng"/></yAxis>
-                                            </LineChart>
-                                        </VBox>
-
-                                        <!-- TableView -->
-                                        <VBox spacing="6.0">
-                                            <Label text="Chi tiết lợi nhuận theo tháng" textFill="#006A71"
-                                                   style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                                            <TableView fx:id="tblProfit" prefHeight="250.0"
-                                                       styleClass="table-view" stylesheets="@../css/base.css">
-                                                <columns>
-                                                    <TableColumn fx:id="colProfitPeriod" text="Tháng" prefWidth="100.0"/>
-                                                    <TableColumn fx:id="colProfitRevenue" text="Doanh thu" prefWidth="165.0"/>
-                                                    <TableColumn fx:id="colProfitCost" text="Tổng chi" prefWidth="165.0"/>
-                                                    <TableColumn fx:id="colProfitAmount" text="Lợi nhuận" prefWidth="165.0"/>
-                                                    <TableColumn fx:id="colProfitRate" text="Tỷ lệ %" prefWidth="90.0"/>
-                                                </columns>
-                                            </TableView>
-                                        </VBox>
-
-                                    </VBox>
-                                </content>
-                            </ScrollPane>
-                        </AnchorPane>
-                    </content>
-                </Tab>
-
-                <!-- ══════════ Tab 5: Doanh số ══════════ -->
-                <Tab text="Doanh số">
-                    <content>
-                        <AnchorPane>
-                            <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
-                                        AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
-                                        AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0"
-                                        style="-fx-background-color: white; -fx-background: white;">
-                                <content>
-                                    <VBox spacing="14.0"
-                                          style="-fx-padding: 14 12 18 12; -fx-background-color: white;">
-
-                                        <!-- KPI Cards -->
-                                        <HBox alignment="CENTER_LEFT" spacing="14.0">
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="190.0" minHeight="90.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #9ACBD0; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 12;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 5, 0, 0, 2);">
-                                                <Label text="Tổng số lượng bán" textFill="#006A71"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblTotalQuantity" text="—" textFill="#1F7D84"
-                                                       style="-fx-font-size: 26px; -fx-font-weight: bold;"/>
-                                                <Label text="sản phẩm" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="175.0" minHeight="90.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #9ACBD0; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 12;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 5, 0, 0, 2);">
-                                                <Label text="Số loại sản phẩm" textFill="#006A71"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblProductCount" text="—" textFill="#1F7D84"
-                                                       style="-fx-font-size: 26px; -fx-font-weight: bold;"/>
-                                                <Label text="loại sản phẩm" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="175.0" minHeight="90.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #9ACBD0; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 12;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 5, 0, 0, 2);">
-                                                <Label text="SL trung bình / loại" textFill="#006A71"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblAvgQuantity" text="—" textFill="#1F7D84"
-                                                       style="-fx-font-size: 26px; -fx-font-weight: bold;"/>
-                                                <Label text="sản phẩm / loại" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                        </HBox>
-
-                                        <!-- BarChart: Doanh số theo danh mục -->
-                                        <VBox spacing="5.0">
-                                            <Label text="Doanh số theo danh mục" textFill="#006A71"
-                                                   style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                                            <BarChart fx:id="salesCategoryChart"
-                                                      prefHeight="230.0" minHeight="230.0" maxHeight="230.0"
-                                                      animated="false" legendVisible="false"
-                                                      categoryGap="14.0" barGap="4.0"
-                                                      style="-fx-background-color: transparent;">
-                                                <xAxis><CategoryAxis/></xAxis>
-                                                <yAxis><NumberAxis label="Số lượng"/></yAxis>
-                                            </BarChart>
-                                        </VBox>
-
-                                        <!-- BarChart: Top 10 sản phẩm bán chạy -->
-                                        <VBox spacing="5.0">
-                                            <Label text="Top 10 sản phẩm bán chạy nhất" textFill="#006A71"
-                                                   style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                                            <BarChart fx:id="topProductChart"
-                                                      prefHeight="260.0" minHeight="260.0" maxHeight="260.0"
-                                                      animated="false" legendVisible="false"
-                                                      categoryGap="14.0" barGap="4.0"
-                                                      style="-fx-background-color: transparent;">
-                                                <xAxis><CategoryAxis/></xAxis>
-                                                <yAxis><NumberAxis label="Số lượng"/></yAxis>
-                                            </BarChart>
-                                        </VBox>
-
-                                        <!-- TableView -->
-                                        <VBox spacing="6.0">
-                                            <Label text="Chi tiết doanh số theo sản phẩm" textFill="#006A71"
-                                                   style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                                            <TableView fx:id="tblSales" prefHeight="260.0"
-                                                       styleClass="table-view" stylesheets="@../css/base.css">
-                                                <columns>
-                                                    <TableColumn fx:id="colSalesProduct" text="Sản phẩm" prefWidth="280.0"/>
-                                                    <TableColumn fx:id="colSalesCategory" text="Danh mục" prefWidth="180.0"/>
-                                                    <TableColumn fx:id="colSalesQuantity" text="Số lượng bán" prefWidth="140.0"/>
-                                                </columns>
-                                            </TableView>
-                                        </VBox>
-
-                                    </VBox>
-                                </content>
-                            </ScrollPane>
-                        </AnchorPane>
-                    </content>
-                </Tab>
-
-                <!-- ══════════ Tab 6: Báo cáo ══════════ -->
-                <Tab text="Báo cáo">
-                    <content>
-                        <AnchorPane>
-                            <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
-                                        AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
-                                        AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0"
-                                        style="-fx-background-color: white; -fx-background: white;">
-                                <content>
-                                    <VBox spacing="16.0"
-                                          style="-fx-padding: 14 12 18 12; -fx-background-color: white;">
-
-                                        <Label text="Tổng kết trong kỳ lọc" textFill="#006A71"
-                                               style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-
-                                        <!-- Summary KPI Cards -->
-                                        <HBox alignment="CENTER_LEFT" spacing="16.0">
-                                            <VBox alignment="CENTER" spacing="6.0" prefWidth="220.0" minHeight="100.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #9ACBD0; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 14;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 6, 0, 0, 3);">
-                                                <Label text="Tổng doanh thu" textFill="#006A71"
-                                                       style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblReportRevenue" text="—" textFill="#1F7D84"
-                                                       style="-fx-font-size: 17px; -fx-font-weight: bold;"/>
-                                                <Label text="(hóa đơn hoàn thành)" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                            <VBox alignment="CENTER" spacing="6.0" prefWidth="220.0" minHeight="100.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #e57373; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 14;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 6, 0, 0, 3);">
-                                                <Label text="Tổng chi phí" textFill="#c62828"
-                                                       style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblReportCost" text="—" textFill="#e53935"
-                                                       style="-fx-font-size: 17px; -fx-font-weight: bold;"/>
-                                                <Label text="(nhập hàng)" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                            <VBox alignment="CENTER" spacing="6.0" prefWidth="220.0" minHeight="100.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #81C784; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 14;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 6, 0, 0, 3);">
-                                                <Label text="Lợi nhuận" textFill="#2e7d32"
-                                                       style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblReportProfit" text="—" textFill="#4CAF50"
-                                                       style="-fx-font-size: 17px; -fx-font-weight: bold;"/>
-                                                <Label text="(doanh thu – chi phí)" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                            <VBox alignment="CENTER" spacing="6.0" prefWidth="175.0" minHeight="100.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #81C784; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 14;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 6, 0, 0, 3);">
-                                                <Label text="Tỷ lệ lợi nhuận" textFill="#2e7d32"
-                                                       style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblReportRate" text="—" textFill="#4CAF50"
-                                                       style="-fx-font-size: 28px; -fx-font-weight: bold;"/>
-                                                <Label text="trên doanh thu" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                        </HBox>
-
-                                        <!-- Export -->
-                                        <HBox spacing="10.0" alignment="CENTER_LEFT"
-                                              style="-fx-padding: 10 0 0 0;">
-                                            <Button fx:id="btnExport" mnemonicParsing="false"
-                                                    prefHeight="36.0" prefWidth="160.0"
-                                                    styleClass="action-btn" stylesheets="@../css/base.css"
-                                                    text="Xuất báo cáo">
-                                                <font><Font size="13.0"/></font>
-                                                <graphic><FontAwesomeIcon glyphName="FILE_EXCEL_ALT" styleClass="action-icon"/></graphic>
-                                            </Button>
-                                        </HBox>
-
-                                    </VBox>
-                                </content>
-                            </ScrollPane>
-                        </AnchorPane>
-                    </content>
-                </Tab>
-
-            </TabPane>
+                                    </content>
+                                </ScrollPane>
+                            </content>
+                        </Tab>
+                    </tabs>
+                </TabPane>
+            </children>
         </VBox>
+
+        <fx:include fx:id="loadingOverlay" source="LoadingOverlay.fxml" visible="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
     </children>
 </AnchorPane>

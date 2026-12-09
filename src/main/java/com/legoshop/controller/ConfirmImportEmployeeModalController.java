@@ -88,7 +88,7 @@ public class ConfirmImportEmployeeModalController implements ModalController {
 
     // ==================== ACTION BUTTONS ====================
     @FXML
-    private Button btnBack;
+    private Button btnBack, headerCloseBtn;
     @FXML
     private Button btnFinalSubmit;
 
@@ -227,6 +227,9 @@ public class ConfirmImportEmployeeModalController implements ModalController {
      */
     private void setupListeners() {
         btnBack.setOnAction(e -> handleBack());
+        if (headerCloseBtn != null) {
+            headerCloseBtn.setOnAction(e -> handleBack());
+        }
         btnFinalSubmit.setOnAction(e -> handleConfirmImport());
     }
 
@@ -310,14 +313,14 @@ public class ConfirmImportEmployeeModalController implements ModalController {
         // Validation
         if (validDataList == null || validDataList.isEmpty()) {
             NotificationUtils.showErrorAlert(
-                    "Không có dữ liệu hợp lệ để import.",
+                    AppMessages.text("confirm-import-employee-modal-controller.khong-co-du-lieu-hop-le-de-import"),
                     AppMessages.DIALOG_TITLE);
             return;
         }
 
         // Ask for final confirmation
         boolean confirmImport = UiUtils.gI().showConfirmAlert(
-                "Xác nhận import " + validDataList.size() + " nhân viên?\n\nKhông thể hoàn tác sau khi import.",
+                AppMessages.text("confirm-import-employee-modal-controller.xac-nhan-import") + validDataList.size() + AppMessages.text("confirm-import-employee-modal-controller.nhan-vien-khong-the-hoan-tac-sau-khi"),
                 AppMessages.DIALOG_TITLE);
 
         if (!confirmImport) {

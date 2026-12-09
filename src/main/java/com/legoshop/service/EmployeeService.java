@@ -22,6 +22,7 @@ import com.legoshop.enums.*;
 import com.legoshop.service.ExcelImportService;
 import com.legoshop.security.SessionManagerService;
 import com.legoshop.util.AppMessages;
+import com.legoshop.repository.jdbc.JdbcBatch;
 import com.legoshop.validation.ValidationUtils;
 
 import java.sql.Connection;
@@ -111,8 +112,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
         boolean hasInvoice = InvoiceService.getInstance().isEmployeeInAnyInvoice(id);
         boolean hasImport = ImportService.getInstance().isEmployeeInAnyImport(id);
         // Có thể có thêm các ràng buộc khác ....
-        boolean hasAnyTransaction = hasInvoice || hasImport
-                || EmployeeRepository.getInstance().hasArchivedHrRecords(id);
+        boolean hasAnyTransaction = hasInvoice || hasImport;
         if (targetEmployee.getStatusId() == inactiveId && hasAnyTransaction) {
             return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.DATA_ALREADY_DELETED);
         }
@@ -420,7 +420,6 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
         // 2. Thực thi cập nhật (Tối ưu hóa Transaction)
         try (Connection conn = LegacyConnectionBridge.getInstance().getConnectionFactory().newConnection()) {
             // Vì Hoàng đang làm module điều chuyển, mình khuyên nên giữ Transaction
-            // để sau này nhét thêm bước: Insert vào bảng employment_history
             conn.setAutoCommit(false);
 
             try {
@@ -434,7 +433,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
             } catch (Exception e) {
                 conn.rollback();
                 System.err.println("Lỗi Transaction: " + e.getMessage());
-                return new BUSResult(BUSOperationResult.FAIL, "Cập nhật thất bại: " + e.getMessage());
+                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("employee-service.cap-nhat-that-bai") + e.getMessage());
             }
         } catch (Exception e) {
             System.err.println("Lỗi kết nối DB: " + e.getMessage());
@@ -536,7 +535,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
         // Validate role exists
         RoleDTO role = RoleService.getInstance().getById(roleId);
         if (role == null) {
-            return new BUSResult(BUSOperationResult.INVALID_DATA, "Vai trò không tồn tại");
+            return new BUSResult(BUSOperationResult.INVALID_DATA, AppMessages.text("employee-service.vai-tro-khong-ton-tai"));
         }
 
         // 2. Kiểm tra Account có tồn tại
@@ -571,7 +570,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
                 AccountService.getInstance().forceLogoutAndSecurityUpdate(conn, accId, isLockedStatus);
 
                 conn.commit();
-                return new BUSResult(BUSOperationResult.SUCCESS, "Cập nhật vai trò và trạng thái tài khoản thành công");
+                return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("employee-service.cap-nhat-vai-tro-va-trang-thai-tai"));
             } catch (Exception e) {
                 conn.rollback();
                 throw e;
@@ -758,14 +757,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
         Map<String, Integer> usernameMap = new HashMap<>(); // username -> rowNumber of first occurrence
         Map<String, Integer> emailMap = new HashMap<>(); // email -> rowNumber of first occurrence
 
-        // Get all existing accounts to check against DB
-        AccountService accountService = AccountService.getInstance();
-        ArrayList<AccountDTO> existingAccounts = accountService.getAll();
-        Set<String> existingUsernames = new HashSet<>();
-
-        for (AccountDTO account : existingAccounts) {
-            existingUsernames.add(account.getUsername().toLowerCase());
-        }
+        Set<String> existingUsernames = existingImportUsernames(importDataList);
 
         // Get all existing roles to check against DB
         RoleService roleService = RoleService.getInstance();
@@ -787,7 +779,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
             if (item.getUsername() == null || item.getUsername().trim().isEmpty()) {
                 errorMessages.append("Tài khoản (username) bị trống. ");
             } else {
-                String usernameLower = item.getUsername().toLowerCase();
+                String usernameLower = item.getUsername().trim().toLowerCase(java.util.Locale.ROOT);
 
                 // Check if username already exists in DB
                 if (existingUsernames.contains(usernameLower)) {
@@ -865,6 +857,16 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
      * @param importService  ExcelImportService to convert DTO
      * @return BUSResult with success/failure status and message
      */
+    private Set<String> existingImportUsernames(List<ImportEmployeeExcelDTO> rows) {
+        Set<String> usernames = new HashSet<>();
+        for (ImportEmployeeExcelDTO row : rows) {
+            if (row.getUsername() != null && !row.getUsername().isBlank()) {
+                usernames.add(row.getUsername().trim().toLowerCase(java.util.Locale.ROOT));
+            }
+        }
+        return JdbcBatch.lookupStrings("account/find-existing-usernames.sql", usernames);
+    }
+
     public BUSResult insertFullEmployeeBatch(List<ImportEmployeeExcelDTO> importDataList,
             ExcelImportService importService) {
         // Validate parameters
@@ -880,7 +882,8 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
         StringBuilder errorMessages = new StringBuilder();
 
         try {
-            // ========== STEP 1: VALIDATE ALL BEFORE INSERTING ==========
+            Set<String> existingUsernames = existingImportUsernames(importDataList);
+            Set<String> acceptedUsernames = new HashSet<>();
             for (ImportEmployeeExcelDTO importDTO : importDataList) {
                 if (!importDTO.isValid()) {
                     errorMessages.append("Dòng ").append(importDTO.getRowNumber())
@@ -912,22 +915,26 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
                     int activeAccountStatusId = StatusService.getInstance()
                             .getByTypeAndStatusName(StatusType.ACCOUNT, Status.Account.ACTIVE).getId();
 
+                    int roleId = importDTO.getRoleId();
+                    if (roleId == 1 && SessionManagerService.getInstance().employeeRoleId() != 1) {
+                        errorMessages.append("Dòng ").append(importDTO.getRowNumber())
+                                .append(": ").append(AppMessages.UNAUTHORIZED).append("\n");
+                        continue;
+                    }
                     AccountDTO accountDTO = new AccountDTO(
-                            -1,
-                            importDTO.getUsername(),
-                            "", // password - will be set to default or generated
-                            activeAccountStatusId,
-                            2 // default role ID (staff)
-                    );
+                            -1, importDTO.getUsername(), null, activeAccountStatusId, roleId);
 
                     // Check if account username already exists
-                    if (AccountService.getInstance().existsByUsername(accountDTO.getUsername())) {
+                    String username = accountDTO.getUsername().trim().toLowerCase(java.util.Locale.ROOT);
+                    if (existingUsernames.contains(username) || !acceptedUsernames.add(username)) {
                         errorMessages.append("Dòng ").append(importDTO.getRowNumber())
                                 .append(": Tên đăng nhập đã tồn tại. ");
                         continue;
                     }
 
                     // If all validations pass, add to batch lists
+                    accountDTO.setUsername(username);
+                    accountDTO.setPassword(com.legoshop.security.PasswordUtils.getInstance().hashPassword("123456"));
                     accountsToInsert.add(accountDTO);
                     employeesToInsert.add(employeeDTO);
 
@@ -940,7 +947,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
             // ========== STEP 2: IF VALIDATION ERRORS ONLY, RETURN EARLY ==========
             if (accountsToInsert.isEmpty()) {
                 return new BUSResult(BUSOperationResult.FAIL,
-                        "Import thất bại. Không có dữ liệu hợp lệ.\n\nLỗi:\n" + errorMessages.toString());
+                        AppMessages.text("employee-service.import-that-bai-khong-co-du-lieu-hop") + errorMessages.toString());
             }
 
             // ========== STEP 3: INSERT ALL AT ONCE ==========
@@ -954,7 +961,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
 
                 if (successCount > 0) {
                     conn.commit();
-                    String message = "Import thành công: " + successCount + "/" + importDataList.size() + " nhân viên";
+                    String message = AppMessages.text("employee-service.import-thanh-cong") + successCount + "/" + importDataList.size() + " nhân viên";
                     if (errorMessages.length() > 0) {
                         message += "\n\nLỗi:\n" + errorMessages.toString();
                     }
@@ -962,12 +969,12 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
                 } else {
                     conn.rollback();
                     finalResult = new BUSResult(BUSOperationResult.FAIL,
-                            "Import thất bại. Lỗi:\n" + errorMessages.toString());
+                            AppMessages.text("employee-service.import-that-bai-loi") + errorMessages.toString());
                 }
 
             } catch (Exception e) {
                 conn.rollback();
-                finalResult = new BUSResult(BUSOperationResult.FAIL, "Lỗi batch insert: " + e.getMessage());
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("employee-service.loi-batch-insert") + e.getMessage());
             }
 
         } catch (Exception e) {
@@ -979,7 +986,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
                     ex.printStackTrace();
                 }
             }
-            finalResult = new BUSResult(BUSOperationResult.DB_ERROR, "Lỗi import: " + e.getMessage());
+            finalResult = new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.text("employee-service.loi-import") + e.getMessage());
         } finally {
             if (conn != null) {
                 try {

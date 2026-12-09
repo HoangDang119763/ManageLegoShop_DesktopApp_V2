@@ -139,7 +139,7 @@ public abstract class BaseRepository<T, K> implements RepositoryOperations<T, K>
         }
     }
 
-    private void setIdParameter(PreparedStatement statement, K id, int index) throws SQLException {
+    protected void setIdParameter(PreparedStatement statement, K id, int index) throws SQLException {
         if (id instanceof Integer) {
             statement.setInt(index, (Integer) id);
         } else if (id instanceof String) {
@@ -152,12 +152,12 @@ public abstract class BaseRepository<T, K> implements RepositoryOperations<T, K>
     }
 
     public int getLastIdEver() {
-        // 1. Dùng ? thay vì nối chuỗi để an toàn tuyệt đối
+        // Escape PostgreSQL's format specifiers before applying Java's formatter.
         String sql = """
                 SELECT GREATEST(COALESCE(last_value + increment_by, start_value),
                                 (SELECT COALESCE(MAX(%s), 0) + 1 FROM %s)) AS next_id
                 FROM pg_sequences
-                WHERE format('%I.%I', schemaname, sequencename) = pg_get_serial_sequence(?, ?)
+                WHERE format('%%I.%%I', schemaname, sequencename) = pg_get_serial_sequence(?, ?)
                 """.formatted(idColumn, table);
 
         try (Connection conn = connectionFactory.newConnection();

@@ -407,36 +407,36 @@ public class EmployeeInfoController {
 
         // 1. Kiểm tra mật khẩu cũ
         if (oldPassword.isEmpty()) {
-            NotificationUtils.showErrorAlert("Vui lòng nhập mật khẩu hiện tại.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-info-controller.vui-long-nhap-mat-khau-hien-tai"), AppMessages.text("dialog.title"));
             clearAndFocus(txtOldPassword);
             isValid = false;
         }
 
         // 2. Kiểm tra mật khẩu mới (Bắt buộc & Định dạng)
         if (isValid && newPassword.isEmpty()) {
-            NotificationUtils.showErrorAlert("Mật khẩu mới không được để trống.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-info-controller.mat-khau-moi-khong-duoc-de-trong"), AppMessages.text("dialog.title"));
             clearAndFocus(txtNewPassword);
             isValid = false;
         } else if (isValid && !validator.validatePassword(newPassword, 6, 255)) {
-            NotificationUtils.showErrorAlert("Mật khẩu mới không hợp lệ (tối thiểu 6 ký tự).", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-info-controller.mat-khau-moi-khong-hop-le-toi-thieu"), AppMessages.text("dialog.title"));
             clearAndFocus(txtNewPassword);
             isValid = false;
         }
 
         // 3. Kiểm tra xác nhận mật khẩu
         if (isValid && confirmPassword.isEmpty()) {
-            NotificationUtils.showErrorAlert("Vui lòng xác nhận mật khẩu mới.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-info-controller.vui-long-xac-nhan-mat-khau-moi"), AppMessages.text("dialog.title"));
             clearAndFocus(txtConfirmPassword);
             isValid = false;
         } else if (isValid && !confirmPassword.equals(newPassword)) {
-            NotificationUtils.showErrorAlert("Xác nhận mật khẩu không trùng khớp.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-info-controller.xac-nhan-mat-khau-khong-trung-khop"), AppMessages.text("dialog.title"));
             clearAndFocus(txtConfirmPassword);
             isValid = false;
         }
 
         // 4. Kiểm tra logic nghiệp vụ: Mới phải khác Cũ
         if (isValid && newPassword.equals(oldPassword)) {
-            NotificationUtils.showErrorAlert("Mật khẩu mới phải khác mật khẩu cũ.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-info-controller.mat-khau-moi-phai-khac-mat-khau-cu"), AppMessages.text("dialog.title"));
             clearAndFocus(txtNewPassword);
             isValid = false;
         }

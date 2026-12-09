@@ -58,7 +58,7 @@ public class RoleService extends BaseService<RoleDTO, Integer> {
         // AppMessages.INVALID_DATA);
 
         if (isDuplicateRoleName(-1, obj.getName()))
-            return new BUSResult(BUSOperationResult.CONFLICT, "Tên chức vụ đã tồn tại!");
+            return new BUSResult(BUSOperationResult.CONFLICT, AppMessages.text("role-service.ten-chuc-vu-da-ton-tai"));
 
         // 4. Thực thi
         if (!RoleRepository.getInstance().insert(obj))
@@ -73,7 +73,7 @@ public class RoleService extends BaseService<RoleDTO, Integer> {
 
         // Chặn chỉnh sửa Admin hệ thống (ID 1)
         if (obj.getId() == 1)
-            return new BUSResult(BUSOperationResult.FAIL, "Không thể chỉnh sửa chức vụ hệ thống!");
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("role-service.khong-the-chinh-sua-chuc-vu-he-thong"));
 
         // // 1. Kiểm tra tồn tại và lấy dữ liệu tươi từ DB
         // RoleDTO existing = getById(obj.getId());
@@ -87,7 +87,7 @@ public class RoleService extends BaseService<RoleDTO, Integer> {
 
         // 3. Validate & Check trùng tên (Chọc DB)
         if (isDuplicateRoleName(obj.getId(), obj.getName()))
-            return new BUSResult(BUSOperationResult.CONFLICT, "Tên chức vụ đã tồn tại!");
+            return new BUSResult(BUSOperationResult.CONFLICT, AppMessages.text("role-service.ten-chuc-vu-da-ton-tai"));
 
         // 4. Ghi xuống DB
         if (!RoleRepository.getInstance().update(obj))
@@ -98,18 +98,18 @@ public class RoleService extends BaseService<RoleDTO, Integer> {
 
     public BUSResult delete(int roleId) {
         if (roleId <= 1)
-            return new BUSResult(BUSOperationResult.FAIL, "Không thể xóa chức vụ này!");
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("role-service.khong-the-xoa-chuc-vu-nay"));
 
         // Check xem có nhân viên nào đang giữ Role này không (Ràng buộc HRM)
         if (EmployeeService.getInstance().countByRoleId(roleId) > 0) {
-            return new BUSResult(BUSOperationResult.FAIL, "Còn nhân viên thuộc chức vụ này, không thể xóa!");
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("role-service.con-nhan-vien-thuoc-chuc-vu-nay-khong"));
         }
 
         // Xóa toàn bộ quyền của chức vụ trước khi xóa chức vụ
         int permCount = RolePermissionService.getInstance().countByRoleId(roleId);
         if (permCount > 0) {
             if (!RolePermissionService.getInstance().deleteAllByRoleId(roleId))
-                return new BUSResult(BUSOperationResult.DB_ERROR, "Xóa quyền của chức vụ thất bại!");
+                return new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.text("role-service.xoa-quyen-cua-chuc-vu-that-bai"));
         }
 
         if (!RoleRepository.getInstance().delete(roleId))

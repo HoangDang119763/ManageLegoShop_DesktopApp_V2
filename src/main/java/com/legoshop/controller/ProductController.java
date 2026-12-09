@@ -3,6 +3,7 @@ package com.legoshop.controller;
 import com.legoshop.ui.component.ConfirmedAction;
 import com.legoshop.ui.component.PaginationController;
 import com.legoshop.ui.component.RowActionCell;
+import com.legoshop.ui.component.SearchableDropdown;
 import com.legoshop.ui.component.SearchField;
 import com.legoshop.ui.component.StatusBadgeCell;
 
@@ -15,6 +16,7 @@ import com.legoshop.enums.StatusType;
 import com.legoshop.controller.ScreenController;
 import com.legoshop.security.SessionManagerService;
 import com.legoshop.util.AppMessages;
+import com.legoshop.ui.dialog.FileDialogUtils;
 import com.legoshop.ui.dialog.ModalBuilder;
 import com.legoshop.ui.notification.NotificationUtils;
 import com.legoshop.ui.task.TaskUtil;
@@ -59,7 +61,7 @@ public class ProductController implements ScreenController {
     @FXML
     private SearchField searchField;
     @FXML
-    private Button addBtn, refreshBtn, btnExportExcel;
+    private Button addBtn, refreshBtn, btnExportExcel, btnImportExcel, btnProductTemplate;
     private TextField txtSearch;
     private boolean canEditProduct;
     private boolean canDeleteProduct;
@@ -124,11 +126,22 @@ public class ProductController implements ScreenController {
         cbStatusFilter.getItems().addAll(statusList);
 
         CategoryDTO allCategory = new CategoryDTO(-1, "Tất cả thể loại");
-        cbCategoryFilter.getItems().add(allCategory);
-        cbCategoryFilter.getItems().addAll(categoryService.getAll());
+        cbCategoryFilter.getItems().setAll(allCategory);
+        cbCategoryFilter.setValue(allCategory);
+        SearchableDropdown.attachPaged(cbCategoryFilter, allCategory, CategoryDTO::getName, (kw, page, size) -> {
+            BUSResult result = categoryService.filterCategoriesPagedForManageDisplay(kw, -1, page, size);
+            PagedResponse<CategoryDisplayDTO> paged = result != null ? result.getPagedData() : null;
+            if (paged == null || paged.getItems() == null) {
+                return new SearchableDropdown.PageSlice<>(java.util.List.of(), 0, false);
+            }
+            java.util.List<CategoryDTO> mapped = paged.getItems().stream()
+                    .map(c -> new CategoryDTO(c.getId(), c.getName()))
+                    .toList();
+            boolean hasMore = (page + 1) * size < paged.getTotalItems();
+            return new SearchableDropdown.PageSlice<>(mapped, paged.getTotalItems(), hasMore);
+        });
 
         cbStatusFilter.getSelectionModel().selectFirst();
-        cbCategoryFilter.getSelectionModel().selectFirst();
     }
 
     @Override
@@ -217,6 +230,8 @@ public class ProductController implements ScreenController {
 
         addBtn.setOnAction(e -> handleAdd());
         btnExportExcel.setOnAction(e -> handleExportExcel());
+        btnImportExcel.setOnAction(e -> importProducts());
+        btnProductTemplate.setOnAction(e -> downloadProductTemplate());
         tblProduct.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2) {
                 ProductDisplayDTO row = tblProduct.getSelectionModel().getSelectedItem();
@@ -281,11 +296,55 @@ public class ProductController implements ScreenController {
                 row -> productService.delete(row.getId()), () -> loadPageData(0, false));
     }
 
-    private void handleExportExcel() {
-        TaskUtil.executePublic(loadingOverlay,
-                () -> com.legoshop.service.ExcelService.getInstance().exportProductListToExcel(),
+    private void importProducts() {
+        var chooser = productWorkbookChooser("Nhập sản phẩm");
+        var file = chooser.showOpenDialog(btnImportExcel.getScene().getWindow());
+        if (file == null) return;
+
+        btnImportExcel.setDisable(true);
+        TaskUtil.executeSecure(loadingOverlay, PermissionKey.PRODUCT_INSERT,
+                () -> com.legoshop.service.ProductWorkbookImport.importFile(file),
                 result -> {
-                    Stage currentStage = (Stage) btnExportExcel.getScene().getWindow();
+                    NotificationUtils.showToast((Stage) btnImportExcel.getScene().getWindow(), result.getMessage());
+                    applyFilters();
+                }, TaskUtil::showFailure, () -> btnImportExcel.setDisable(false));
+    }
+
+    private void downloadProductTemplate() {
+        var chooser = productWorkbookChooser("Lưu mẫu nhập sản phẩm");
+        chooser.setInitialFileName("MauNhapSanPham.xlsx");
+        var file = chooser.showSaveDialog(btnProductTemplate.getScene().getWindow());
+        if (file == null) return;
+        TaskUtil.executeSecure(loadingOverlay, PermissionKey.PRODUCT_INSERT, () -> {
+            try {
+                com.legoshop.service.ProductWorkbookImport.writeTemplate(file);
+                return new BUSResult(com.legoshop.enums.BUSOperationResult.SUCCESS,
+                        AppMessages.text("product.template.success"));
+            } catch (java.io.IOException error) {
+                return new BUSResult(com.legoshop.enums.BUSOperationResult.FAIL,
+                        AppMessages.text("product.template.failed"));
+            }
+        }, result -> NotificationUtils.showToast(
+                (Stage) btnProductTemplate.getScene().getWindow(), result.getMessage()));
+    }
+
+    private javafx.stage.FileChooser productWorkbookChooser(String title) {
+        var chooser = new javafx.stage.FileChooser();
+        chooser.setTitle(title);
+        chooser.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Excel (*.xlsx)", "*.xlsx"));
+        return chooser;
+    }
+
+    private void handleExportExcel() {
+        Stage currentStage = (Stage) btnExportExcel.getScene().getWindow();
+        java.io.File targetFile = FileDialogUtils.chooseSaveExcel(
+                currentStage, "Lưu danh sách sản phẩm", "DanhSachSanPham.xlsx");
+        if (targetFile == null) {
+            return;
+        }
+        TaskUtil.executeSecure(loadingOverlay, PermissionKey.PRODUCT_LIST_VIEW,
+                () -> com.legoshop.service.ExcelService.getInstance().exportProductListToExcel(targetFile),
+                result -> {
                     if (result.isSuccess()) {
                         NotificationUtils.showToast(currentStage, result.getMessage());
                     } else {
@@ -378,6 +437,8 @@ public class ProductController implements ScreenController {
         }
 
         boolean canAdd = session.hasPermission(PermissionKey.PRODUCT_INSERT);
+        btnImportExcel.setDisable(!canAdd);
+        btnProductTemplate.setDisable(!canAdd);
         canEditProduct = session.hasPermission(PermissionKey.PRODUCT_UPDATE);
         canDeleteProduct = session.hasPermission(PermissionKey.PRODUCT_DELETE);
 

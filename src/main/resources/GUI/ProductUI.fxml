@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.legoshop.ui.component.FilterPopoverButton?>
 <?import com.legoshop.ui.component.PageHeader?>
 <?import com.legoshop.ui.component.SearchField?>
 <?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon?>
@@ -24,6 +25,16 @@
             <children>
                 <PageHeader subtitle="Quản lý danh mục sản phẩm, giá bán và tình trạng tồn kho" title="Quản lý sản phẩm">
                     <actions>
+                        <Button fx:id="btnProductTemplate" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Template">
+                            <graphic>
+                                <FontAwesomeIcon glyphName="DOWNLOAD" size="1.05em" styleClass="btn-icon" />
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnImportExcel" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Nhập Excel">
+                            <graphic>
+                                <FontAwesomeIcon glyphName="UPLOAD" size="1.05em" styleClass="btn-icon" />
+                            </graphic>
+                        </Button>
                         <Button fx:id="btnExportExcel" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Xuất Excel">
                             <graphic>
                                 <FontAwesomeIcon glyphName="FILE_EXCEL_ALT" size="1.05em" styleClass="btn-icon" />
@@ -39,18 +50,39 @@
 
                 <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="filter-bar">
                     <children>
-                        <SearchField fx:id="searchField" prefWidth="245.0" promptText="Tìm theo mã, tên sản phẩm..." />
-                        <ComboBox fx:id="cbCategoryFilter" prefWidth="175.0" styleClass="app-combo" />
-                        <ComboBox fx:id="cbStatusFilter" prefWidth="175.0" styleClass="app-combo" />
+                        <SearchField fx:id="searchField" prefWidth="320.0" promptText="Tìm theo mã, tên sản phẩm..." />
+                        <FilterPopoverButton popoverWidth="310.0" text="Bộ lọc">
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="Thể loại" />
+                                    <ComboBox fx:id="cbCategoryFilter" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="Trạng thái" />
+                                    <ComboBox fx:id="cbStatusFilter" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="Khoảng giá bán" />
+                                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                        <children>
+                                            <TextField fx:id="txtStartPrice" promptText="Từ" styleClass="app-input" HBox.hgrow="ALWAYS" />
+                                            <Label styleClass="page-subtitle" text="–" />
+                                            <TextField fx:id="txtEndPrice" promptText="Đến" styleClass="app-input" HBox.hgrow="ALWAYS" />
+                                        </children>
+                                    </HBox>
+                                </children>
+                            </VBox>
+                        </FilterPopoverButton>
                         <Region HBox.hgrow="ALWAYS" />
-                        <HBox alignment="CENTER_LEFT" spacing="6.0">
-                            <children>
-                                <Label styleClass="form-label" text="Giá:" />
-                                <TextField fx:id="txtStartPrice" prefWidth="100.0" promptText="Từ" styleClass="app-input" />
-                                <Label styleClass="page-subtitle" text="–" />
-                                <TextField fx:id="txtEndPrice" prefWidth="100.0" promptText="Đến" styleClass="app-input" />
-                            </children>
-                        </HBox>
+                        <Button fx:id="refreshBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Làm mới">
+                            <graphic>
+                                <FontAwesomeIcon glyphName="REFRESH" size="1.05em" styleClass="btn-icon" />
+                            </graphic>
+                        </Button>
                     </children>
                 </HBox>
 
@@ -61,11 +93,11 @@
                                 <TableColumn fx:id="tlb_col_id" prefWidth="90.0" styleClass="col-center" text="Mã SP" />
                                 <TableColumn fx:id="tlb_col_name" prefWidth="155.0" styleClass="col-left" text="Tên sản phẩm" />
                                 <TableColumn fx:id="tlb_col_imageUrl" prefWidth="85.0" styleClass="col-center" text="Hình ảnh" />
-                                <TableColumn fx:id="tlb_col_description" prefWidth="170.0" styleClass="col-left" text="Mô tả" />
+                                <TableColumn fx:id="tlb_col_description" prefWidth="145.0" styleClass="col-left" text="Mô tả" />
                                 <TableColumn fx:id="tlb_col_categoryName" prefWidth="105.0" styleClass="col-center" text="Thể loại" />
-                                <TableColumn fx:id="tlb_col_sellingPrice" prefWidth="105.0" styleClass="col-right" text="Giá bán" />
-                                <TableColumn fx:id="tlb_col_stockQuantity" prefWidth="90.0" styleClass="col-center" text="Tồn kho" />
-                                <TableColumn fx:id="tlb_col_status" prefWidth="135.0" styleClass="col-center" text="Trạng thái" />
+                                <TableColumn fx:id="tlb_col_sellingPrice" prefWidth="100.0" styleClass="col-right" text="Giá bán" />
+                                <TableColumn fx:id="tlb_col_stockQuantity" minWidth="95.0" prefWidth="105.0" styleClass="col-center" text="Tồn kho" />
+                                <TableColumn fx:id="tlb_col_status" minWidth="145.0" prefWidth="155.0" styleClass="col-center" text="Trạng thái" />
                                 <TableColumn fx:id="tlb_col_actions" maxWidth="130.0" minWidth="105.0" prefWidth="115.0" sortable="false" styleClass="col-center" text="Thao tác" />
                             </columns>
                             <columnResizePolicy>
@@ -75,14 +107,8 @@
                     </children>
                 </VBox>
 
-                <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="footer-bar">
+                <HBox alignment="CENTER_RIGHT" spacing="10.0" styleClass="footer-bar">
                     <children>
-                        <Button fx:id="refreshBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Làm mới">
-                            <graphic>
-                                <FontAwesomeIcon glyphName="REFRESH" size="1.05em" styleClass="btn-icon" />
-                            </graphic>
-                        </Button>
-                        <Region HBox.hgrow="ALWAYS" />
                         <fx:include fx:id="pagination" source="PaginationControl.fxml" />
                     </children>
                 </HBox>

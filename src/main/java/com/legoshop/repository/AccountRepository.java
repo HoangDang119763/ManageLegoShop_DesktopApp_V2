@@ -1,5 +1,8 @@
 package com.legoshop.repository;
 
+import com.legoshop.repository.jdbc.SqlLoader;
+import com.legoshop.repository.jdbc.JdbcBatch;
+
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 
 import com.legoshop.dto.AccountDTO;
@@ -72,7 +75,7 @@ public class AccountRepository extends BaseRepository<AccountDTO, Integer> {
 
     public boolean updatePasswordAndForceRelogin(String username, String hashedNewPassword) {
         // Gộp chung vào 1 query để đảm bảo đồng bộ 100%
-        String query = "UPDATE account SET password = ?, require_relogin = TRUE WHERE username = ?";
+        String query = SqlLoader.sql("account/update-password-and-force-relogin.sql");
 
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -89,7 +92,7 @@ public class AccountRepository extends BaseRepository<AccountDTO, Integer> {
 
     // Cập nhật thời gian đăng nhập cuối cùng
     public void updateLastLogin(int accountId) {
-        String query = "UPDATE account SET last_login = ? WHERE id = ?";
+        String query = SqlLoader.sql("account/update-last-login.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setTimestamp(1, new java.sql.Timestamp(System.currentTimeMillis()));
@@ -108,7 +111,7 @@ public class AccountRepository extends BaseRepository<AccountDTO, Integer> {
      * @return true if user needs to re-login, false otherwise
      */
     public boolean isRequireRelogin(int accountId) {
-        String query = "SELECT require_relogin FROM account WHERE id = ? LIMIT 1";
+        String query = SqlLoader.sql("account/is-require-relogin.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setInt(1, accountId);
@@ -125,7 +128,7 @@ public class AccountRepository extends BaseRepository<AccountDTO, Integer> {
     }
 
     public AccountDTO getByUsername(String username) {
-        String query = "SELECT id, username, password, status_id, role_id, require_relogin FROM account WHERE LOWER(username) = LOWER(?) LIMIT 1";
+        String query = SqlLoader.sql("account/get-by-username.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 
@@ -155,7 +158,7 @@ public class AccountRepository extends BaseRepository<AccountDTO, Integer> {
      * @param requireRelogin true to force re-login on next action
      */
     public boolean setRequireRelogin(int accountId, boolean requireRelogin) {
-        String query = "UPDATE account SET require_relogin = ? WHERE id = ?";
+        String query = SqlLoader.sql("account/set-require-relogin.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setBoolean(1, requireRelogin);
@@ -170,9 +173,7 @@ public class AccountRepository extends BaseRepository<AccountDTO, Integer> {
 
     public boolean setRequireReloginByRoleId(int roleId, boolean value) {
 
-        String query = "UPDATE account a " +
-                "SET require_relogin = ? FROM employee e " +
-                "WHERE a.id = e.account_id AND a.role_id = ?";
+        String query = SqlLoader.sql("account/set-require-relogin-by-role-id.sql");
 
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -191,7 +192,7 @@ public class AccountRepository extends BaseRepository<AccountDTO, Integer> {
     }
 
     public boolean insertWithConn(Connection conn, AccountDTO obj) throws SQLException {
-        String sql = "INSERT INTO account (username, password, role_id, status_id) VALUES (?, ?, ?, ?)";
+        String sql = SqlLoader.sql("account/insert-with-conn.sql");
 
         // Sử dụng Statement.RETURN_GENERATED_KEYS để lấy ID sau khi chèn
         try (PreparedStatement statement = conn.prepareStatement(sql, new String[] { "id" })) {
@@ -215,7 +216,7 @@ public class AccountRepository extends BaseRepository<AccountDTO, Integer> {
      * ⚠️ Caller PHẢI kiểm tra quyền EMPLOYEE_ACCOUNT_UPDATE_STATUS trước khi gọi
      */
     public boolean updateAccountStatus(int accountId, int statusId) {
-        String query = "UPDATE account SET status_id = ? WHERE id = ?";
+        String query = SqlLoader.sql("account/update-account-status.sql");
 
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -231,7 +232,7 @@ public class AccountRepository extends BaseRepository<AccountDTO, Integer> {
     }
 
     public boolean updateAccountRoleAndStatus(int accountId, int roleId, int statusId) {
-        String query = "UPDATE account SET role_id = ?, status_id = ? WHERE id = ?";
+        String query = SqlLoader.sql("account/update-account-role-and-status.sql");
 
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -250,7 +251,7 @@ public class AccountRepository extends BaseRepository<AccountDTO, Integer> {
     public boolean updateAccountSecurity(Connection conn, int accountId, boolean relogin, Integer statusId)
             throws SQLException {
         // Tự động xây dựng câu SQL tùy theo việc có update status hay không
-        StringBuilder sql = new StringBuilder("UPDATE account SET require_relogin = ?");
+        StringBuilder sql = new StringBuilder(SqlLoader.sql("account/update-account-security.sql"));
         if (statusId != null)
             sql.append(", status_id = ?");
         sql.append(" WHERE id = ?");
@@ -277,7 +278,7 @@ public class AccountRepository extends BaseRepository<AccountDTO, Integer> {
      * @return true nếu thành công, false nếu thất bại
      */
     public boolean resetPassword(String username, String hashedPassword) {
-        String query = "UPDATE account SET password = ? WHERE username = ?";
+        String query = SqlLoader.sql("account/reset-password.sql");
 
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -311,37 +312,37 @@ public class AccountRepository extends BaseRepository<AccountDTO, Integer> {
             throw new SQLException("Invalid account or employee list");
         }
 
-        String accountSql = "INSERT INTO account (username, password, role_id, status_id) VALUES (?, ?, ?, ?)";
+        String accountSql = SqlLoader.sql("account/insert-with-conn.sql");
 
-        try (PreparedStatement accountStmt = conn.prepareStatement(accountSql, new String[] { "id" })) {
-
-            // Step 1: Insert all accounts
-            for (AccountDTO acc : accountsToInsert) {
-                accountStmt.setString(1, acc.getUsername());
-                accountStmt.setString(2, acc.getPassword());
-                accountStmt.setInt(3, acc.getRoleId());
-                accountStmt.setInt(4, acc.getStatusId());
-                accountStmt.addBatch();
-            }
-
-            int[] accountResults = accountStmt.executeBatch();
-
-            // Step 2: Get generated keys and assign to employees
-            try (ResultSet generatedKeys = accountStmt.getGeneratedKeys()) {
-                int index = 0;
-                while (generatedKeys.next() && index < employeesToInsert.size()) {
-                    int generatedId = generatedKeys.getInt(1);
-                    employeesToInsert.get(index).setAccountId(generatedId);
-                    index++;
+        int count = accountsToInsert.size();
+        var employees = EmployeeRepository.getInstance();
+        try (PreparedStatement statement = conn.prepareStatement(accountSql, new String[] { "id" })) {
+            int batchSize = JdbcBatch.importSize();
+            for (int start = 0; start < count; start += batchSize) {
+                int end = Math.min(start + batchSize, count);
+                for (int index = start; index < end; index++) {
+                    AccountDTO account = accountsToInsert.get(index);
+                    statement.setString(1, account.getUsername());
+                    statement.setString(2, account.getPassword());
+                    statement.setInt(3, account.getRoleId());
+                    statement.setInt(4, account.getStatusId());
+                    statement.addBatch();
+                }
+                JdbcBatch.execute(statement, end - start);
+                try (ResultSet keys = statement.getGeneratedKeys()) {
+                    for (int index = start; index < end; index++) {
+                        if (!keys.next()) {
+                            throw new SQLException("Missing account ID in import batch");
+                        }
+                        employeesToInsert.get(index).setAccountId(keys.getInt(1));
+                    }
+                }
+                if (employees.insertBatchWithConn(conn, employeesToInsert.subList(start, end)) != end - start) {
+                    throw new SQLException("Missing employee ID in import batch");
                 }
             }
-
-            // Step 3: Insert all employees
-            EmployeeRepository employeeRepository = EmployeeRepository.getInstance();
-            int successCount = employeeRepository.insertBatchWithConn(conn, employeesToInsert);
-
-            return successCount;
         }
+        return count;
     }
 
 }

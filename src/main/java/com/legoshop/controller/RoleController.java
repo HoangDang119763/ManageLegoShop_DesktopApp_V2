@@ -10,6 +10,8 @@ import com.legoshop.enums.PermissionKey;
 import com.legoshop.controller.ScreenController;
 import com.legoshop.security.SessionManagerService;
 import com.legoshop.util.AppMessages;
+import com.legoshop.ui.component.RowActionCell;
+import com.legoshop.ui.component.SearchField;
 import com.legoshop.ui.notification.NotificationUtils;
 import com.legoshop.ui.task.TaskUtil;
 import com.legoshop.ui.UiUtils;
@@ -44,10 +46,11 @@ public class RoleController implements ScreenController {
     @FXML
     private TableColumn<RoleDTO, String> tlb_col_salaryCoefficient;
     @FXML
-    private HBox functionBtns;
+    private TableColumn<RoleDTO, Void> tlb_col_actions;
     @FXML
-    private Button addBtn, editBtn, deleteBtn, refreshBtn, authorizeBtn;
+    private SearchField searchField;
     @FXML
+    private Button addBtn, refreshBtn;
     private TextField txtSearch;
     @FXML
     private ComboBox<String> cbSearchBy;
@@ -56,9 +59,13 @@ public class RoleController implements ScreenController {
     private String keyword = "";
     private RoleDTO selectedRole;
     private boolean canView = true;
+    private boolean canEditRole;
+    private boolean canDeleteRole;
+    private boolean canAuthorizeRole;
 
     @FXML
     public void initialize() {
+        txtSearch = searchField.getTextField();
         tblRole.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         Platform.runLater(() -> tblRole.getSelectionModel().clearSelection());
 
@@ -88,6 +95,18 @@ public class RoleController implements ScreenController {
             int count = RolePermissionService.getInstance().countByRoleId(roleId);
             return new SimpleStringProperty(String.valueOf(count));
         });
+
+        int currentRoleId = SessionManagerService.getInstance().employeeRoleId();
+        RowActionCell.Builder<RoleDTO> actions = RowActionCell.<RoleDTO>builder()
+                .onCustom(canAuthorizeRole, "SLIDERS", "Phân quyền", "row-action-view",
+                        row -> row.getId() != currentRoleId,
+                        this::handleAuthorize)
+                .onEdit(canEditRole, this::handleEdit)
+                .onDelete(canDeleteRole,
+                        row -> row.getId() > 1 && row.getId() != currentRoleId,
+                        this::handleDelete);
+        tlb_col_actions.setCellFactory(actions.build());
+        tlb_col_actions.setVisible(actions.hasActions());
     }
 
     private void loadComboBox() {
@@ -102,13 +121,10 @@ public class RoleController implements ScreenController {
 
         refreshBtn.setOnAction(event -> {
             resetFilters();
-            NotificationUtils.showInfoAlert("Làm mới thành công", "Thông báo");
+            NotificationUtils.showInfoAlert(AppMessages.text("general.refresh.success"), AppMessages.text("dialog.title"));
         });
 
-        authorizeBtn.setOnAction(event -> handleAuthorize());
         addBtn.setOnAction(e -> handleAdd());
-        editBtn.setOnAction(e -> handleEdit());
-        deleteBtn.setOnAction(e -> handleDelete());
 
         tblRole.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
             selectedRole = newSel;
@@ -177,22 +193,12 @@ public class RoleController implements ScreenController {
         }
 
         boolean canAdd = session.hasPermission(PermissionKey.ROLE_INSERT);
-        boolean canEdit = session.hasPermission(PermissionKey.ROLE_UPDATE);
-        boolean canDelete = session.hasPermission(PermissionKey.ROLE_DELETE);
-        boolean canAuthorize = session.hasPermission(PermissionKey.PERMISSION_UPDATE);
+        canEditRole = session.hasPermission(PermissionKey.ROLE_UPDATE);
+        canDeleteRole = session.hasPermission(PermissionKey.ROLE_DELETE);
+        canAuthorizeRole = session.hasPermission(PermissionKey.PERMISSION_UPDATE);
 
         if (!canAdd) {
-            functionBtns.getChildren().remove(addBtn);
-        }
-        if (!canEdit) {
-            functionBtns.getChildren().remove(editBtn);
-        }
-        if (!canDelete) {
-            functionBtns.getChildren().remove(deleteBtn);
-        }
-        if (!canAuthorize) {
-            authorizeBtn.setVisible(false);
-            authorizeBtn.setManaged(false);
+            UiUtils.gI().setVisibleItem(addBtn);
         }
     }
 
@@ -203,14 +209,15 @@ public class RoleController implements ScreenController {
         return selectedRole == null;
     }
 
-    private void handleAuthorize() {
-        if (isNotSelectedRole()) {
-            NotificationUtils.showErrorAlert("Vui lòng chọn vai trò", "Thông báo");
+    private void handleAuthorize(RoleDTO role) {
+        if (role == null) {
+            NotificationUtils.showErrorAlert(AppMessages.text("role-controller.vui-long-chon-vai-tro"), AppMessages.text("dialog.title"));
             return;
         }
+        selectedRole = role;
 
-        if (selectedRole.getId() == SessionManagerService.getInstance().employeeRoleId()) {
-            NotificationUtils.showErrorAlert("Bạn không thể cập nhật phân quyền của chính mình.", "Thông báo");
+        if (role.getId() == SessionManagerService.getInstance().employeeRoleId()) {
+            NotificationUtils.showErrorAlert(AppMessages.text("authorize-modal-controller.ban-khong-the-cap-nhat-phan-quyen-cua"), AppMessages.text("dialog.title"));
             return;
         }
 
@@ -219,44 +226,45 @@ public class RoleController implements ScreenController {
                 result -> {
                     AuthorizeModalController modalController = UiUtils.gI().openStageWithController(
                             "/GUI/AuthorizeModal.fxml",
-                            controller -> controller.setRole(selectedRole),
+                            controller -> controller.setRole(role),
                             "Phân quyền");
 
                     if (modalController != null && modalController.isSaved()) {
-                        NotificationUtils.showInfoAlert("Cập nhật phân quyền thành công", "Thông báo");
+                        NotificationUtils.showInfoAlert(AppMessages.text("role-controller.cap-nhat-phan-quyen-thanh-cong"), AppMessages.text("dialog.title"));
                         resetFilters();
                     }
                 });
     }
 
-    private void handleDelete() {
-        if (isNotSelectedRole()) {
-            NotificationUtils.showErrorAlert("Vui lòng chọn vai trò", "Thông báo");
+    private void handleDelete(RoleDTO role) {
+        if (role == null) {
+            NotificationUtils.showErrorAlert(AppMessages.text("role-controller.vui-long-chon-vai-tro"), AppMessages.text("dialog.title"));
+            return;
+        }
+        selectedRole = role;
+
+        if (role.getId() == SessionManagerService.getInstance().employeeRoleId()) {
+            NotificationUtils.showErrorAlert(AppMessages.text("role-controller.ban-khong-the-xoa-vai-tro-cua-chinh"), AppMessages.text("dialog.title"));
             return;
         }
 
-        if (selectedRole.getId() == SessionManagerService.getInstance().employeeRoleId()) {
-            NotificationUtils.showErrorAlert("Bạn không thể xóa vai trò của chính mình.", "Thông báo");
-            return;
-        }
-
-        int employeeCount = EmployeeService.getInstance().countByRoleId(selectedRole.getId());
+        int employeeCount = EmployeeService.getInstance().countByRoleId(role.getId());
         if (employeeCount > 0) {
             String ask = "Hiện có " + employeeCount + " nhân viên sở hữu vai trò này!";
-            if (!UiUtils.gI().showConfirmAlert("Bạn chắc muốn xóa vai trò này? " + ask, "Thông báo xác nhận")) {
+            if (!UiUtils.gI().showConfirmAlert(AppMessages.text("role-controller.ban-chac-muon-xoa-vai-tro-nay") + ask, AppMessages.text("dialog.title.confirm"))) {
                 return;
             }
         }
 
         TaskUtil.executeSecure(null, PermissionKey.ROLE_DELETE,
-                () -> RoleService.getInstance().delete(selectedRole.getId()),
+                () -> RoleService.getInstance().delete(role.getId()),
                 result -> {
                     if (result.getCode() == BUSOperationResult.SUCCESS) {
-                        NotificationUtils.showInfoAlert("Xóa chức vụ thành công.", "Thông báo");
+                        NotificationUtils.showInfoAlert(AppMessages.text("role-controller.xoa-chuc-vu-thanh-cong"), AppMessages.text("dialog.title"));
                         resetFilters();
                     } else {
                         String message = result.getMessage() != null ? result.getMessage() : "Có lỗi khi xóa chức vụ.";
-                        NotificationUtils.showErrorAlert(message, "Thông báo");
+                        NotificationUtils.showErrorAlert(message, AppMessages.text("dialog.title"));
                     }
                 });
     }
@@ -270,17 +278,18 @@ public class RoleController implements ScreenController {
                             controller -> controller.setTypeModal(0),
                             "Thêm chức vụ");
                     if (modalController != null && modalController.isSaved()) {
-                        NotificationUtils.showInfoAlert("Thêm chức vụ thành công", "Thông báo");
+                        NotificationUtils.showInfoAlert(AppMessages.text("role-controller.them-chuc-vu-thanh-cong"), AppMessages.text("dialog.title"));
                         resetFilters();
                     }
                 });
     }
 
-    private void handleEdit() {
-        if (isNotSelectedRole()) {
-            NotificationUtils.showErrorAlert("Vui lòng chọn vai trò", "Thông báo");
+    private void handleEdit(RoleDTO role) {
+        if (role == null) {
+            NotificationUtils.showErrorAlert(AppMessages.text("role-controller.vui-long-chon-vai-tro"), AppMessages.text("dialog.title"));
             return;
         }
+        selectedRole = role;
 
         TaskUtil.executeSecure(null, PermissionKey.ROLE_UPDATE,
                 () -> new BUSResult(BUSOperationResult.SUCCESS, AppMessages.OPERATION_SUCCESS),
@@ -288,13 +297,13 @@ public class RoleController implements ScreenController {
                     RoleModalController modalController = UiUtils.gI().openStageWithController(
                             "/GUI/RoleModal.fxml",
                             controller -> {
-                                controller.setRole(selectedRole);
+                                controller.setRole(role);
                                 controller.setTypeModal(1);
                             },
                             "Sửa chức vụ");
 
                     if (modalController != null && modalController.isSaved()) {
-                        NotificationUtils.showInfoAlert("Sửa chức vụ thành công", "Thông báo");
+                        NotificationUtils.showInfoAlert(AppMessages.text("role-controller.sua-chuc-vu-thanh-cong"), AppMessages.text("dialog.title"));
                         applyFilters();
                     }
                 });

@@ -3,6 +3,8 @@ package com.legoshop.controller;
 
 import com.legoshop.ui.component.ConfirmedAction;
 import com.legoshop.ui.component.PaginationController;
+import com.legoshop.ui.component.RowActionCell;
+import com.legoshop.ui.component.SearchField;
 
 import com.legoshop.service.DetailDiscountService;
 import com.legoshop.service.DiscountService;
@@ -48,6 +50,8 @@ public class DiscountController implements ScreenController {
     @FXML
     private TableColumn<DiscountDTO, String> tlb_col_endDate;
     @FXML
+    private TableColumn<DiscountDTO, Void> tlb_col_actions;
+    @FXML
     private TableView<DetailDiscountDTO> tblDetailDiscount;
     @FXML
     private TableColumn<DetailDiscountDTO, String> tlb_col_totalPriceInvoice;
@@ -56,11 +60,12 @@ public class DiscountController implements ScreenController {
     @FXML
     private TextField code, name, type, startDate, endDate;
     @FXML
-    private HBox functionBtns;
+    private SearchField searchField;
     @FXML
-    private Button addBtn, editBtn, deleteBtn, refreshBtn, advanceSearchBtn;
-    @FXML
+    private Button addBtn, refreshBtn, advanceSearchBtn;
     private TextField txtSearch;
+    private boolean canEditDiscount;
+    private boolean canDeleteDiscount;
     @FXML
     private PaginationController paginationController;
     @FXML
@@ -77,8 +82,9 @@ public class DiscountController implements ScreenController {
 
     @FXML
     public void initialize() {
+        txtSearch = searchField.getTextField();
         tblDiscount.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
-        tblDetailDiscount.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        tblDetailDiscount.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
         Platform.runLater(() -> tblDiscount.getSelectionModel().clearSelection());
         Platform.runLater(() -> tblDetailDiscount.getSelectionModel().clearSelection());
         session = SessionManagerService.getInstance();
@@ -103,8 +109,16 @@ public class DiscountController implements ScreenController {
                 cellData -> formatCell(validationUtils.formatDateTime(cellData.getValue().getStartDate())));
         tlb_col_endDate.setCellValueFactory(
                 cellData -> formatCell(validationUtils.formatDateTime(cellData.getValue().getEndDate())));
-        UiUtils.gI().addTooltipToColumn(tlb_col_name, 10);
+        UiUtils.gI().addTooltipToColumn(tlb_col_name, 22);
         tblDiscount.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+
+        RowActionCell.Builder<DiscountDTO> actions = RowActionCell.<DiscountDTO>builder()
+                .onEdit(canEditDiscount,
+                        row -> row.getEndDate() == null || !row.getEndDate().isBefore(LocalDate.now()),
+                        this::handleEditBtn)
+                .onDelete(canDeleteDiscount, this::handleDeleteBtn);
+        tlb_col_actions.setCellFactory(actions.build());
+        tlb_col_actions.setVisible(actions.hasActions());
     }
 
     public void loadSubTable(String discountCode) {
@@ -165,8 +179,6 @@ public class DiscountController implements ScreenController {
         });
         advanceSearchBtn.setOnAction(e -> handleAdvanceSearch());
         addBtn.setOnAction(event -> handleAddBtn());
-        deleteBtn.setOnAction(e -> handleDeleteBtn());
-        editBtn.setOnAction(e -> handleEditBtn());
     }
 
     private void clearSubTable() {
@@ -266,33 +278,34 @@ public class DiscountController implements ScreenController {
         }
     }
 
-    private void handleEditBtn() {
-        if (isNotSelectedDiscount()) {
+    private void handleEditBtn(DiscountDTO discount) {
+        if (discount == null) {
             NotificationUtils.showErrorAlert(AppMessages.DISCOUNT_NO_SELECTION, AppMessages.DIALOG_TITLE);
             return;
         }
+        selectedDiscount = discount;
 
-        if (selectedDiscount.getEndDate().isBefore(LocalDate.now())) {
-            NotificationUtils.showErrorAlert("Khuyến mãi đã hết hạn, không thể sửa.",
-                    "Thông báo");
+        if (discount.getEndDate().isBefore(LocalDate.now())) {
+            NotificationUtils.showErrorAlert(AppMessages.text("discount.lock.outdate"),
+                    AppMessages.text("dialog.title"));
             return;
         }
         DiscountModalController modalController = new ModalBuilder<DiscountModalController>(
                 "/GUI/DiscountModal.fxml", DiscountModalController.class)
                 .setTitle("Sửa khuyến mãi")
                 .modeEdit()
-                .configure(c -> c.setDiscount(selectedDiscount.getCode()))
+                .configure(c -> c.setDiscount(discount.getCode()))
                 .open();
         if (modalController != null && modalController.isSaved()) {
-            Stage currentStage = (Stage) editBtn.getScene().getWindow();
+            Stage currentStage = (Stage) tblDiscount.getScene().getWindow();
             NotificationUtils.showToast(currentStage, modalController.getResultMessage());
             loadPageData(paginationController.getCurrentPage(), false);
             clearSubTable();
         }
     }
 
-    private void handleDeleteBtn() {
-        ConfirmedAction.run(deleteBtn, loadingOverlay, tblDiscount.getSelectionModel().getSelectedItem(),
+    private void handleDeleteBtn(DiscountDTO discount) {
+        ConfirmedAction.run(tblDiscount, loadingOverlay, discount,
                 AppMessages.DISCOUNT_NO_SELECTION, AppMessages.DISCOUNT_DELETE_CONFIRM, PermissionKey.DISCOUNT_DELETE,
                 row -> discountService.deleteFullDiscount(row.getCode()), () -> {
                     loadPageData(paginationController.getCurrentPage(), false);
@@ -312,15 +325,11 @@ public class DiscountController implements ScreenController {
         }
 
         boolean canAdd = SessionManagerService.getInstance().hasPermission(PermissionKey.DISCOUNT_INSERT);
-        boolean canEdit = SessionManagerService.getInstance().hasPermission(PermissionKey.DISCOUNT_UPDATE);
-        boolean canDelete = SessionManagerService.getInstance().hasPermission(PermissionKey.DISCOUNT_DELETE);
+        canEditDiscount = SessionManagerService.getInstance().hasPermission(PermissionKey.DISCOUNT_UPDATE);
+        canDeleteDiscount = SessionManagerService.getInstance().hasPermission(PermissionKey.DISCOUNT_DELETE);
 
         if (!canAdd)
             UiUtils.gI().setReadOnlyItem(addBtn);
-        if (!canEdit)
-            UiUtils.gI().setReadOnlyItem(editBtn);
-        if (!canDelete)
-            UiUtils.gI().setReadOnlyItem(deleteBtn);
     }
 
     private boolean isNotSelectedDiscount() {

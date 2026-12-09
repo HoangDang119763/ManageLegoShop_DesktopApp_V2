@@ -1,5 +1,7 @@
 package com.legoshop.controller;
 
+import com.legoshop.util.AppMessages;
+
 import com.legoshop.dto.DetailDiscountDTO;
 import com.legoshop.enums.DiscountType;
 import com.legoshop.controller.ModalController;
@@ -74,7 +76,7 @@ public class DetailDiscountModalController implements ModalController {
         ValidationUtils validator = ValidationUtils.getInstance();
 
         if (totalPriceInvoice.isEmpty()) {
-            NotificationUtils.showErrorAlert("Tổng tiền hóa đơn tối thiểu không được để trống.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("detail-discount-modal-controller.tong-tien-hoa-don-toi-thieu-khong-duoc"), AppMessages.text("dialog.title"));
             clearAndFocus(txtTotalPriceInvoice);
             isValid = false;
         } else if (isValid) {
@@ -82,20 +84,20 @@ public class DetailDiscountModalController implements ModalController {
                 BigDecimal totalPrice = new BigDecimal(totalPriceInvoice);
                 if (!validator.formatCurrency(totalPrice, 12, 2, false)) {
                     NotificationUtils.showErrorAlert(
-                            "Tổng tiền hóa đơn tối thiểu không hợp lệ (Tối đa 12 chữ số, 2 số thập phân, không âm hoặc bằng 0).",
-                            "Thông báo");
+                            AppMessages.text("detail-discount-modal-controller.tong-tien-hoa-don-toi-thieu-khong-hop"),
+                            AppMessages.text("dialog.title"));
                     clearAndFocus(txtTotalPriceInvoice);
                     isValid = false;
                 }
             } catch (NumberFormatException e) {
-                NotificationUtils.showErrorAlert("Tổng tiền hóa đơn tối thiểu phải là số.", "Thông báo");
+                NotificationUtils.showErrorAlert(AppMessages.text("detail-discount-modal-controller.tong-tien-hoa-don-toi-thieu-phai-la"), AppMessages.text("dialog.title"));
                 clearAndFocus(txtTotalPriceInvoice);
                 isValid = false;
             }
         }
 
         if (isValid && discountAmount.isEmpty()) {
-            NotificationUtils.showErrorAlert("Số tiền giảm giá không được để trống.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("detail-discount-modal-controller.so-tien-giam-gia-khong-duoc-de-trong"), AppMessages.text("dialog.title"));
             clearAndFocus(txtDiscountAmount);
             isValid = false;
         } else if (isValid) {
@@ -104,8 +106,8 @@ public class DetailDiscountModalController implements ModalController {
                 if (typeDiscount == DiscountType.PERCENTAGE.getCode()) {
                     // Giảm theo phần trăm: từ >0 đến <100
                     if (discount.compareTo(BigDecimal.ZERO) <= 0 || discount.compareTo(BigDecimal.valueOf(100)) >= 0) {
-                        NotificationUtils.showErrorAlert("Phần trăm giảm giá phải lớn hơn 0 và nhỏ hơn 100.",
-                                "Thông báo");
+                        NotificationUtils.showErrorAlert(AppMessages.text("detail-discount-modal-controller.phan-tram-giam-gia-phai-lon-hon-0"),
+                                AppMessages.text("dialog.title"));
                         clearAndFocus(txtDiscountAmount);
                         isValid = false;
                     }
@@ -113,17 +115,17 @@ public class DetailDiscountModalController implements ModalController {
                     // Giảm cứng: số tiền, không âm, > 0
                     if (!validator.formatCurrency(discount, 10, 2, false)) {
                         NotificationUtils.showErrorAlert(
-                                "Số tiền giảm giá không hợp lệ (Tối đa 10 chữ số, 2 số thập phân, không âm hoặc bằng 0).",
-                                "Thông báo");
+                                AppMessages.text("detail-discount-modal-controller.so-tien-giam-gia-khong-hop-le-toi"),
+                                AppMessages.text("dialog.title"));
                         clearAndFocus(txtDiscountAmount);
                         isValid = false;
                     }
                 } else {
-                    NotificationUtils.showErrorAlert("Loại khuyến mãi không hợp lệ.", "Thông báo");
+                    NotificationUtils.showErrorAlert(AppMessages.text("detail-discount-modal-controller.loai-khuyen-mai-khong-hop-le"), AppMessages.text("dialog.title"));
                     isValid = false;
                 }
             } catch (NumberFormatException e) {
-                NotificationUtils.showErrorAlert("Số tiền giảm giá phải là số.", "Thông báo");
+                NotificationUtils.showErrorAlert(AppMessages.text("detail-discount-modal-controller.so-tien-giam-gia-phai-la-so"), AppMessages.text("dialog.title"));
                 clearAndFocus(txtDiscountAmount);
                 isValid = false;
             }

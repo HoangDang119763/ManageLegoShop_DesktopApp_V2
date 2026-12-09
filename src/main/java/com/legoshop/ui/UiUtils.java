@@ -289,7 +289,10 @@ public class UiUtils {
             stage.initStyle(StageStyle.TRANSPARENT);
             stage.setTitle(title);
             stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setScene(new Scene(root));
+            Scene scene = new Scene(root);
+            scene.setFill(javafx.scene.paint.Color.TRANSPARENT);
+            root.setStyle("-fx-background-color: transparent;");
+            stage.setScene(scene);
             stage.showAndWait();
 
             return controller;
@@ -359,6 +362,8 @@ public class UiUtils {
 
             Stage stage = new Stage();
             Scene scene = new Scene(root);
+            scene.setFill(javafx.scene.paint.Color.TRANSPARENT);
+            root.setStyle("-fx-background-color: transparent;");
 
             UiUtils.gI().makeWindowDraggable(root, stage);
             stage.initStyle(StageStyle.TRANSPARENT);

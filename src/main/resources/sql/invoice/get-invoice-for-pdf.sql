@@ -1,0 +1,1 @@
+SELECT i.id, i.created_at, CONCAT(e.first_name, ' ', e.last_name) as employee_name, CONCAT(c.first_name, ' ', c.last_name) as customer_name, i.discount_code, i.discount_amount, i.total_price, i.status_id, s.id as status_enum_id FROM invoice i JOIN employee e ON i.employee_id = e.id JOIN customer c ON i.customer_id = c.id JOIN status s ON i.status_id = s.id WHERE i.id = ?

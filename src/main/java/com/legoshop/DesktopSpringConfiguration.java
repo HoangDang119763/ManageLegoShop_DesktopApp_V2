@@ -17,6 +17,11 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @SpringBootApplication
 @EnableScheduling
 public class DesktopSpringConfiguration {
+    @org.springframework.beans.factory.annotation.Autowired
+    void configureImportBatch(
+            @org.springframework.beans.factory.annotation.Value("${app.excel.import-batch-size:250}") int batchSize) {
+        com.legoshop.repository.jdbc.JdbcBatch.configureImportSize(batchSize);
+    }
 
     @Bean
     ConnectionFactory connectionFactory(DataSource dataSource, DataSourceProperties properties) {

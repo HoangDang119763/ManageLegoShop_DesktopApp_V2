@@ -172,6 +172,7 @@
     -fx-border-color: -app-border-strong;
     -fx-border-radius: 8px;
     -fx-background-radius: 8px;
+    -fx-max-height: 230px;
     -fx-cursor: hand;
 }
 
@@ -320,22 +321,40 @@
 
 /* Định dạng cho DatePicker */
 .date-picker {
-    -fx-font-size: 14px;
-    /* Kích thước phông chữ */
-    -fx-border-color: #58c9c9;
+    -fx-background-color: -app-surface-muted;
+    -fx-border-color: -app-border-strong;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13.5px;
+}
+
+.date-picker:focused {
+    -fx-background-color: -app-surface;
+    -fx-border-color: -app-primary;
+    -fx-border-width: 1.5px;
+}
+
+.date-picker .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -app-text;
 }
 
 .date-picker .arrow-button {
-    -fx-background-color: linear-gradient(to bottom, #1F7D84, #3AE2F4);
+    -fx-background-color: transparent;
+    -fx-background-radius: 0 7px 7px 0;
+    -fx-cursor: hand;
+}
+
+.date-picker .arrow-button:hover {
+    -fx-background-color: -app-primary-soft;
     -fx-cursor: hand;
 }
 
 .date-picker .arrow {
-    -fx-background-color: white;
-}
-
-.date-picker .arrow-button:hover {
-    -fx-cursor: hand;
+    -fx-background-color: -app-primary;
 }
 
 /* Định dạng cho popup calendar */

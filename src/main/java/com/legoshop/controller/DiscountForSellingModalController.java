@@ -166,16 +166,16 @@ public class DiscountForSellingModalController implements ModalController {
         selectedDiscount = tbvDiscount.getSelectionModel().getSelectedItem();
 
         if (selectedDiscount == null) {
-            NotificationUtils.showErrorAlert("Vui lòng chọn mã khuyến mãi", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("discount-for-selling-modal-controller.vui-long-chon-ma-khuyen-mai"), AppMessages.DIALOG_TITLE);
             return;
         }
 
         if (!isValid(selectedDiscount.getDetailDiscountList())) {
-            NotificationUtils.showErrorAlert("Vui lòng mua thêm tối thiểu " +
+            NotificationUtils.showErrorAlert(AppMessages.text("discount-for-selling-modal-controller.vui-long-mua-them-toi-thieu") +
                     ValidationUtils.getInstance().formatCurrency(
                             selectedDiscount.getDetailDiscountList().getFirst().getTotalPriceInvoice().subtract(price))
                     +
-                    " Đ để dùng voucher này!", "Thông báo");
+                    AppMessages.text("discount-for-selling-modal-controller.d-de-dung-voucher-nay"), AppMessages.text("dialog.title"));
             return;
         }
         isSelectSuccess = true;
