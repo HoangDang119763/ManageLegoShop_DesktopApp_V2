@@ -8,6 +8,7 @@ import com.legoshop.ui.component.SearchField;
 
 import com.legoshop.service.DetailDiscountService;
 import com.legoshop.service.DiscountService;
+import com.legoshop.service.DiscountWorkbook;
 import com.legoshop.dto.DetailDiscountDTO;
 import com.legoshop.dto.DiscountDTO;
 import com.legoshop.dto.PagedResponse;
@@ -16,6 +17,7 @@ import com.legoshop.enums.PermissionKey;
 import com.legoshop.controller.ScreenController;
 import com.legoshop.security.SessionManagerService;
 import com.legoshop.util.AppMessages;
+import com.legoshop.ui.dialog.FileDialogUtils;
 import com.legoshop.ui.dialog.ModalBuilder;
 import com.legoshop.ui.notification.NotificationUtils;
 import com.legoshop.ui.task.TaskUtil;
@@ -62,7 +64,7 @@ public class DiscountController implements ScreenController {
     @FXML
     private SearchField searchField;
     @FXML
-    private Button addBtn, refreshBtn, advanceSearchBtn;
+    private Button addBtn, refreshBtn, advanceSearchBtn, btnDownloadTemplate, btnImportExcel, btnExportExcel;
     private TextField txtSearch;
     private boolean canEditDiscount;
     private boolean canDeleteDiscount;
@@ -163,10 +165,10 @@ public class DiscountController implements ScreenController {
 
     @Override
     public void setupListeners() {
-        tblDiscount.setOnMouseClicked(event -> {
-            selectedDiscount = tblDiscount.getSelectionModel().getSelectedItem(); // Cߦ�p nhߦ�t selectedDiscount
-            if (!isNotSelectedDiscount()) {
-                loadSubTable(selectedDiscount.getCode());
+        tblDiscount.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
+            selectedDiscount = newSel;
+            if (newSel != null) {
+                loadSubTable(newSel.getCode());
             } else {
                 tblDetailDiscount.getItems().clear();
             }
@@ -179,6 +181,9 @@ public class DiscountController implements ScreenController {
         });
         advanceSearchBtn.setOnAction(e -> handleAdvanceSearch());
         addBtn.setOnAction(event -> handleAddBtn());
+        btnDownloadTemplate.setOnAction(e -> handleDownloadTemplate());
+        btnImportExcel.setOnAction(e -> handleImportExcel());
+        btnExportExcel.setOnAction(e -> handleExportExcel());
     }
 
     private void clearSubTable() {
@@ -201,7 +206,7 @@ public class DiscountController implements ScreenController {
         String keyword = txtSearch.getText().trim();
         StackPane overlay = showOverlay ? loadingOverlay : null;
         TaskUtil.executeSecure(overlay, PermissionKey.DISCOUNT_LIST_VIEW,
-                () -> DiscountService.getInstance().filterDiscountsPagedForManage(keyword, pageIndex, PAGE_SIZE),
+                () -> DiscountService.getInstance().filterDiscountsPagedForManage(keyword, pageIndex, paginationController.getPageSize()),
                 result -> {
                     // Lấy dữ liệu DiscountDTO
                     PagedResponse<DiscountDTO> res = result.getPagedData();
@@ -209,7 +214,7 @@ public class DiscountController implements ScreenController {
                     if (res != null) {
                         tblDiscount.setItems(FXCollections.observableArrayList(res.getItems()));
                         int totalItems = res.getTotalItems();
-                        int pageCount = (int) Math.ceil((double) totalItems / PAGE_SIZE);
+                        int pageCount = (int) Math.ceil((double) totalItems / paginationController.getPageSize());
                         paginationController.setPageCount(pageCount > 0 ? pageCount : 1);
                     }
                     tblDiscount.getSelectionModel().clearSelection();
@@ -313,6 +318,47 @@ public class DiscountController implements ScreenController {
                 });
     }
 
+    private void handleDownloadTemplate() {
+        Stage stage = (Stage) btnDownloadTemplate.getScene().getWindow();
+        java.io.File target = FileDialogUtils.chooseSaveExcel(stage, "Lưu mẫu nhập khuyến mãi", "MauNhapKhuyenMai.xlsx");
+        if (target == null) return;
+        TaskUtil.executeSecure(loadingOverlay, PermissionKey.DISCOUNT_INSERT,
+                () -> DiscountWorkbook.writeTemplate(target),
+                result -> {
+                    if (result.isSuccess()) NotificationUtils.showToast(stage, result.getMessage());
+                    else NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.DIALOG_TITLE);
+                });
+    }
+
+    private void handleImportExcel() {
+        Stage stage = (Stage) btnImportExcel.getScene().getWindow();
+        java.io.File file = FileDialogUtils.chooseOpenExcel(stage, "Chọn file Excel nhập khuyến mãi");
+        if (file == null) return;
+        TaskUtil.executeSecure(loadingOverlay, PermissionKey.DISCOUNT_INSERT,
+                () -> DiscountWorkbook.importFile(file),
+                result -> {
+                    if (result.isSuccess()) {
+                        NotificationUtils.showToast(stage, result.getMessage());
+                        loadPageData(0, false);
+                        clearSubTable();
+                    } else {
+                        NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.DIALOG_TITLE);
+                    }
+                });
+    }
+
+    private void handleExportExcel() {
+        Stage stage = (Stage) btnExportExcel.getScene().getWindow();
+        java.io.File target = FileDialogUtils.chooseSaveExcel(stage, "Lưu danh sách khuyến mãi", "DanhSachKhuyenMai.xlsx");
+        if (target == null) return;
+        TaskUtil.executeSecure(loadingOverlay, PermissionKey.DISCOUNT_LIST_VIEW,
+                () -> DiscountWorkbook.export(target),
+                result -> {
+                    if (result.isSuccess()) NotificationUtils.showToast(stage, result.getMessage());
+                    else NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.DIALOG_TITLE);
+                });
+    }
+
     @Override
     public void hideButtonWithoutPermission() {
         boolean canView = session.hasPermission(PermissionKey.DISCOUNT_LIST_VIEW);
@@ -328,8 +374,11 @@ public class DiscountController implements ScreenController {
         canEditDiscount = SessionManagerService.getInstance().hasPermission(PermissionKey.DISCOUNT_UPDATE);
         canDeleteDiscount = SessionManagerService.getInstance().hasPermission(PermissionKey.DISCOUNT_DELETE);
 
-        if (!canAdd)
+        if (!canAdd) {
             UiUtils.gI().setReadOnlyItem(addBtn);
+            UiUtils.gI().setVisibleItem(btnDownloadTemplate);
+            UiUtils.gI().setVisibleItem(btnImportExcel);
+        }
     }
 
     private boolean isNotSelectedDiscount() {

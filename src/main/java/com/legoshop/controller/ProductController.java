@@ -72,6 +72,8 @@ public class ProductController implements ScreenController {
     @FXML
     private ComboBox<StatusDTO> cbStatusFilter;
     @FXML
+    private ComboBox<String> cbStockFilter;
+    @FXML
     private ComboBox<CategoryDTO> cbCategoryFilter;
     @FXML
     private PaginationController paginationController;
@@ -124,6 +126,9 @@ public class ProductController implements ScreenController {
         StatusDTO allStatus = new StatusDTO(-1, "Tất cả trạng thái");
         cbStatusFilter.getItems().add(allStatus);
         cbStatusFilter.getItems().addAll(statusList);
+
+        cbStockFilter.getItems().setAll("Tất cả", "Còn hàng", "Hết hàng");
+        cbStockFilter.getSelectionModel().selectFirst();
 
         CategoryDTO allCategory = new CategoryDTO(-1, "Tất cả thể loại");
         cbCategoryFilter.getItems().setAll(allCategory);
@@ -193,13 +198,16 @@ public class ProductController implements ScreenController {
         String keyword = txtSearch.getText().trim();
         int statusId = (cbStatusFilter.getValue() == null) ? -1 : cbStatusFilter.getValue().getId();
         int categoryId = (cbCategoryFilter.getValue() == null) ? -1 : cbCategoryFilter.getValue().getId();
+        int stockFilter = resolveStockFilter();
         StackPane overlay = showOverlay ? loadingOverlay : null;
         // Sử dụng method DISPLAY version - JOIN category & status, không cần gọi BUS lẻ
+        int pageSize = paginationController.getPageSize();
         TaskUtil.executeSecure(overlay, PermissionKey.PRODUCT_LIST_VIEW,
                 () -> productService.filterProductsPagedForManageDisplay(keyword, categoryId, statusId, startPrice,
                         endPrice,
+                        stockFilter,
                         pageIndex,
-                        PAGE_SIZE),
+                        pageSize),
                 result -> {
                     // Lấy dữ liệu ProductDisplayDTO đã được JOIN
                     PagedResponse<ProductDisplayDTO> res = result.getPagedData();
@@ -207,7 +215,7 @@ public class ProductController implements ScreenController {
                     tblProduct.setItems(FXCollections.observableArrayList(res.getItems()));
 
                     // Cập nhật tổng số trang dựa trên COUNT(*) từ DB
-                    int totalPages = (int) Math.ceil((double) res.getTotalItems() / PAGE_SIZE);
+                    int totalPages = (int) Math.ceil((double) res.getTotalItems() / pageSize);
                     paginationController.setPageCount(totalPages > 0 ? totalPages : 1);
 
                     tblProduct.getSelectionModel().clearSelection();
@@ -218,6 +226,7 @@ public class ProductController implements ScreenController {
     public void setupListeners() {
         cbCategoryFilter.setOnAction(event -> handleCategoryFilterChange());
         cbStatusFilter.setOnAction(event -> handleStatusFilterChange());
+        cbStockFilter.setOnAction(event -> applyFilters());
         UiUtils.gI().applySearchDebounce(txtSearch, 500, () -> handleKeywordChange());
         txtStartPrice.textProperty().addListener((observable, oldValue, newValue) -> handlePriceChange());
         txtEndPrice.textProperty().addListener((observable, oldValue, newValue) -> handlePriceChange());
@@ -408,6 +417,7 @@ public class ProductController implements ScreenController {
         isResetting = true;
 
         cbStatusFilter.getSelectionModel().selectFirst();
+        cbStockFilter.getSelectionModel().selectFirst();
         cbCategoryFilter.getSelectionModel().selectFirst();
         txtSearch.clear();
         txtStartPrice.clear();
@@ -421,6 +431,17 @@ public class ProductController implements ScreenController {
         applyFilters();
 
         javafx.application.Platform.runLater(() -> isResetting = false);
+    }
+
+    private int resolveStockFilter() {
+        if (cbStockFilter == null || cbStockFilter.getValue() == null) {
+            return 0;
+        }
+        return switch (cbStockFilter.getValue()) {
+            case "Còn hàng" -> 1;
+            case "Hết hàng" -> 2;
+            default -> 0;
+        };
     }
 
     @Override

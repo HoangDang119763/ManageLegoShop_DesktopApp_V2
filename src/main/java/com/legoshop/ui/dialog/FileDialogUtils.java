@@ -20,6 +20,21 @@ public final class FileDialogUtils {
         return chooseSave(owner, title, initialFileName, "Excel Files (*.xlsx)", "*.xlsx", ".xlsx");
     }
 
+    public static File chooseOpenExcel(Window owner, String title) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle(title);
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Excel Files (*.xlsx)", "*.xlsx"));
+        File initialDir = resolveInitialDirectory();
+        if (initialDir != null) {
+            chooser.setInitialDirectory(initialDir);
+        }
+        File selected = chooser.showOpenDialog(owner);
+        if (selected != null && selected.getParentFile() != null && selected.getParentFile().isDirectory()) {
+            lastDirectory = selected.getParentFile();
+        }
+        return selected;
+    }
+
     public static File chooseSavePdf(Window owner, String title, String initialFileName) {
         return chooseSave(owner, title, initialFileName, "PDF Files (*.pdf)", "*.pdf", ".pdf");
     }

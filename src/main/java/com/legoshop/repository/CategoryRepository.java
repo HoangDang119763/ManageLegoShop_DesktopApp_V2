@@ -139,6 +139,7 @@ public class CategoryRepository extends BaseRepository<CategoryDTO, Integer> {
             params.add(dbKeyword);
         }
 
+        sql.append(" ORDER BY id ASC");
         // 4. PHÂN TRANG (PAGINATION)
         if (page > 0 && pageSize > 0) {
             sql.append(" LIMIT ? OFFSET ?");

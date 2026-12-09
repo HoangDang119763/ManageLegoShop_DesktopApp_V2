@@ -3,6 +3,7 @@ package com.legoshop.controller;
 import com.legoshop.ui.component.PaginationController;
 import com.legoshop.ui.component.RowActionCell;
 import com.legoshop.ui.component.SearchField;
+import com.legoshop.ui.component.SearchableDropdown;
 import com.legoshop.ui.component.StatusBadgeCell;
 
 import com.legoshop.service.*;
@@ -86,14 +87,16 @@ public class InvoiceController implements ScreenController {
     @FXML
     private TextField status;
     @FXML
-    private Button exportPdf;
-    @FXML
     private Button advanceSearchBtn, refreshBtn;
     @FXML
     private SearchField searchField;
     private TextField txtSearch;
     @FXML
     private ComboBox<StatusDTO> cbStatusFilter;
+    @FXML
+    private ComboBox<com.legoshop.dto.EmployeeDTO> cbEmployeeFilter;
+    @FXML
+    private ComboBox<com.legoshop.dto.CustomerDTO> cbCustomerFilter;
     @FXML
     private PaginationController paginationController;
     @FXML
@@ -114,7 +117,7 @@ public class InvoiceController implements ScreenController {
         invoiceService = InvoiceService.getInstance();
         statusService = StatusService.getInstance();
 
-        tblInvoice.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        tblInvoice.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
         Platform.runLater(() -> tblInvoice.getSelectionModel().clearSelection());
         Platform.runLater(() -> tblDetailInvoice.getSelectionModel().clearSelection());
 
@@ -150,8 +153,10 @@ public class InvoiceController implements ScreenController {
                 cellData -> formatCell(validationUtils.formatCurrency(cellData.getValue().getTotalPrice())));
         tlb_col_status.setCellValueFactory(new PropertyValueFactory<>("statusDescription"));
         tlb_col_status.setCellFactory(StatusBadgeCell.forStatus());
-        tblInvoice.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        tblInvoice.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
         UiUtils.gI().addTooltipToColumn(tlb_col_createDate, 16);
+        UiUtils.gI().addTooltipToColumn(tlb_col_employeeName, 18);
+        UiUtils.gI().addTooltipToColumn(tlb_col_customerName, 18);
 
         RowActionCell.Builder<InvoiceDisplayDTO> actions = RowActionCell.<InvoiceDisplayDTO>builder()
                 .onCustom(true, "FILE_PDF_ALT", "Xuất PDF", "row-action-edit", this::handleExportPDF);
@@ -163,6 +168,21 @@ public class InvoiceController implements ScreenController {
         cbStatusFilter.getItems().add(allStatus);
         cbStatusFilter.getItems().addAll(statusService.getAllByType(StatusType.INVOICE));
         cbStatusFilter.getSelectionModel().selectFirst();
+
+        com.legoshop.dto.EmployeeDTO allEmp = new com.legoshop.dto.EmployeeDTO();
+        allEmp.setId(-1);
+        allEmp.setFirstName("Tất cả");
+        allEmp.setLastName("nhân viên");
+        cbEmployeeFilter.getItems().setAll(allEmp);
+        cbEmployeeFilter.getItems().addAll(com.legoshop.service.EmployeeService.getInstance().getAll());
+        cbEmployeeFilter.getSelectionModel().selectFirst();
+        SearchableDropdown.attach(cbEmployeeFilter, emp -> emp.getId() == -1 ? "Tất cả nhân viên" : emp.getFullName());
+
+        com.legoshop.dto.CustomerDTO allCus = new com.legoshop.dto.CustomerDTO(-1, "Tất cả", "khách hàng", "", "", null, -1);
+        cbCustomerFilter.getItems().setAll(allCus);
+        cbCustomerFilter.getItems().addAll(com.legoshop.service.CustomerService.getInstance().getAll());
+        cbCustomerFilter.getSelectionModel().selectFirst();
+        SearchableDropdown.attach(cbCustomerFilter, cus -> cus.getId() == -1 ? "Tất cả khách hàng" : cus.getFullName());
     }
 
     public void loadSubTable(int invoiceId) {
@@ -207,22 +227,23 @@ public class InvoiceController implements ScreenController {
 
     @Override
     public void setupListeners() {
-        tblInvoice.setOnMouseClicked(event -> {
-            selectedInvoice = tblInvoice.getSelectionModel().getSelectedItem();
-            if (isSelectedInvoice()) {
-                loadSubTable(selectedInvoice.getId());
+        tblInvoice.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
+            selectedInvoice = newSel;
+            if (newSel != null) {
+                loadSubTable(newSel.getId());
             } else {
                 tblDetailInvoice.getItems().clear();
             }
         });
         UiUtils.gI().applySearchDebounce(txtSearch, 500, this::handleKeywordChange);
         cbStatusFilter.setOnAction(event -> handleStatusFilterChange());
+        cbEmployeeFilter.setOnAction(event -> applyFilters());
+        cbCustomerFilter.setOnAction(event -> applyFilters());
         refreshBtn.setOnAction(event -> {
             resetFilters();
             Stage currentStage = (Stage) refreshBtn.getScene().getWindow();
             NotificationUtils.showToast(currentStage, AppMessages.text("general.refresh.success"));
         });
-        exportPdf.setOnAction(e -> handleExportPDF());
         advanceSearchBtn.setOnAction(e -> handleAdvanceSearch());
     }
 
@@ -262,9 +283,12 @@ public class InvoiceController implements ScreenController {
     private void loadPageData(int pageIndex, boolean showOverlay) {
         String keyword = txtSearch.getText().trim();
         int statusId = statusFilter;
+        int employeeId = (cbEmployeeFilter == null || cbEmployeeFilter.getValue() == null) ? -1 : cbEmployeeFilter.getValue().getId();
+        int customerId = (cbCustomerFilter == null || cbCustomerFilter.getValue() == null) ? -1 : cbCustomerFilter.getValue().getId();
         StackPane overlay = showOverlay ? loadingOverlay : null;
+        int pageSize = paginationController.getPageSize();
         TaskUtil.executeSecure(overlay, PermissionKey.INVOICE_LIST_VIEW,
-                () -> invoiceService.filterInvoicesPagedForManage(keyword, statusId, pageIndex, PAGE_SIZE),
+                () -> invoiceService.filterInvoicesPagedForManage(keyword, statusId, employeeId, customerId, pageIndex, pageSize),
                 result -> {
                     // Lấy dữ liệu InvoiceDisplayDTO đã được JOIN
                     PagedResponse<InvoiceDisplayDTO> res = result.getPagedData();
@@ -272,7 +296,7 @@ public class InvoiceController implements ScreenController {
                     if (res != null) {
                         tblInvoice.setItems(FXCollections.observableArrayList(res.getItems()));
                         int totalItems = res.getTotalItems();
-                        int pageCount = (int) Math.ceil((double) totalItems / PAGE_SIZE);
+                        int pageCount = (int) Math.ceil((double) totalItems / pageSize);
                         paginationController.setPageCount(pageCount > 0 ? pageCount : 1);
                     }
                     tblInvoice.getSelectionModel().clearSelection();
@@ -295,6 +319,8 @@ public class InvoiceController implements ScreenController {
 
         txtSearch.clear();
         cbStatusFilter.getSelectionModel().selectFirst();
+        if (cbEmployeeFilter != null) cbEmployeeFilter.getSelectionModel().selectFirst();
+        if (cbCustomerFilter != null) cbCustomerFilter.getSelectionModel().selectFirst();
         keyword = "";
         statusFilter = -1;
         clearSubTable();
@@ -313,7 +339,6 @@ public class InvoiceController implements ScreenController {
             txtSearch.setDisable(true);
             cbStatusFilter.setDisable(true);
             advanceSearchBtn.setDisable(true);
-            exportPdf.setDisable(true);
             NotificationUtils.showErrorAlert(AppMessages.UNAUTHORIZED, AppMessages.DIALOG_TITLE);
         }
     }

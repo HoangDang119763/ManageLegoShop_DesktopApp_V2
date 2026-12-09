@@ -100,7 +100,8 @@ public final class PagedTableSupport<T> {
         int statusId = status == null ? -1 : status.getId();
         overlay.setVisible(showOverlay);
         table.getSelectionModel().clearSelection();
-        TaskUtil.executeSecure(null, permission, () -> query.load(keyword, statusId, page, pageSize),
+        int effectivePageSize = pagination.getPageSize();
+        TaskUtil.executeSecure(null, permission, () -> query.load(keyword, statusId, page, effectivePageSize),
                 result -> {
                     if (request == generation) {
                         showPage(result.getPagedData(), page, showOverlay);
@@ -123,7 +124,8 @@ public final class PagedTableSupport<T> {
             firstPage(showOverlay);
             return;
         }
-        int pageCount = (int) Math.ceil((double) response.getTotalItems() / pageSize);
+        int effectivePageSize = pagination.getPageSize();
+        int pageCount = (int) Math.ceil((double) response.getTotalItems() / effectivePageSize);
         table.getItems().setAll(response.getItems());
         table.getSelectionModel().clearSelection();
         pagination.setPageCount(pageCount);

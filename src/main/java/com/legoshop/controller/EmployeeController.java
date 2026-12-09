@@ -237,15 +237,16 @@ public class EmployeeController implements ScreenController {
         int posId = positionFilter == null ? -1 : positionFilter.getId();
 
         StackPane overlay = showOverlay ? loadingOverlay : null;
+        int pageSize = paginationController.getPageSize();
         TaskUtil.executeSecure(overlay, PermissionKey.EMPLOYEE_LIST_VIEW,
                 () -> employeeService.filterEmployeesPagedForManageDisplay(keyword, posId, statusId, pageIndex,
-                        PAGE_SIZE),
+                        pageSize),
                 result -> {
                     PagedResponse<EmployeeDisplayDTO> res = result.getPagedData();
                     tblEmployee.setItems(FXCollections.observableArrayList(res.getItems()));
 
                     // Cập nhật tổng số trang dựa trên COUNT(*) từ DB
-                    int totalPages = (int) Math.ceil((double) res.getTotalItems() / PAGE_SIZE);
+                    int totalPages = (int) Math.ceil((double) res.getTotalItems() / pageSize);
                     paginationController.setPageCount(totalPages > 0 ? totalPages : 1);
 
                     tblEmployee.getSelectionModel().clearSelection();

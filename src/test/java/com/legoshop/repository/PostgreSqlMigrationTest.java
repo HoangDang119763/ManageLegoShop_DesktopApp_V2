@@ -28,6 +28,61 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest(classes = DesktopSpringConfiguration.class,
         webEnvironment = SpringBootTest.WebEnvironment.NONE)
 class PostgreSqlMigrationTest {
+    @Test
+    void importsCategoryWorkbookAndMapsProductNamesAgainstIt(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
+            throws Exception {
+        StatusService.getInstance().loadCache();
+        var categoryFile = dir.resolve("categories.xlsx").toFile();
+        var productFile = dir.resolve("products.xlsx").toFile();
+        com.legoshop.service.CategoryWorkbook.writeTemplate(categoryFile);
+        com.legoshop.service.ProductWorkbookImport.writeTemplate(productFile);
+        try (var book = org.apache.poi.ss.usermodel.WorkbookFactory.create(
+                new java.io.ByteArrayInputStream(java.nio.file.Files.readAllBytes(categoryFile.toPath())))) {
+            var sheet = book.getSheetAt(0);
+            sheet.createRow(1).createCell(0).setCellValue("Thể loại kiểm thử Excel");
+            sheet.createRow(2).createCell(0).setCellValue("  THỂ LOẠI KIỂM THỬ EXCEL  ");
+            try (var out = new java.io.ByteArrayOutputStream()) {
+                book.write(out);
+                java.nio.file.Files.write(categoryFile.toPath(), out.toByteArray());
+            }
+        }
+        var imported = com.legoshop.service.CategoryWorkbook.importFile(categoryFile);
+        assertTrue(imported.isSuccess(), imported.getMessage());
+        int categoryId = CategoryRepository.getInstance().getAll().stream()
+                .filter(category -> category.getName().equals("Thể loại kiểm thử Excel"))
+                .findFirst().orElseThrow().getId();
+
+        try (var book = org.apache.poi.ss.usermodel.WorkbookFactory.create(
+                new java.io.ByteArrayInputStream(java.nio.file.Files.readAllBytes(productFile.toPath())))) {
+            var sheet = book.getSheetAt(0);
+            var known = sheet.createRow(1);
+            known.createCell(0).setCellValue("Sản phẩm kiểm thử ánh xạ");
+            known.createCell(1).setCellValue(" THỂ LOẠI KIỂM THỬ EXCEL ");
+            known.createCell(2).setCellValue(12000);
+            var unknown = sheet.createRow(2);
+            unknown.createCell(0).setCellValue("Sản phẩm kiểm thử mặc định");
+            unknown.createCell(1).setCellValue("Thể loại chưa tồn tại");
+            unknown.createCell(2).setCellValue(12000);
+            try (var out = new java.io.ByteArrayOutputStream()) {
+                book.write(out);
+                java.nio.file.Files.write(productFile.toPath(), out.toByteArray());
+            }
+        }
+        var products = com.legoshop.service.ProductWorkbookImport.importFile(productFile);
+        assertTrue(products.isSuccess(), products.getMessage());
+        var idsByName = ProductRepository.getInstance().getAll().stream().collect(java.util.stream.Collectors.toMap(
+                ProductDTO::getName, ProductDTO::getCategoryId, (first, second) -> first));
+        assertEquals(categoryId, idsByName.get("Sản phẩm kiểm thử ánh xạ"));
+        assertEquals(1, idsByName.get("Sản phẩm kiểm thử mặc định"));
+
+        var exported = dir.resolve("export.xlsx").toFile();
+        com.legoshop.service.CategoryWorkbook.export(exported);
+        try (var book = org.apache.poi.ss.usermodel.WorkbookFactory.create(exported)) {
+            assertEquals("Tên thể loại", book.getSheetAt(0).getRow(0).getCell(0).getStringCellValue());
+            assertTrue(book.getSheetAt(0).getLastRowNum() > 1);
+        }
+    }
+
     @Autowired
     private ConnectionFactory connectionFactory;
 
@@ -167,6 +222,14 @@ class PostgreSqlMigrationTest {
         assertEquals(2, first.getItems().size());
         assertEquals(2, second.getItems().size());
         assertNotEquals(first.getItems().getFirst().getId(), second.getItems().getFirst().getId());
+        var originalIds = first.getItems().stream().map(item -> item.getId()).toList();
+        var jdbc = com.legoshop.repository.jdbc.LegacyConnectionBridge.getInstance().namedJdbc();
+        jdbc.update("UPDATE product SET name = name WHERE id = :id",
+                java.util.Map.of("id", Integer.parseInt(originalIds.getFirst())));
+        var afterUpdate = products.filterProductsPagedForManageDisplay("", -1, -1, null, null, false, 0, 2);
+        assertEquals(originalIds, afterUpdate.getItems().stream().map(item -> item.getId()).toList());
+        assertTrue(Integer.parseInt(first.getItems().getLast().getId())
+                < Integer.parseInt(second.getItems().getFirst().getId()));
         assertFalse(StatisticRepository.getInstance().getProductRevenue(
                 LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31)).isEmpty());
     }

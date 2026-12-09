@@ -9,6 +9,7 @@ import com.legoshop.ui.component.StatusBadgeCell;
 
 import com.legoshop.service.StatusService;
 import com.legoshop.service.SupplierService;
+import com.legoshop.service.SupplierWorkbook;
 import com.legoshop.dto.SupplierDisplayDTO;
 import com.legoshop.dto.StatusDTO;
 import com.legoshop.enums.PermissionKey;
@@ -16,8 +17,10 @@ import com.legoshop.enums.StatusType;
 import com.legoshop.controller.ScreenController;
 import com.legoshop.security.SessionManagerService;
 import com.legoshop.util.AppMessages;
+import com.legoshop.ui.dialog.FileDialogUtils;
 import com.legoshop.ui.dialog.ModalBuilder;
 import com.legoshop.ui.notification.NotificationUtils;
+import com.legoshop.ui.task.TaskUtil;
 import com.legoshop.ui.UiUtils;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
@@ -55,7 +58,7 @@ public class SupplierController implements ScreenController {
     @FXML
     private SearchField searchField;
     @FXML
-    private Button addBtn, refreshBtn;
+    private Button addBtn, refreshBtn, btnDownloadTemplate, btnImportExcel, btnExportExcel;
     private TextField txtSearch;
     private boolean canEditSupplier;
     private boolean canDeleteSupplier;
@@ -145,6 +148,9 @@ public class SupplierController implements ScreenController {
         });
 
         addBtn.setOnAction(e -> handleAdd());
+        btnDownloadTemplate.setOnAction(e -> handleDownloadTemplate());
+        btnImportExcel.setOnAction(e -> handleImportExcel());
+        btnExportExcel.setOnAction(e -> handleExportExcel());
     }
 
     // =====================
@@ -191,6 +197,46 @@ public class SupplierController implements ScreenController {
                 row -> supplierService.delete(row.getId()), () -> pagedTable.firstPage(false));
     }
 
+    private void handleDownloadTemplate() {
+        Stage stage = (Stage) btnDownloadTemplate.getScene().getWindow();
+        java.io.File target = FileDialogUtils.chooseSaveExcel(stage, "Lưu mẫu nhập nhà cung cấp", "MauNhapNhaCungCap.xlsx");
+        if (target == null) return;
+        TaskUtil.executeSecure(loadingOverlay, PermissionKey.SUPPLIER_INSERT,
+                () -> SupplierWorkbook.writeTemplate(target),
+                result -> {
+                    if (result.isSuccess()) NotificationUtils.showToast(stage, result.getMessage());
+                    else NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.DIALOG_TITLE);
+                });
+    }
+
+    private void handleImportExcel() {
+        Stage stage = (Stage) btnImportExcel.getScene().getWindow();
+        java.io.File file = FileDialogUtils.chooseOpenExcel(stage, "Chọn file Excel nhập nhà cung cấp");
+        if (file == null) return;
+        TaskUtil.executeSecure(loadingOverlay, PermissionKey.SUPPLIER_INSERT,
+                () -> SupplierWorkbook.importFile(file),
+                result -> {
+                    if (result.isSuccess()) {
+                        NotificationUtils.showToast(stage, result.getMessage());
+                        pagedTable.firstPage(false);
+                    } else {
+                        NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.DIALOG_TITLE);
+                    }
+                });
+    }
+
+    private void handleExportExcel() {
+        Stage stage = (Stage) btnExportExcel.getScene().getWindow();
+        java.io.File target = FileDialogUtils.chooseSaveExcel(stage, "Lưu danh sách nhà cung cấp", "DanhSachNhaCungCap.xlsx");
+        if (target == null) return;
+        TaskUtil.executeSecure(loadingOverlay, PermissionKey.SUPPLIER_LIST_VIEW,
+                () -> SupplierWorkbook.export(target),
+                result -> {
+                    if (result.isSuccess()) NotificationUtils.showToast(stage, result.getMessage());
+                    else NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.DIALOG_TITLE);
+                });
+    }
+
     // =====================
     // 4️⃣ FILTER HANDLERS
     // =====================
@@ -222,8 +268,11 @@ public class SupplierController implements ScreenController {
         canEditSupplier = session.hasPermission(PermissionKey.SUPPLIER_UPDATE);
         canDeleteSupplier = session.hasPermission(PermissionKey.SUPPLIER_DELETE);
 
-        if (!canAdd)
+        if (!canAdd) {
             UiUtils.gI().setVisibleItem(addBtn);
+            UiUtils.gI().setVisibleItem(btnDownloadTemplate);
+            UiUtils.gI().setVisibleItem(btnImportExcel);
+        }
     }
 
     // =====================

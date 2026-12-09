@@ -83,14 +83,29 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
      * [OPTIMIZED] Filter imports with pagination for manage display
      */
     public BUSResult filterImportsPagedForManage(String keyword, int statusId, int pageIndex, int pageSize) {
+        return filterImportsPagedForManage(keyword, statusId, -1, -1, pageIndex, pageSize);
+    }
+
+    public BUSResult filterImportsPagedForManage(String keyword, int statusId, int employeeId, int supplierId,
+            int pageIndex, int pageSize) {
         int finalPageIndex = Math.max(0, pageIndex);
         int finalPageSize = (pageSize <= 0) ? 10 : pageSize;
-        int finalSearchId = (keyword == null || keyword.trim().isEmpty()) ? -1 : Integer.parseInt(keyword);
+        int finalSearchId = -1;
+        try {
+            if (keyword != null && !keyword.trim().isEmpty()) {
+                finalSearchId = Integer.parseInt(keyword.trim());
+            }
+        } catch (NumberFormatException e) {
+            finalSearchId = -1;
+        }
         int finalStatusId = (statusId <= 0) ? -1 : statusId;
+        int finalEmployeeId = (employeeId <= 0) ? -1 : employeeId;
+        int finalSupplierId = (supplierId <= 0) ? -1 : supplierId;
 
         // Gọi DAL với JOIN để lấy dữ liệu hoàn chỉnh
         PagedResponse<ImportDisplayDTO> pagedData = ImportRepository.getInstance()
-                .filterImportsPagedForManage(finalSearchId, finalStatusId, finalPageIndex, finalPageSize);
+                .filterImportsPagedForManage(finalSearchId, finalStatusId, finalEmployeeId, finalSupplierId,
+                        finalPageIndex, finalPageSize);
         if (pagedData == null) {
             return new BUSResult(BUSOperationResult.FAIL, AppMessages.UNKNOWN_ERROR);
         }

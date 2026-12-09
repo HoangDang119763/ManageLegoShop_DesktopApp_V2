@@ -8,6 +8,7 @@ import com.legoshop.util.AppMessages;
 import com.legoshop.ui.notification.NotificationUtils;
 import com.legoshop.ui.task.TaskUtil;
 import com.legoshop.ui.UiUtils;
+import com.legoshop.ui.dialog.DatabaseSetupDialog;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
@@ -36,6 +37,8 @@ public class LoginController {
     }
     @FXML
     private Button closeBtn;
+    @FXML
+    private Button dbConfigBtn;
     @FXML
     private Button loginBtn;
     @FXML
@@ -67,6 +70,9 @@ public class LoginController {
         }
 
         closeBtn.setOnMouseClicked(e -> close());
+        if (dbConfigBtn != null) {
+            dbConfigBtn.setOnAction(e -> handleDatabaseConfig());
+        }
         loginBtn.setOnMouseClicked(e -> handleLogin());
         txtUsername.setOnAction(e -> handleLogin());
         txtPassword.setOnAction(e -> handleLogin());
@@ -75,6 +81,18 @@ public class LoginController {
 
     public void close() {
         System.exit(0);
+    }
+
+    private void handleDatabaseConfig() {
+        Stage owner = main_form != null && main_form.getScene() != null
+                ? (Stage) main_form.getScene().getWindow()
+                : null;
+        boolean saved = DatabaseSetupDialog.showAndWait(owner);
+        if (saved) {
+            NotificationUtils.showInfoAlert(
+                    "Đã lưu cấu hình kết nối cơ sở dữ liệu mới.\nVui lòng khởi động lại ứng dụng để áp dụng kết nối mới.",
+                    AppMessages.DIALOG_TITLE);
+        }
     }
 
     public void handleLogin() {

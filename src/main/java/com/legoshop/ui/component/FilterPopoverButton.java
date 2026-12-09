@@ -8,6 +8,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -19,8 +20,10 @@ import javafx.stage.Screen;
 import java.net.URL;
 
 /**
- * Reusable Filter button that opens a clean floating popover containing all filter controls.
- * Supports declarative FXML children via {@code @DefaultProperty("items")} so existing
+ * Reusable Filter button that opens a clean floating popover containing all
+ * filter controls.
+ * Supports declarative FXML children via {@code @DefaultProperty("items")} so
+ * existing
  * {@code fx:id} filter controls and controller listeners work without changes.
  */
 @DefaultProperty("items")
@@ -86,6 +89,26 @@ public class FilterPopoverButton extends Button {
 
         itemsContainer.setFillWidth(true);
 
+        ScrollPane scrollPane = new ScrollPane(itemsContainer);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        final double maxScrollHeight = 360.0;
+        scrollPane.setMaxHeight(maxScrollHeight);
+        scrollPane.getStyleClass().add("pos-grid-scroll");
+
+        // Size viewport to content height (up to maxScrollHeight) so the vertical
+        // scrollbar only appears when content actually exceeds maxScrollHeight.
+        itemsContainer.heightProperty().addListener((obs, oldH, newH) -> {
+            double h = newH != null ? newH.doubleValue() : 0;
+            boolean needsScroll = h > maxScrollHeight;
+            scrollPane.setVbarPolicy(needsScroll ? ScrollPane.ScrollBarPolicy.AS_NEEDED : ScrollPane.ScrollBarPolicy.NEVER);
+            scrollPane.setPrefViewportHeight(Math.min(h, maxScrollHeight));
+            if (popup.isShowing()) {
+                popup.sizeToScene();
+            }
+        });
+
         HBox footer = new HBox(8);
         footer.setAlignment(Pos.CENTER_RIGHT);
         footer.getStyleClass().add("filter-popover-footer");
@@ -98,7 +121,7 @@ public class FilterPopoverButton extends Button {
         doneBtn.setOnAction(e -> popup.hide());
         footer.getChildren().add(doneBtn);
 
-        popupRoot.getChildren().addAll(header, divider, itemsContainer, footer);
+        popupRoot.getChildren().addAll(header, divider, scrollPane, footer);
 
         popup.getContent().add(popupRoot);
         popup.setAutoHide(true);
