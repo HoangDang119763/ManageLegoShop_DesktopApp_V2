@@ -1,6 +1,10 @@
 package com.legoshop.controller;
 
+import com.legoshop.ui.component.ConfirmedAction;
 import com.legoshop.ui.component.PaginationController;
+import com.legoshop.ui.component.RowActionCell;
+import com.legoshop.ui.component.SearchField;
+import com.legoshop.ui.component.StatusBadgeCell;
 
 import com.legoshop.service.CategoryService;
 import com.legoshop.service.ProductService;
@@ -51,9 +55,14 @@ public class ProductController implements ScreenController {
     @FXML
     private TableColumn<ProductDisplayDTO, String> tlb_col_status;
     @FXML
-    private Button addBtn, editBtn, deleteBtn, refreshBtn, btnExportExcel;
+    private TableColumn<ProductDisplayDTO, Void> tlb_col_actions;
     @FXML
+    private SearchField searchField;
+    @FXML
+    private Button addBtn, refreshBtn, btnExportExcel;
     private TextField txtSearch;
+    private boolean canEditProduct;
+    private boolean canDeleteProduct;
     @FXML
     private TextField txtStartPrice;
     @FXML
@@ -88,6 +97,8 @@ public class ProductController implements ScreenController {
     // =====================
     @FXML
     public void initialize() {
+        txtSearch = searchField.getTextField();
+
         productService = ProductService.getInstance();
         categoryService = CategoryService.getInstance();
         statusService = StatusService.getInstance();
@@ -126,7 +137,7 @@ public class ProductController implements ScreenController {
         tlb_col_name.setCellValueFactory(new PropertyValueFactory<>("name"));
         tlb_col_imageUrl.setCellValueFactory(cellData -> {
             String url = cellData.getValue().getImageUrl();
-            return new SimpleObjectProperty<>(UiUtils.gI().createImageView(url, 70, 70));
+            return new SimpleObjectProperty<>(UiUtils.gI().createImageView(url, 56, 56));
         });
 
         tlb_col_description.setCellValueFactory(cellData -> new SimpleStringProperty(
@@ -144,9 +155,18 @@ public class ProductController implements ScreenController {
         tlb_col_status.setCellValueFactory(cellData -> new SimpleStringProperty(
                 cellData.getValue().getStatusDescription() != null ? cellData.getValue().getStatusDescription() : ""));
 
-        UiUtils.gI().addTooltipToColumn(tlb_col_name, 15);
-        UiUtils.gI().addTooltipToColumn(tlb_col_description, 15);
-        UiUtils.gI().addTooltipToColumn(tlb_col_categoryName, 15);
+        UiUtils.gI().addTooltipToColumn(tlb_col_name, 26);
+        UiUtils.gI().addTooltipToColumn(tlb_col_description, 30);
+        UiUtils.gI().addTooltipToColumn(tlb_col_categoryName, 18);
+        tlb_col_stockQuantity.setCellFactory(StatusBadgeCell.forStock());
+        tlb_col_status.setCellFactory(StatusBadgeCell.forStatus());
+
+        RowActionCell.Builder<ProductDisplayDTO> actions = RowActionCell.<ProductDisplayDTO>builder()
+                .onView(this::handleDetail)
+                .onEdit(canEditProduct, this::handleEdit)
+                .onDelete(canDeleteProduct, this::handleDelete);
+        tlb_col_actions.setCellFactory(actions.build());
+        tlb_col_actions.setVisible(actions.hasActions());
     }
 
     private void setupPagination() {
@@ -196,12 +216,14 @@ public class ProductController implements ScreenController {
         });
 
         addBtn.setOnAction(e -> handleAdd());
-        editBtn.setOnAction(e -> handleEdit());
-        deleteBtn.setOnAction(e -> handleDelete());
         btnExportExcel.setOnAction(e -> handleExportExcel());
         tblProduct.setOnMouseClicked(event -> {
-            if (event.getClickCount() == 2)
-                handleDetail();
+            if (event.getClickCount() == 2) {
+                ProductDisplayDTO row = tblProduct.getSelectionModel().getSelectedItem();
+                if (row != null) {
+                    handleDetail(row);
+                }
+            }
         });
     }
 
@@ -221,53 +243,42 @@ public class ProductController implements ScreenController {
         }
     }
 
-    private void handleEdit() {
-        if (isNotSelectedProduct()) {
+    private void handleEdit(ProductDisplayDTO product) {
+        if (product == null) {
             NotificationUtils.showErrorAlert(AppMessages.PRODUCT_NO_SELECTION, AppMessages.DIALOG_TITLE);
             return;
         }
+        selectedProduct = product;
         ProductModalController modalController = new ModalBuilder<ProductModalController>("/GUI/ProductModal.fxml",
                 ProductModalController.class)
                 .setTitle("Sửa sản phẩm")
                 .modeEdit()
-                .configure(c -> c.setProduct(selectedProduct.getId()))
+                .configure(c -> c.setProduct(product.getId()))
                 .open();
         if (modalController != null && modalController.isSaved()) {
-            Stage currentStage = (Stage) editBtn.getScene().getWindow();
+            Stage currentStage = (Stage) tblProduct.getScene().getWindow();
             NotificationUtils.showToast(currentStage, modalController.getResultMessage());
             loadPageData(paginationController.getCurrentPage(), false);
         }
     }
 
-    private void handleDetail() {
-        if (isNotSelectedProduct()) {
+    private void handleDetail(ProductDisplayDTO product) {
+        if (product == null) {
             NotificationUtils.showErrorAlert(AppMessages.PRODUCT_NO_SELECTION, AppMessages.DIALOG_TITLE);
             return;
         }
+        selectedProduct = product;
         new ModalBuilder<ProductModalController>("/GUI/ProductModal.fxml", ProductModalController.class)
                 .setTitle("Xem chi tiết sản phẩm")
                 .modeDetail()
-                .configure(c -> c.setProduct(selectedProduct.getId()))
+                .configure(c -> c.setProduct(product.getId()))
                 .open();
     }
 
-    private void handleDelete() {
-        if (isNotSelectedProduct()) {
-            NotificationUtils.showErrorAlert(AppMessages.PRODUCT_NO_SELECTION, AppMessages.DIALOG_TITLE);
-            return;
-        }
-
-        if (!UiUtils.gI().showConfirmAlert(AppMessages.PRODUCT_DELETE_CONFIRM, AppMessages.DIALOG_TITLE_CONFIRM)) {
-            return;
-        }
-
-        TaskUtil.executeSecure(loadingOverlay, PermissionKey.PRODUCT_DELETE,
-                () -> productService.delete(selectedProduct.getId()),
-                result -> {
-                    Stage currentStage = (Stage) deleteBtn.getScene().getWindow();
-                    NotificationUtils.showToast(currentStage, result.getMessage());
-                    loadPageData(0, false);
-                });
+    private void handleDelete(ProductDisplayDTO product) {
+        ConfirmedAction.run(tblProduct, loadingOverlay, product,
+                AppMessages.PRODUCT_NO_SELECTION, AppMessages.PRODUCT_DELETE_CONFIRM, PermissionKey.PRODUCT_DELETE,
+                row -> productService.delete(row.getId()), () -> loadPageData(0, false));
     }
 
     private void handleExportExcel() {
@@ -367,15 +378,11 @@ public class ProductController implements ScreenController {
         }
 
         boolean canAdd = session.hasPermission(PermissionKey.PRODUCT_INSERT);
-        boolean canEdit = session.hasPermission(PermissionKey.PRODUCT_UPDATE);
-        boolean canDelete = session.hasPermission(PermissionKey.PRODUCT_DELETE);
+        canEditProduct = session.hasPermission(PermissionKey.PRODUCT_UPDATE);
+        canDeleteProduct = session.hasPermission(PermissionKey.PRODUCT_DELETE);
 
         if (!canAdd)
             UiUtils.gI().setVisibleItem(addBtn);
-        if (!canEdit)
-            UiUtils.gI().setVisibleItem(editBtn);
-        if (!canDelete)
-            UiUtils.gI().setVisibleItem(deleteBtn);
     }
 
     // =====================

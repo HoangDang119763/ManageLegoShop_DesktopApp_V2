@@ -3,6 +3,7 @@ package com.legoshop;
 import com.legoshop.DesktopSpringConfiguration;
 import com.legoshop.ui.navigation.ViewLoader;
 import com.legoshop.ui.task.TaskUtil;
+import com.legoshop.ui.task.FxTaskRunner;
 import com.legoshop.ui.UiUtils;
 import javafx.application.Platform;
 import javafx.application.Application;
@@ -32,6 +33,7 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
+        TaskUtil.configure(springContext.getBean(FxTaskRunner.class));
         ViewLoader viewLoader = springContext.getBean(ViewLoader.class);
         UiUtils.gI().configureViewLoader(viewLoader);
         FXMLLoader fxmlLoader = viewLoader.createLoader("/GUI/LoginUI.fxml");
@@ -48,7 +50,6 @@ public class App extends Application {
 
     @Override
     public void stop() {
-        TaskUtil.shutdown();
         if (springContext != null && springContext.isActive()) {
             springContext.close();
         }

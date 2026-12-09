@@ -5,6 +5,8 @@ import java.util.List;
 
 import com.legoshop.dto.EmployeeSessionDTO;
 import com.legoshop.enums.PermissionKey;
+import com.legoshop.repository.AccountSessionRepository;
+import com.legoshop.ui.task.TaskUtil;
 import com.legoshop.util.AppMessages;
 import com.legoshop.ui.notification.NotificationUtils;
 import com.legoshop.ui.UiUtils;
@@ -13,16 +15,18 @@ import javafx.stage.Stage;
 import javafx.stage.Window;
 
 public class SessionManagerService {
-    private static SessionManagerService instance;
-    private EmployeeSessionDTO currentSession; // "Cái hộp" chứa tất cả
+    private static final SessionManagerService INSTANCE = new SessionManagerService();
+    private volatile EmployeeSessionDTO currentSession;
 
     private SessionManagerService() {
     }
 
     public static SessionManagerService getInstance() {
-        if (instance == null)
-            instance = new SessionManagerService();
-        return instance;
+        return INSTANCE;
+    }
+
+    public EmployeeSessionDTO currentSession() {
+        return currentSession;
     }
 
     // Khi Login thành công, gọi hàm này để nạp "thẻ" vào máy
@@ -31,16 +35,24 @@ public class SessionManagerService {
     }
 
     public void logout() {
-        this.currentSession = null;
+        var previous = currentSession;
+        currentSession = null;
+        if (previous != null && previous.getSessionId() != null) {
+            TaskUtil.executeAsync(() -> {
+                AccountSessionRepository.release(previous.getAccountId(), previous.getSessionId());
+                return null;
+            }, ignored -> {});
+        }
     }
 
     // --- CÁC HÀM CHECK QUYỀN BÂY GIỜ CỰC GỌN ---
 
     public boolean hasPermission(PermissionKey permissionKey) {
-        if (currentSession == null || permissionKey == null)
+        var session = currentSession;
+        if (session == null || permissionKey == null)
             return false;
         // Check thẳng trong List Permission của DTO
-        return currentSession.getPermissions().contains(permissionKey.name());
+        return session.getPermissions().contains(permissionKey.name());
     }
 
     public boolean hasModuleAccess(int moduleId) {
@@ -51,87 +63,71 @@ public class SessionManagerService {
     }
 
     public int employeeLoginId() {
-        return currentSession != null ? currentSession.getEmployeeId() : -1;
+        var session = currentSession;
+        return session != null ? session.getEmployeeId() : -1;
     }
 
     public String getLoggedName() {
-        return currentSession != null ? currentSession.getFullName() : "Guest";
+        var session = currentSession;
+        return session != null ? session.getFullName() : "Guest";
     }
 
     public String getRoleName() {
-        return currentSession != null ? currentSession.getRoleName() : "No Role";
+        var session = currentSession;
+        return session != null ? session.getRoleName() : "No Role";
     }
 
     public int employeeRoleId() {
-        return currentSession != null ? currentSession.getRoleId() : -1;
+        var session = currentSession;
+        return session != null ? session.getRoleId() : -1;
     }
 
     public int employeePositionId() {
-        return currentSession != null ? currentSession.getPositionId() : -1;
+        var session = currentSession;
+        return session != null ? session.getPositionId() : -1;
     }
 
     public String getPositionName() {
-        return currentSession != null ? currentSession.getPositionName() : "No Position";
+        var session = currentSession;
+        return session != null ? session.getPositionName() : "No Position";
     }
 
     public void forceLogout(String customMessage) {
+        forceLogout(currentSession, customMessage);
+    }
+
+    public void forceLogout(EmployeeSessionDTO expectedSession, String message) {
         Platform.runLater(() -> {
-            // 1. Xóa dữ liệu phiên trước
+            if (expectedSession == null || currentSession != expectedSession) {
+                return;
+            }
             logout();
-
-            // 2. Xác định tin nhắn hiển thị
-            String finalMsg = (customMessage != null && !customMessage.isEmpty())
-                    ? customMessage + " - " + AppMessages.REQUEST_RELOGIN
-                    : AppMessages.REQUEST_RELOGIN;
-
-            // 3. Hiện Alert - Nó sẽ "treo" ở đây cho đến khi User bấm OK
-            NotificationUtils.showInfoAlert(finalMsg, AppMessages.DIALOG_TITLE);
-
-            // 4. Dọn dẹp toàn bộ cửa sổ cũ
-            List<Window> windows = new ArrayList<>(Window.getWindows());
-            for (Window window : windows) {
-                if (window instanceof Stage stage) {
-                    stage.close();
-                }
-            }
-
-            // 5. Mở màn hình Login
-            try {
-                Stage login = UiUtils.gI().openStage1("/GUI/LoginUI.fxml", "Đăng nhập hệ thống");
-                if (login != null) {
-                    NotificationUtils.showToast(login, AppMessages.LOGOUT_SUCCESS);
-                }
-
-            } catch (Exception e) {
-                System.out.println("Lỗi khi quay về màn hình Login: " + e.getMessage());
-            }
+            returnToLogin(message == null ? AppMessages.REQUEST_RELOGIN : message);
         });
     }
 
     public void normalLogout() {
+        EmployeeSessionDTO expectedSession = currentSession;
         Platform.runLater(() -> {
-            // 1. Xóa dữ liệu phiên trước
+            if (expectedSession == null || currentSession != expectedSession) {
+                return;
+            }
             logout();
-
-            // 4. Dọn dẹp toàn bộ cửa sổ cũ
-            List<Window> windows = new ArrayList<>(Window.getWindows());
-            for (Window window : windows) {
-                if (window instanceof Stage stage) {
-                    stage.close();
-                }
-            }
-
-            // 5. Mở màn hình Login
-            try {
-                Stage login = UiUtils.gI().openStage1("/GUI/LoginUI.fxml", "Đăng nhập hệ thống");
-                if (login != null) {
-                    NotificationUtils.showToast(login, AppMessages.LOGOUT_SUCCESS);
-                }
-
-            } catch (Exception e) {
-                System.out.println("Lỗi khi quay về màn hình Login: " + e.getMessage());
-            }
+            returnToLogin(AppMessages.LOGOUT_SUCCESS);
         });
+    }
+
+    private void returnToLogin(String message) {
+        List<Window> previousWindows = new ArrayList<>(Window.getWindows());
+        Stage login = UiUtils.gI().openStage1("/GUI/LoginUI.fxml", "Đăng nhập hệ thống");
+        for (Window window : previousWindows) {
+            if (window instanceof Stage stage) {
+                stage.close();
+            }
+        }
+        if (login != null) {
+            NotificationUtils.showToast(login, message);
+        }
     }
 
     // Overload để dùng cho các trường hợp logout ép buộc thông thường (không có tin
@@ -142,9 +138,10 @@ public class SessionManagerService {
 
     // Giữ nguyên logic canManage nhưng dùng dữ liệu từ DTO
     public boolean canManage() {
-        if (currentSession == null)
+        var session = currentSession;
+        if (session == null)
             return false;
-        for (Integer mid : currentSession.getAllowedModuleIds()) {
+        for (Integer mid : session.getAllowedModuleIds()) {
             if (mid != 5 && mid != 6)
                 return true;
         }

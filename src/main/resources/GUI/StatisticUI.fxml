@@ -105,7 +105,7 @@
                                                        style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
                                                 <Label fx:id="lblOverviewCost" text="—" textFill="#e53935"
                                                        style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-                                                <Label text="nhập hàng + lương" textFill="#888" style="-fx-font-size: 11px;"/>
+                                                <Label text="nhập hàng" textFill="#888" style="-fx-font-size: 11px;"/>
                                             </VBox>
                                             <VBox alignment="CENTER" spacing="4.0" prefWidth="190.0" minHeight="90.0"
                                                   style="-fx-background-color: white; -fx-background-radius: 10;
@@ -143,17 +143,6 @@
                                                 <Label fx:id="lblOverviewImportCost" text="—" textFill="#E64A19"
                                                        style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
                                                 <Label text="chi phí nhập hàng" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="230.0" minHeight="78.0"
-                                                  style="-fx-background-color: #fff8f8; -fx-background-radius: 10;
-                                                         -fx-border-color: #EF9A9A; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 10;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.07), 4, 0, 0, 2);">
-                                                <Label text="Tổng lương nhân viên" textFill="#B71C1C"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblOverviewSalaryCost" text="—" textFill="#C62828"
-                                                       style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
-                                                <Label text="chi phí nhân sự" textFill="#888" style="-fx-font-size: 11px;"/>
                                             </VBox>
                                         </HBox>
 
@@ -311,7 +300,7 @@
                                                        style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
                                                 <Label fx:id="lblTotalCost" text="—" textFill="#e53935"
                                                        style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-                                                <Label text="nhập hàng + lương" textFill="#888" style="-fx-font-size: 11px;"/>
+                                                <Label text="nhập hàng" textFill="#888" style="-fx-font-size: 11px;"/>
                                             </VBox>
                                             <VBox alignment="CENTER" spacing="4.0" prefWidth="190.0" minHeight="90.0"
                                                   style="-fx-background-color: white; -fx-background-radius: 10;
@@ -323,17 +312,6 @@
                                                 <Label fx:id="lblImportCost" text="—" textFill="#e53935"
                                                        style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
                                                 <Label text="tổng giá trị nhập" textFill="#888" style="-fx-font-size: 11px;"/>
-                                            </VBox>
-                                            <VBox alignment="CENTER" spacing="4.0" prefWidth="190.0" minHeight="90.0"
-                                                  style="-fx-background-color: white; -fx-background-radius: 10;
-                                                         -fx-border-color: #e57373; -fx-border-radius: 10;
-                                                         -fx-border-width: 1.5; -fx-padding: 12;
-                                                         -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.09), 5, 0, 0, 2);">
-                                                <Label text="Lương nhân viên" textFill="#c62828"
-                                                       style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
-                                                <Label fx:id="lblSalaryCost" text="—" textFill="#e53935"
-                                                       style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-                                                <Label text="tổng NET trong kỳ" textFill="#888" style="-fx-font-size: 11px;"/>
                                             </VBox>
                                             <VBox alignment="CENTER" spacing="4.0" prefWidth="155.0" minHeight="90.0"
                                                   style="-fx-background-color: white; -fx-background-radius: 10;
@@ -350,7 +328,7 @@
 
                                         <!-- BarChart: Chi theo thời gian (2 series) -->
                                         <VBox spacing="5.0">
-                                            <Label text="Chi phí theo thời gian (nhập hàng + lương)" textFill="#006A71"
+                                            <Label text="Chi phí theo thời gian (nhập hàng)" textFill="#006A71"
                                                    style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
                                             <BarChart fx:id="costTimelineChart"
                                                       prefHeight="260.0" minHeight="260.0" maxHeight="260.0"
@@ -385,7 +363,6 @@
                                                 <columns>
                                                     <TableColumn fx:id="colCostPeriod" text="Tháng" prefWidth="120.0"/>
                                                     <TableColumn fx:id="colCostImport" text="Chi nhập hàng" prefWidth="180.0"/>
-                                                    <TableColumn fx:id="colCostSalary" text="Lương nhân viên" prefWidth="180.0"/>
                                                     <TableColumn fx:id="colCostTotal" text="Tổng chi" prefWidth="160.0"/>
                                                 </columns>
                                             </TableView>
@@ -432,7 +409,7 @@
                                                        style="-fx-font-size: 12px; -fx-font-weight: bold;"/>
                                                 <Label fx:id="lblProfitCost" text="—" textFill="#e53935"
                                                        style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-                                                <Label text="nhập hàng + lương" textFill="#888" style="-fx-font-size: 11px;"/>
+                                                <Label text="nhập hàng" textFill="#888" style="-fx-font-size: 11px;"/>
                                             </VBox>
                                             <VBox alignment="CENTER" spacing="4.0" prefWidth="190.0" minHeight="90.0"
                                                   style="-fx-background-color: white; -fx-background-radius: 10;
@@ -629,7 +606,7 @@
                                                        style="-fx-font-size: 13px; -fx-font-weight: bold;"/>
                                                 <Label fx:id="lblReportCost" text="—" textFill="#e53935"
                                                        style="-fx-font-size: 17px; -fx-font-weight: bold;"/>
-                                                <Label text="(nhập hàng + lương)" textFill="#888" style="-fx-font-size: 11px;"/>
+                                                <Label text="(nhập hàng)" textFill="#888" style="-fx-font-size: 11px;"/>
                                             </VBox>
                                             <VBox alignment="CENTER" spacing="6.0" prefWidth="220.0" minHeight="100.0"
                                                   style="-fx-background-color: white; -fx-background-radius: 10;

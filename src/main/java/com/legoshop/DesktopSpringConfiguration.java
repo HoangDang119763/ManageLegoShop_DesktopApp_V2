@@ -1,6 +1,7 @@
 package com.legoshop;
 
 import com.legoshop.service.CategoryService;
+import com.legoshop.service.SupplierService;
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 import com.legoshop.repository.jdbc.DataSourceConnectionFactory;
 import com.legoshop.repository.jdbc.ConnectionFactory;
@@ -11,8 +12,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Scope;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
+@EnableScheduling
 public class DesktopSpringConfiguration {
 
     @Bean
@@ -46,5 +49,10 @@ public class DesktopSpringConfiguration {
     @Scope(ConfigurableBeanFactory.SCOPE_SINGLETON)
     CategoryService categoryService(LegacyConnectionBridge legacyConnections) {
         return CategoryService.getInstance();
+    }
+
+    @Bean
+    SupplierService supplierService(LegacyConnectionBridge legacyConnections) {
+        return SupplierService.getInstance();
     }
 }

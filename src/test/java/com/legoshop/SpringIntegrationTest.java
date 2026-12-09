@@ -18,7 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
         "spring.datasource.url=jdbc:postgresql://localhost:5432/lego_shop",
         "spring.datasource.username=test",
         "spring.datasource.password=test",
-        "spring.datasource.hikari.minimum-idle=0"
+        "spring.datasource.hikari.minimum-idle=0",
+        "spring.flyway.enabled=false"
 })
 class SpringIntegrationTest {
     @Autowired

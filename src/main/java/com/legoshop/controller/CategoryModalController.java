@@ -8,6 +8,7 @@ import com.legoshop.enums.PermissionKey;
 import com.legoshop.enums.StatusType;
 import com.legoshop.controller.ModalController;
 import com.legoshop.util.AppMessages;
+import com.legoshop.ui.component.ModalHeader;
 import com.legoshop.ui.notification.NotificationUtils;
 import com.legoshop.ui.task.TaskUtil;
 import com.legoshop.ui.UiUtils;
@@ -30,6 +31,7 @@ public class CategoryModalController implements ModalController {
 
     // FXML Controls
     @FXML
+    private ModalHeader modalHeader;
     public Label modalName;
     @FXML
     public TextField txtCategoryId;
@@ -43,7 +45,6 @@ public class CategoryModalController implements ModalController {
     public TextField txtCreatedAt;
     @FXML
     public TextField txtUpdatedAt;
-    @FXML
     public Button closeBtn;
     @FXML
     public Button saveBtn;
@@ -65,6 +66,8 @@ public class CategoryModalController implements ModalController {
 
     @FXML
     public void initialize() {
+        modalName = modalHeader.getTitleLabel();
+        closeBtn = modalHeader.getCloseButton();
         categoryBus = CategoryService.getInstance();
         statusBus = StatusService.getInstance();
         validator = ValidationUtils.getInstance();

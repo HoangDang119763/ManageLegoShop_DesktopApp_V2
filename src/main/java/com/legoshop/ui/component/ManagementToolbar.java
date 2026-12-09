@@ -5,31 +5,44 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.layout.HBox;
 
+/**
+ * Reusable CRUD action toolbar (Thêm / Sửa / Xóa) with clear visual hierarchy:
+ * Primary (Thêm), Secondary (Sửa), Danger (Xóa).
+ */
 public class ManagementToolbar extends HBox {
-    private final Button addButton = button("Thêm", "PLUS_SQUARE");
-    private final Button editButton = button("Sửa", "EDIT");
-    private final Button deleteButton = button("Xóa", "TRASH");
+    private final Button addButton = button("Thêm", "PLUS", "btn-primary");
+    private final Button editButton = button("Sửa", "PENCIL", "btn-secondary");
+    private final Button deleteButton = button("Xóa", "TRASH", "btn-danger");
 
     public ManagementToolbar() {
         setAlignment(Pos.CENTER_RIGHT);
-        setSpacing(10);
-        setPrefHeight(46);
+        setSpacing(8);
         getChildren().addAll(addButton, editButton, deleteButton);
     }
 
-    public Button getAddButton() { return addButton; }
-    public Button getEditButton() { return editButton; }
-    public Button getDeleteButton() { return deleteButton; }
+    public Button getAddButton() {
+        return addButton;
+    }
 
-    private static Button button(String text, String glyph) {
+    public Button getEditButton() {
+        return editButton;
+    }
+
+    public Button getDeleteButton() {
+        return deleteButton;
+    }
+
+    private static Button button(String text, String glyph, String variantClass) {
         Button button = new Button(text);
-        button.getStyleClass().add("action-btn");
-        button.setPrefSize(92, 34);
-        button.setStyle("-fx-font-size: 14px;");
+        button.getStyleClass().addAll("btn", variantClass);
+        button.setMinHeight(36);
+        button.setPrefHeight(36);
+        button.setMinWidth(88);
+
         FontAwesomeIcon icon = new FontAwesomeIcon();
         icon.setGlyphName(glyph);
-        icon.setSize("1.2em");
-        icon.getStyleClass().add("action-icon");
+        icon.setSize("1.05em");
+        icon.getStyleClass().add("btn-icon");
         button.setGraphic(icon);
         return button;
     }

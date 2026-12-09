@@ -127,20 +127,16 @@ public class StatisticDTO {
 
     // ====== 4. CHI PHÍ & LỢI NHUẬN FIELDS ======
     private BigDecimal totalImportCost = BigDecimal.ZERO;
-    private BigDecimal totalSalaryCost = BigDecimal.ZERO;
     private BigDecimal totalCost = BigDecimal.ZERO;
     private BigDecimal profit = BigDecimal.ZERO;
     private int totalImportCount;
     private List<ImportCostPoint> importCostTimeline = new ArrayList<>();
     private List<SupplierCostItem> supplierCosts = new ArrayList<>();
-    private List<SalaryPoint> salaryTimeline = new ArrayList<>();
     private List<ProfitPoint> profitTimeline = new ArrayList<>();
 
     public BigDecimal getTotalImportCost() { return totalImportCost; }
     public void setTotalImportCost(BigDecimal v) { this.totalImportCost = v != null ? v : BigDecimal.ZERO; }
 
-    public BigDecimal getTotalSalaryCost() { return totalSalaryCost; }
-    public void setTotalSalaryCost(BigDecimal v) { this.totalSalaryCost = v != null ? v : BigDecimal.ZERO; }
 
     public BigDecimal getTotalCost() { return totalCost; }
     public void setTotalCost(BigDecimal v) { this.totalCost = v != null ? v : BigDecimal.ZERO; }
@@ -157,8 +153,6 @@ public class StatisticDTO {
     public List<SupplierCostItem> getSupplierCosts() { return supplierCosts; }
     public void setSupplierCosts(List<SupplierCostItem> v) { this.supplierCosts = v != null ? v : new ArrayList<>(); }
 
-    public List<SalaryPoint> getSalaryTimeline() { return salaryTimeline; }
-    public void setSalaryTimeline(List<SalaryPoint> v) { this.salaryTimeline = v != null ? v : new ArrayList<>(); }
 
     public List<ProfitPoint> getProfitTimeline() { return profitTimeline; }
     public void setProfitTimeline(List<ProfitPoint> v) { this.profitTimeline = v != null ? v : new ArrayList<>(); }
@@ -194,33 +188,18 @@ public class StatisticDTO {
         public BigDecimal getCost() { return cost; }
     }
 
-    public static class SalaryPoint {
-        private String period;
-        private BigDecimal netSalary;
-
-        public SalaryPoint(String period, BigDecimal netSalary) {
-            this.period = period;
-            this.netSalary = netSalary != null ? netSalary : BigDecimal.ZERO;
-        }
-
-        public String getPeriod() { return period; }
-        public BigDecimal getNetSalary() { return netSalary; }
-    }
-
     public static class ProfitPoint {
         private String period;
         private BigDecimal revenue;
         private BigDecimal importCost;
-        private BigDecimal salaryCost;
         private BigDecimal totalCost;
         private BigDecimal profit;
 
         public ProfitPoint(String period, BigDecimal revenue, BigDecimal importCost,
-                           BigDecimal salaryCost, BigDecimal totalCost, BigDecimal profit) {
+                           BigDecimal totalCost, BigDecimal profit) {
             this.period = period;
             this.revenue = revenue != null ? revenue : BigDecimal.ZERO;
             this.importCost = importCost != null ? importCost : BigDecimal.ZERO;
-            this.salaryCost = salaryCost != null ? salaryCost : BigDecimal.ZERO;
             this.totalCost = totalCost != null ? totalCost : BigDecimal.ZERO;
             this.profit = profit != null ? profit : BigDecimal.ZERO;
         }
@@ -228,7 +207,6 @@ public class StatisticDTO {
         public String getPeriod() { return period; }
         public BigDecimal getRevenue() { return revenue; }
         public BigDecimal getImportCost() { return importCost; }
-        public BigDecimal getSalaryCost() { return salaryCost; }
         public BigDecimal getTotalCost() { return totalCost; }
         public BigDecimal getProfit() { return profit; }
     }

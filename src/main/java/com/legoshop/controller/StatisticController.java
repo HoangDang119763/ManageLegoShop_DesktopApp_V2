@@ -71,8 +71,6 @@ public class StatisticController implements ScreenController {
     @FXML
     private Label lblOverviewImportCost;
     @FXML
-    private Label lblOverviewSalaryCost;
-    @FXML
     private Label lblOverviewProfit;
     @FXML
     private Label lblOverviewInvoiceCount;
@@ -107,8 +105,6 @@ public class StatisticController implements ScreenController {
     @FXML
     private Label lblImportCost;
     @FXML
-    private Label lblSalaryCost;
-    @FXML
     private Label lblImportCount;
     @FXML
     private BarChart<String, Number> costTimelineChart;
@@ -120,8 +116,6 @@ public class StatisticController implements ScreenController {
     private TableColumn<ProfitPoint, String> colCostPeriod;
     @FXML
     private TableColumn<ProfitPoint, String> colCostImport;
-    @FXML
-    private TableColumn<ProfitPoint, String> colCostSalary;
     @FXML
     private TableColumn<ProfitPoint, String> colCostTotal;
 
@@ -255,7 +249,6 @@ public class StatisticController implements ScreenController {
         tblCost.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         colCostPeriod.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getPeriod()));
         colCostImport.setCellValueFactory(c -> new SimpleStringProperty(fmt(c.getValue().getImportCost())));
-        colCostSalary.setCellValueFactory(c -> new SimpleStringProperty(fmt(c.getValue().getSalaryCost())));
         colCostTotal.setCellValueFactory(c -> new SimpleStringProperty(fmt(c.getValue().getTotalCost())));
 
         // Tab 4: Lợi nhuận
@@ -331,7 +324,6 @@ public class StatisticController implements ScreenController {
         lblOverviewRevenue.setText(fmt(dto.getTotalRevenue()));
         lblOverviewCost.setText(fmt(dto.getTotalCost()));
         lblOverviewImportCost.setText(fmt(dto.getTotalImportCost()));
-        lblOverviewSalaryCost.setText(fmt(dto.getTotalSalaryCost()));
         lblOverviewProfit.setText(fmt(dto.getProfit()));
         lblOverviewInvoiceCount.setText(String.valueOf(dto.getTotalInvoiceCount()));
 
@@ -387,20 +379,15 @@ public class StatisticController implements ScreenController {
     private void renderCostTab(StatisticDTO dto) {
         lblTotalCost.setText(fmt(dto.getTotalCost()));
         lblImportCost.setText(fmt(dto.getTotalImportCost()));
-        lblSalaryCost.setText(fmt(dto.getTotalSalaryCost()));
         lblImportCount.setText(String.valueOf(dto.getTotalImportCount()));
 
         costTimelineChart.getData().clear();
         XYChart.Series<String, Number> seriesImport = new XYChart.Series<>();
         seriesImport.setName("Nhập hàng");
-        XYChart.Series<String, Number> seriesSalary = new XYChart.Series<>();
-        seriesSalary.setName("Lương");
         for (ProfitPoint p : dto.getProfitTimeline()) {
             seriesImport.getData().add(new XYChart.Data<>(p.getPeriod(), toMil(p.getImportCost())));
-            seriesSalary.getData().add(new XYChart.Data<>(p.getPeriod(), toMil(p.getSalaryCost())));
         }
         costTimelineChart.getData().add(seriesImport);
-        costTimelineChart.getData().add(seriesSalary);
 
         supplierCostChart.getData().clear();
         XYChart.Series<String, Number> supSeries = new XYChart.Series<>();
@@ -552,7 +539,6 @@ public class StatisticController implements ScreenController {
         lblOverviewRevenue.setText("—");
         lblOverviewCost.setText("—");
         lblOverviewImportCost.setText("—");
-        lblOverviewSalaryCost.setText("—");
         lblOverviewProfit.setText("—");
         lblOverviewInvoiceCount.setText("—");
         lblTotalRevenue.setText("—");
@@ -560,7 +546,6 @@ public class StatisticController implements ScreenController {
         lblAvgInvoice.setText("—");
         lblTotalCost.setText("—");
         lblImportCost.setText("—");
-        lblSalaryCost.setText("—");
         lblImportCount.setText("—");
         lblProfitRevenue.setText("—");
         lblProfitCost.setText("—");

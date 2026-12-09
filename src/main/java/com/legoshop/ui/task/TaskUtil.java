@@ -1,136 +1,165 @@
 package com.legoshop.ui.task;
 
-import com.legoshop.ui.notification.NotificationUtils;
-
 import com.legoshop.dto.BUSResult;
+import com.legoshop.enums.BUSOperationResult;
 import com.legoshop.enums.PermissionKey;
 import com.legoshop.security.SecureExecutor;
-import javafx.concurrent.Task;
-import javafx.application.Platform;
+import com.legoshop.security.SessionManagerService;
+import com.legoshop.ui.notification.NotificationUtils;
+import com.legoshop.util.AppMessages;
+import javafx.animation.PauseTransition;
 import javafx.scene.layout.StackPane;
+import javafx.util.Duration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.Callable;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-public class TaskUtil {
+/** JavaFX-facing adapter for existing controllers. Call from the FX application thread. */
+public final class TaskUtil {
     private static final Logger log = LoggerFactory.getLogger(TaskUtil.class);
-    private static final ScheduledExecutorService EXECUTOR = Executors.newScheduledThreadPool(10, r -> {
-        Thread t = new Thread(r, "AppTask-" + System.nanoTime());
-        t.setDaemon(false);
-        return t;
-    });
+    private static final Map<StackPane, Integer> activeOverlays = new IdentityHashMap<>();
+    private static final long MIN_LOADING_MS = 200;
+    private static FxTaskRunner runner;
 
-    private static final long MIN_LOADING_TIME_MS = 200; // 0.5 giây
+    private TaskUtil() {
+    }
 
-    private static void hideLoadingWithDelay(StackPane overlay, long startTimeMs, Runnable callback) {
-        long elapsedMs = System.currentTimeMillis() - startTimeMs;
-        long delayMs = Math.max(0, MIN_LOADING_TIME_MS - elapsedMs);
+    public static void configure(FxTaskRunner taskRunner) {
+        runner = Objects.requireNonNull(taskRunner);
+    }
 
-        if (delayMs > 0) {
-            // Cần delay thêm
-            EXECUTOR.schedule(() -> {
-                Platform.runLater(() -> {
-                    if (overlay != null)
-                        overlay.setVisible(false);
-                    callback.run();
+    public static void executeSecure(StackPane overlay, PermissionKey key, Supplier<BUSResult> action,
+            Consumer<BUSResult> onSuccess) {
+        executeSecure(overlay, key, action, onSuccess, TaskUtil::showFailure);
+    }
+
+    public static void executeSecure(StackPane overlay, PermissionKey key, Supplier<BUSResult> action,
+            Consumer<BUSResult> onSuccess, Consumer<Throwable> onError) {
+        executeSecure(overlay, key, action, onSuccess, onError, () -> {});
+    }
+
+    public static void executeSecure(StackPane overlay, PermissionKey key, Supplier<BUSResult> action,
+            Consumer<BUSResult> onSuccess, Consumer<Throwable> onError, Runnable onFinished) {
+        var sessions = SessionManagerService.getInstance();
+        var submittedSession = sessions.currentSession();
+        execute(overlay, () -> SecureExecutor.executeSafeBusResult(submittedSession, key, action), result -> {
+            if (sessions.currentSession() != submittedSession) {
+                return;
+            }
+            if (result != null && result.getCode() == BUSOperationResult.REQUIRE_RELOGIN) {
+                sessions.forceLogout(submittedSession, result.getMessage());
+                return;
+            }
+            deliver(result, onSuccess, onError);
+        }, error -> {
+            if (sessions.currentSession() == submittedSession) {
+                onError.accept(error);
+            }
+        }, onFinished);
+    }
+
+    public static void executePublic(StackPane overlay, Supplier<BUSResult> action, Consumer<BUSResult> onSuccess) {
+        executePublic(overlay, action, onSuccess, () -> {});
+    }
+
+    public static void executePublic(StackPane overlay, Supplier<BUSResult> action,
+            Consumer<BUSResult> onSuccess, Runnable onFinished) {
+        var sessions = SessionManagerService.getInstance();
+        var submittedSession = sessions.currentSession();
+        execute(overlay, () -> SecureExecutor.executePublicBUSResult(() -> {
+            if (sessions.currentSession() != submittedSession
+                    || (submittedSession != null && !SecureExecutor.isActiveSession(submittedSession))) {
+                return new BUSResult(BUSOperationResult.REQUIRE_RELOGIN, AppMessages.FORCE_RELOGIN);
+            }
+            return action.get();
+        }), result -> {
+            if (sessions.currentSession() != submittedSession) {
+                return;
+            }
+            if (submittedSession != null && result != null && result.getCode() == BUSOperationResult.REQUIRE_RELOGIN) {
+                sessions.forceLogout(submittedSession, result.getMessage());
+                return;
+            }
+            deliver(result, onSuccess, TaskUtil::showFailure);
+        }, TaskUtil::showFailure, onFinished);
+    }
+
+    public static <T> void executeAsync(Callable<T> work, Consumer<T> onSuccess) {
+        execute(null, work, onSuccess, error -> {}, () -> {});
+    }
+
+    private static <T> void execute(StackPane overlay, Callable<T> work,
+            Consumer<T> onSuccess, Consumer<Throwable> onError, Runnable onFinished) {
+        FxTaskRunner taskRunner = Objects.requireNonNull(runner, "JavaFX task runner is not configured");
+        long started = System.nanoTime();
+        if (overlay != null) {
+            activeOverlays.merge(overlay, 1, Integer::sum);
+            overlay.setVisible(true);
+        }
+        taskRunner.submit(work,
+                result -> finish(overlay, started, onFinished, () -> onSuccess.accept(result)),
+                error -> {
+                    log.error("Background task failed", error);
+                    finish(overlay, started, onFinished, () -> onError.accept(error));
                 });
-            }, delayMs, TimeUnit.MILLISECONDS);
-        } else {
-            // Đã vượt quá 1 giây, ẩn ngay
-            Platform.runLater(() -> {
-                if (overlay != null)
-                    overlay.setVisible(false);
+    }
+
+    private static void finish(StackPane overlay, long started, Runnable onFinished, Runnable callback) {
+        Runnable complete = () -> {
+            if (overlay != null && activeOverlays.computeIfPresent(overlay, (key, count) ->
+                    count == 1 ? null : count - 1) == null) {
+                overlay.setVisible(false);
+            }
+            try {
                 callback.run();
-            });
+            } finally {
+                onFinished.run();
+            }
+        };
+        long elapsed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
+        if (overlay != null && elapsed < MIN_LOADING_MS) {
+            PauseTransition delay = new PauseTransition(Duration.millis(MIN_LOADING_MS - elapsed));
+            delay.setOnFinished(event -> complete.run());
+            delay.play();
+        } else {
+            complete.run();
         }
     }
 
-    // --- 1. HÀM THỰC THI LÕI (CORE) ---
-    // Mọi logic Task đều nằm tại đây để dễ bảo trì
-    private static <T> void internalExecute(
-            StackPane overlay,
-            Callable<T> logic,
-            Consumer<T> onSuccess,
-            Consumer<Throwable> onError) {
-
-        long startTime = System.currentTimeMillis();
-
-        if (overlay != null)
-            overlay.setVisible(true);
-
-        Task<T> task = new Task<>() {
-            @Override
-            protected T call() throws Exception {
-                return logic.call();
-            }
-        };
-
-        task.setOnSucceeded(e -> {
-            hideLoadingWithDelay(overlay, startTime, () -> onSuccess.accept(task.getValue()));
-        });
-
-        task.setOnFailed(e -> {
-            Throwable throwable = task.getException();
-            log.error("Task failed: ", throwable);
-            hideLoadingWithDelay(overlay, startTime, () -> {
-                if (onError != null)
-                    onError.accept(throwable);
-            });
-        });
-
-        EXECUTOR.submit(task);
+    private static void deliver(BUSResult result, Consumer<BUSResult> onSuccess, Consumer<Throwable> onError) {
+        if (result != null && result.isSuccess()) {
+            onSuccess.accept(result);
+        } else {
+            onError.accept(new OperationFailure(result));
+        }
     }
 
-    // --- 2. CÁC BIẾN THỂ PUBLIC / SECURE (BUSResult) ---
-
-    // Hàm gốc xử lý BUSResult (Dùng chung cho cả Public và Secure)
-    private static void executeBusLogic(
-            StackPane overlay,
-            Callable<BUSResult> logic,
-            Consumer<BUSResult> onSuccess,
-            Consumer<Throwable> onError) {
-
-        internalExecute(overlay, logic, result -> {
-            if (result != null && result.isSuccess()) {
-                onSuccess.accept(result);
-            } else {
-                String msg = (result != null) ? result.getMessage() : "Kết quả không xác định";
-                onError.accept(new Exception(msg));
-            }
-        }, onError);
+    public static void showFailure(Throwable failure) {
+        String title = "Lỗi hệ thống";
+        if (failure instanceof OperationFailure operation) {
+            title = switch (operation.code) {
+                case UNAUTHORIZED -> "Không có quyền";
+                case DB_ERROR -> "Lỗi dữ liệu";
+                default -> "Thao tác không thành công";
+            };
+        }
+        NotificationUtils.showErrorAlert(failure.getMessage() == null ? AppMessages.UNKNOWN_ERROR
+                : failure.getMessage(), title);
     }
 
-    // --- 3. API CÔNG KHAI (Dùng trong Controller) ---
+    private static final class OperationFailure extends RuntimeException {
+        private final BUSOperationResult code;
 
-    // Secure: Có check quyền
-    public static void executeSecure(StackPane overlay, PermissionKey key, Supplier<BUSResult> action,
-            Consumer<BUSResult> onSuccess) {
-        executeBusLogic(overlay,
-                () -> SecureExecutor.executeSafeBusResult(key, action),
-                onSuccess,
-                err -> NotificationUtils.showErrorAlert(err.getMessage(), "Lỗi bảo mật"));
-    }
-
-    // Public: Không check quyền (Login, v.v.)
-    public static void executePublic(StackPane overlay, Supplier<BUSResult> action, Consumer<BUSResult> onSuccess) {
-        executeBusLogic(overlay,
-                () -> SecureExecutor.executePublicBUSResult(action),
-                onSuccess,
-                err -> NotificationUtils.showErrorAlert(err.getMessage(), "Lỗi hệ thống"));
-    }
-
-    // Async: Tác vụ chạy ngầm bất kỳ (không che màn hình)
-    public static <T> void executeAsync(Callable<T> logic, Consumer<T> onSuccess) {
-        internalExecute(null, logic, onSuccess, err -> log.error("Async Error: ", err));
-    }
-
-    public static void shutdown() {
-        EXECUTOR.shutdown();
+        private OperationFailure(BUSResult result) {
+            super(result == null || result.getMessage() == null ? AppMessages.UNKNOWN_ERROR : result.getMessage());
+            code = result == null ? BUSOperationResult.DB_ERROR : result.getCode();
+        }
     }
 }

@@ -171,66 +171,6 @@
                                     </children>
                                 </VBox>
 
-                                <VBox spacing="15.0" style="-fx-padding: 20; -fx-background-radius: 10;" styleClass="white-bg, shadow">
-                                    <children>
-                                        <HBox alignment="CENTER_LEFT" spacing="10.0">
-                                            <FontAwesomeIcon fill="#1f7d84" glyphName="HEARTBEAT" size="1.5em" />
-                                            <Label text="CHẾ ĐỘ BẢO HIỂM &amp; PHÚC LỢI" textFill="#1f7d84"><font><Font name="System Bold" size="16.0" /></font></Label>
-                                        </HBox>
-                                        <Line endX="780.0" stroke="#eee" strokeWidth="2.0" />
-                                        <GridPane hgap="30.0" vgap="18.0">
-                                            <columnConstraints>
-                                                <ColumnConstraints hgrow="SOMETIMES" percentWidth="33.33" />
-                                                <ColumnConstraints hgrow="SOMETIMES" percentWidth="33.33" />
-                                                <ColumnConstraints hgrow="SOMETIMES" percentWidth="33.33" />
-                                            </columnConstraints>
-                                            <children>
-                                                <VBox spacing="5.0">
-                                                    <children>
-                                                        <Label styleClass="label-s" text="Mã số BH y tế" textFill="#30bac4" />
-                                                        <TextField fx:id="txtHealthInsCode" prefHeight="35.0" promptText="Nhập mã BHYT" styleClass="textfield-1" />
-                                                    </children>
-                                                </VBox>
-
-                                                <VBox spacing="5.0" GridPane.columnIndex="1">
-                                                    <children>
-                                                        <Label styleClass="label-s" text="Mã số BH xã hội" textFill="#30bac4" />
-                                                        <TextField fx:id="txtSocialInsCode" prefHeight="35.0" promptText="Nhập mã BHXH" styleClass="textfield-1" />
-                                                    </children>
-                                                </VBox>
-
-                                                <VBox spacing="5.0" GridPane.columnIndex="2">
-                                                    <children>
-                                                        <Label styleClass="label-s" text="Mã số BH thất nghiệp" textFill="#30bac4" />
-                                                        <TextField fx:id="txtUnemploymentInsCode" prefHeight="35.0" promptText="Nhập mã BHTN" styleClass="textfield-1" />
-                                                    </children>
-                                                </VBox>
-
-                                                <VBox spacing="5.0" GridPane.rowIndex="1">
-                                                    <children>
-                                                        <Label styleClass="label-s" text="Người phụ thuộc*" textFill="#30bac4" />
-                                                        <TextField fx:id="txtNumDependents" prefHeight="35.0" styleClass="textfield-1" text="0" />
-                                                    </children>
-                                                </VBox>
-
-                                                <HBox alignment="BOTTOM_LEFT" spacing="25.0" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.rowIndex="1">
-                                                    <children>
-                                                        <CheckBox fx:id="cbMealSupport" mnemonicParsing="false" text="Hỗ trợ ăn uống" />
-                                                        <CheckBox fx:id="cbTransportSupport" mnemonicParsing="false" text="Hỗ trợ đi lại" />
-                                                        <CheckBox fx:id="cbAccommodationSupport" mnemonicParsing="false" text="Hỗ trợ chỗ ở" />
-                                                    </children>
-                                                    <padding>
-                                                        <Insets bottom="8.0" />
-                                                    </padding>
-                                                </HBox>
-                                            </children>
-                                            <rowConstraints>
-                                                <RowConstraints minHeight="60.0" />
-                                                <RowConstraints minHeight="60.0" />
-                                            </rowConstraints>
-                                        </GridPane>
-                                    </children>
-                                </VBox>
 
                                 <VBox spacing="15.0" style="-fx-padding: 20; -fx-background-radius: 10;" styleClass="white-bg, shadow">
                                     <children>

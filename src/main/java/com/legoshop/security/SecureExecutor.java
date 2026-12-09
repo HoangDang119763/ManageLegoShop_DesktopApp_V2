@@ -1,6 +1,8 @@
 package com.legoshop.security;
 
 import com.legoshop.dto.BUSResult;
+import com.legoshop.dto.EmployeeSessionDTO;
+import com.legoshop.repository.AccountSessionRepository;
 import com.legoshop.enums.BUSOperationResult;
 import com.legoshop.enums.PermissionKey;
 import com.legoshop.util.AppMessages;
@@ -9,7 +11,6 @@ import org.slf4j.LoggerFactory;
 
 import java.util.function.Supplier;
 
-import com.legoshop.service.AccountService;
 
 public class SecureExecutor {
     private static final Logger log = LoggerFactory.getLogger(SecureExecutor.class);
@@ -87,32 +88,36 @@ public class SecureExecutor {
     // Dùng khi BUS trả BUSResult (code + message)
     // Đây là method CHUẨN cho update/insert/delete business logic
     /*
-     * BUSResult res = SecureExecutor.executeSafeBusResult(
+     * BUSResult res = SecureExecutor.executeSafeBusResult(session.currentSession(),
      * PermissionKey.EMPLOYEE_UPDATE,
      * () -> employeeService.update(emp)
      * );
      */
-    public static BUSResult executeSafeBusResult(PermissionKey key, Supplier<BUSResult> action) {
-        // 1. Check quyền trên RAM (Cực nhanh)
-        if (!SessionManagerService.getInstance().hasPermission(key)) {
+    public static BUSResult executeSafeBusResult(EmployeeSessionDTO expectedSession, PermissionKey key,
+            Supplier<BUSResult> action) {
+        SessionManagerService session = SessionManagerService.getInstance();
+        if (expectedSession == null || session.currentSession() != expectedSession
+                || key == null || !expectedSession.getPermissions().contains(key.name())) {
             return new BUSResult(BUSOperationResult.UNAUTHORIZED, AppMessages.UNAUTHORIZED);
         }
 
-        // 2. Check hiệu lực trên DB (Chống Multi-user conflict)
-        if (isSessionInvalid()) {
-            log.warn("Session invalidated for user {}. Relogin required.",
-                    SessionManagerService.getInstance().employeeLoginId());
-            SessionManagerService.getInstance().normalLogout();
-            return new BUSResult(BUSOperationResult.REQUIRE_RELOGIN,
-                    AppMessages.FORCE_RELOGIN);
-        }
-
         try {
+            if (!isActiveSession(expectedSession)) {
+                return new BUSResult(BUSOperationResult.REQUIRE_RELOGIN, AppMessages.FORCE_RELOGIN);
+            }
+            if (session.currentSession() != expectedSession) {
+                return new BUSResult(BUSOperationResult.UNAUTHORIZED, AppMessages.UNAUTHORIZED);
+            }
             return action.get();
         } catch (Exception e) {
             log.error("SecureExecutor error", e);
             return new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.DB_ERROR);
         }
+    }
+
+    public static boolean isActiveSession(EmployeeSessionDTO session) {
+        return session.getSessionId() != null
+                && AccountSessionRepository.isActive(session.getAccountId(), session.getSessionId());
     }
 
     // ==========================
@@ -143,14 +148,4 @@ public class SecureExecutor {
         }
     }
 
-    private static boolean isSessionInvalid() {
-        SessionManagerService session = SessionManagerService.getInstance();
-        int empId = session.employeeLoginId();
-        if (empId <= 0)
-            return true;
-
-        // CHỌC DB: Chỉ lấy đúng 1 giá trị boolean, cực nhẹ
-        // Bạn cần hàm này trong AccountService hoặc EmployeeService
-        return AccountService.getInstance().isRequireRelogin(empId);
-    }
 }

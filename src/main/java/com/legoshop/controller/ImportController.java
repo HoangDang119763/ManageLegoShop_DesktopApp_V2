@@ -1,6 +1,7 @@
 
 package com.legoshop.controller;
 
+import com.legoshop.ui.component.ConfirmedAction;
 import com.legoshop.ui.component.PaginationController;
 
 import java.math.BigDecimal;
@@ -357,25 +358,10 @@ public class ImportController implements ScreenController {
     }
 
     private void handleDeleteImport() {
-        if (!isSelectedImport()) {
-            NotificationUtils.showErrorAlert("Vui lòng chọn một phiếu nhập để xóa!", AppMessages.DIALOG_TITLE);
-            return;
-        }
-        if (!UiUtils.gI().showConfirmAlert("Bạn có chắc chắn muốn xóa phiếu nhập này không?\n" +
-                "(Chỉ có thể xóa phiếu nhập ở trạng thái DRAFT)", AppMessages.DIALOG_TITLE_CONFIRM)) {
-            return;
-        }
-
-        TaskUtil.executeSecure(loadingOverlay, PermissionKey.IMPORT_APPROVE,
-                () -> importService.deleteImport(selectedImport.getId()),
-                result -> {
-                    if (result.isSuccess()) {
-                        Stage currentStage = (Stage) deleteImportBtn.getScene().getWindow();
-                        NotificationUtils.showToast(currentStage, result.getMessage());
-                        applyFilters();
-                    } else {
-                        NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.DIALOG_TITLE);
-                    }
-                });
+        ConfirmedAction.run(deleteImportBtn, loadingOverlay, tblImport.getSelectionModel().getSelectedItem(),
+                "Vui lòng chọn một phiếu nhập để xóa!",
+                "Bạn có chắc chắn muốn xóa phiếu nhập này không?\n(Chỉ có thể xóa phiếu nhập ở trạng thái DRAFT)",
+                PermissionKey.IMPORT_APPROVE,
+                row -> importService.deleteImport(row.getId()), () -> applyFilters());
     }
 }

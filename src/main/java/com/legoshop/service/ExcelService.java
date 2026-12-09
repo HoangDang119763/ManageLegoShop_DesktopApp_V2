@@ -6,7 +6,6 @@ import com.legoshop.service.ProductService;
 import com.legoshop.dto.BUSResult;
 import com.legoshop.enums.BUSOperationResult;
 import com.legoshop.dto.EmployeeExcelDTO;
-import com.legoshop.dto.HrStatisticDTO;
 import com.legoshop.dto.ProductDTO;
 import com.legoshop.dto.ProductDisplayDTO;
 import com.legoshop.dto.StatisticDTO;
@@ -112,9 +111,7 @@ public class ExcelService {
             }
 
             List<String> headers = Arrays.asList(
-                    "ID", "Họ tên", "Giới tính", "Vị trí", "Phòng ban", "Tên tài khoản", "Lương",
-                    "Trạng thái", "Mã BHYT", "Mã BHXH", "Mã BHTN",
-                    "Hỗ trợ cơm", "Hỗ trợ xe", "Hỗ trợ chỗ ở", "Số người phụ thuộc");
+                    "ID", "Họ tên", "Giới tính", "Vị trí", "Phòng ban", "Tên tài khoản", "Trạng thái");
 
             String folderName = "excel";
             File folder = new File(folderName);
@@ -136,16 +133,7 @@ public class ExcelService {
                         row.createCell(3).setCellValue(emp.getPositionName());
                         row.createCell(4).setCellValue(emp.getDepartmentName());
                         row.createCell(5).setCellValue(emp.getUsername());
-                        row.createCell(6).setCellValue(emp.getWage() != null ? emp.getWage().doubleValue() : 0);
-                        row.createCell(7).setCellValue(emp.getStatusDescription());
-                        row.createCell(8).setCellValue(emp.getHealthInsCode() != null ? emp.getHealthInsCode() : "");
-                        row.createCell(9).setCellValue(emp.getSocialInsCode() != null ? emp.getSocialInsCode() : "");
-                        row.createCell(10)
-                                .setCellValue(emp.getUnemploymentInsCode() != null ? emp.getUnemploymentInsCode() : "");
-                        row.createCell(11).setCellValue(emp.isMealSupport() ? "Có" : "Không");
-                        row.createCell(12).setCellValue(emp.isTransportationSupport() ? "Có" : "Không");
-                        row.createCell(13).setCellValue(emp.isAccommodationSupport() ? "Có" : "Không");
-                        row.createCell(14).setCellValue(emp.getNumDependents());
+                        row.createCell(6).setCellValue(emp.getStatusDescription());
                     });
 
             // Mở file
@@ -485,20 +473,18 @@ public class ExcelService {
         Row h = sheet.createRow(headerRow);
         h.createCell(0).setCellValue("Kỳ");
         h.createCell(1).setCellValue("Chi nhập hàng");
-        h.createCell(2).setCellValue("Chi lương");
-        h.createCell(3).setCellValue("Tổng chi");
+        h.createCell(2).setCellValue("Tổng chi");
         int row = headerRow + 1;
         for (StatisticDTO.ProfitPoint p : dto.getProfitTimeline()) {
             Row d = sheet.createRow(row++);
             d.createCell(0).setCellValue(p.getPeriod());
             d.createCell(1).setCellValue(p.getImportCost().doubleValue());
-            d.createCell(2).setCellValue(p.getSalaryCost().doubleValue());
-            d.createCell(3).setCellValue(p.getTotalCost().doubleValue());
+            d.createCell(2).setCellValue(p.getTotalCost().doubleValue());
         }
         if (row > headerRow + 1) {
-            createLineChart(sheet, "Chi phí theo kỳ", headerRow, row - 1, 0, 3, -1, 5, 10, 16, 28);
+            createLineChart(sheet, "Chi phí theo kỳ", headerRow, row - 1, 0, 2, -1, 5, 10, 16, 28);
         }
-        autosize(sheet, 4);
+        autosize(sheet, 3);
     }
 
     private void createProfitSheet(XSSFWorkbook workbook, StatisticDTO dto, LocalDate start, LocalDate end,
@@ -659,180 +645,6 @@ public class ExcelService {
     /**
      * Export báo cáo thống kê nhân sự theo tháng/năm.
      */
-    public void exportHrStatisticWorkbook(HrStatisticDTO dto, int month, int year, File targetFile) throws IOException {
-        XSSFWorkbook workbook = new XSSFWorkbook();
-
-        createHrOverviewSheet(workbook, dto, month, year);
-        createHrAttendanceSheet(workbook, dto, month, year);
-        createHrLeaveSheet(workbook, dto, month, year);
-        createHrFineRewardSheet(workbook, dto, month, year);
-        createHrSalarySheet(workbook, dto, month, year);
-        createHrReportSheet(workbook, dto, month, year);
-
-        File outputFile = targetFile != null
-                ? targetFile
-                : new File("ThongKe_NhanSu_" + month + "_" + year + ".xlsx");
-        fileHandler.saveAndOpenFile(outputFile, workbook);
-    }
-
-    private void createHrOverviewSheet(XSSFWorkbook workbook, HrStatisticDTO dto, int month, int year) {
-        Sheet sheet = workbook.createSheet("TongQuanNhanSu");
-        fillHrHeader(sheet, "Tổng quan nhân sự", month, year);
-
-        Row h = sheet.createRow(5);
-        h.createCell(0).setCellValue("Chỉ số");
-        h.createCell(1).setCellValue("Giá trị");
-        Row r1 = sheet.createRow(6);
-        r1.createCell(0).setCellValue("Tổng nhân sự");
-        r1.createCell(1).setCellValue(dto.getTotalEmployees());
-        Row r2 = sheet.createRow(7);
-        r2.createCell(0).setCellValue("Nhân sự mới");
-        r2.createCell(1).setCellValue(dto.getNewEmployees());
-        Row r3 = sheet.createRow(8);
-        r3.createCell(0).setCellValue("Tổng lương đã trả");
-        r3.createCell(1).setCellValue(ValidationUtils.getInstance().formatCurrency(dto.getTotalPaidSalary()));
-        autosize(sheet, 2);
-    }
-
-    private void createHrAttendanceSheet(XSSFWorkbook workbook, HrStatisticDTO dto, int month, int year) {
-        Sheet sheet = workbook.createSheet("ChamCong");
-        fillHrHeader(sheet, "Chấm công", month, year);
-        Row h = sheet.createRow(5);
-        h.createCell(0).setCellValue("Họ tên");
-        h.createCell(1).setCellValue("Phòng ban");
-        h.createCell(2).setCellValue("Số ca");
-        h.createCell(3).setCellValue("Giờ làm");
-        h.createCell(4).setCellValue("Giờ OT");
-        int row = 6;
-        for (HrStatisticDTO.AttendanceRow item : dto.getAttendanceRows()) {
-            Row r = sheet.createRow(row++);
-            r.createCell(0).setCellValue(item.getFullName());
-            r.createCell(1).setCellValue(item.getDeptName());
-            r.createCell(2).setCellValue(item.getSessionCount());
-            r.createCell(3).setCellValue(item.getTotalWork().doubleValue());
-            r.createCell(4).setCellValue(item.getTotalOt().doubleValue());
-        }
-        autosize(sheet, 5);
-    }
-
-    private void createHrLeaveSheet(XSSFWorkbook workbook, HrStatisticDTO dto, int month, int year) {
-        Sheet sheet = workbook.createSheet("NghiPhep");
-        fillHrHeader(sheet, "Nghỉ phép", month, year);
-        Row h = sheet.createRow(5);
-        h.createCell(0).setCellValue("Họ tên");
-        h.createCell(1).setCellValue("Loại nghỉ");
-        h.createCell(2).setCellValue("Từ ngày");
-        h.createCell(3).setCellValue("Đến ngày");
-        h.createCell(4).setCellValue("Số ngày");
-        h.createCell(5).setCellValue("Trạng thái");
-        int row = 6;
-        for (HrStatisticDTO.LeaveRow item : dto.getLeaveRows()) {
-            Row r = sheet.createRow(row++);
-            r.createCell(0).setCellValue(item.getFullName());
-            r.createCell(1).setCellValue(item.getLeaveType());
-            r.createCell(2).setCellValue(item.getStartDate());
-            r.createCell(3).setCellValue(item.getEndDate());
-            r.createCell(4).setCellValue(item.getDays());
-            r.createCell(5).setCellValue(item.getStatus());
-        }
-        autosize(sheet, 6);
-    }
-
-    private void createHrFineRewardSheet(XSSFWorkbook workbook, HrStatisticDTO dto, int month, int year) {
-        Sheet sheet = workbook.createSheet("ThuongPhat");
-        fillHrHeader(sheet, "Khen thưởng - Kỷ luật", month, year);
-        Row h = sheet.createRow(5);
-        h.createCell(0).setCellValue("Mã NV");
-        h.createCell(1).setCellValue("Họ tên");
-        h.createCell(2).setCellValue("Phòng ban");
-        h.createCell(3).setCellValue("Chức vụ");
-        h.createCell(4).setCellValue("Nhóm");
-        h.createCell(5).setCellValue("Loại");
-        h.createCell(6).setCellValue("Số tiền");
-        h.createCell(7).setCellValue("Ngày");
-        int row = 6;
-        for (HrStatisticDTO.FineRewardRow item : dto.getFineRewardRows()) {
-            Row r = sheet.createRow(row++);
-            r.createCell(0).setCellValue(item.getEmployeeCode());
-            r.createCell(1).setCellValue(item.getFullName());
-            r.createCell(2).setCellValue(item.getDepartmentName());
-            r.createCell(3).setCellValue(item.getPositionName());
-            r.createCell(4).setCellValue(formatFineRewardGroup(item.getRowType()));
-            r.createCell(5).setCellValue(item.getFineLevel());
-            r.createCell(6).setCellValue(item.getAmount().doubleValue());
-            r.createCell(7).setCellValue(item.getCreatedAt());
-        }
-        autosize(sheet, 8);
-    }
-
-    private String formatFineRewardGroup(String rowType) {
-        if ("ALLOWANCE".equalsIgnoreCase(rowType)) {
-            return "Phụ cấp";
-        }
-        if ("REWARD".equalsIgnoreCase(rowType)) {
-            return "Khen thưởng";
-        }
-        if ("DISCIPLINE".equalsIgnoreCase(rowType)) {
-            return "Vi phạm";
-        }
-        return rowType != null ? rowType : "";
-    }
-
-    private void createHrSalarySheet(XSSFWorkbook workbook, HrStatisticDTO dto, int month, int year) {
-        Sheet sheet = workbook.createSheet("Luong");
-        fillHrHeader(sheet, "Thống kê lương", month, year);
-        Row h = sheet.createRow(5);
-        h.createCell(0).setCellValue("Họ tên");
-        h.createCell(1).setCellValue("Phòng ban");
-        h.createCell(2).setCellValue("Lương cơ bản");
-        h.createCell(3).setCellValue("Lương NET");
-        h.createCell(4).setCellValue("Bảo hiểm");
-        h.createCell(5).setCellValue("Ngày công");
-        int row = 6;
-        for (HrStatisticDTO.SalaryRow item : dto.getSalaryRows()) {
-            Row r = sheet.createRow(row++);
-            r.createCell(0).setCellValue(item.getFullName());
-            r.createCell(1).setCellValue(item.getDeptName());
-            r.createCell(2).setCellValue(item.getBaseSalary().doubleValue());
-            r.createCell(3).setCellValue(item.getNetSalary().doubleValue());
-            r.createCell(4).setCellValue(item.getTotalInsurance().doubleValue());
-            r.createCell(5).setCellValue(item.getActualWorkDays().doubleValue());
-        }
-        autosize(sheet, 6);
-    }
-
-    private void createHrReportSheet(XSSFWorkbook workbook, HrStatisticDTO dto, int month, int year) {
-        Sheet sheet = workbook.createSheet("BaoCaoNhanSu");
-        fillHrHeader(sheet, "Báo cáo nhân sự", month, year);
-        Row h = sheet.createRow(5);
-        h.createCell(0).setCellValue("Chỉ số");
-        h.createCell(1).setCellValue("Giá trị");
-        String[][] rows = new String[][] {
-                { "Tổng nhân sự", String.valueOf(dto.getTotalEmployees()) },
-                { "Nhân sự mới", String.valueOf(dto.getNewEmployees()) },
-                { "Tổng lương đã trả", ValidationUtils.getInstance().formatCurrency(dto.getTotalPaidSalary()) },
-                { "Tổng lượt chấm công", String.valueOf(dto.getAttendanceStat().getTotalSessions()) },
-                { "Tổng đơn nghỉ phép", String.valueOf(dto.getLeaveStat().getTotalRequests()) }
-        };
-        int row = 6;
-        for (String[] item : rows) {
-            Row r = sheet.createRow(row++);
-            r.createCell(0).setCellValue(item[0]);
-            r.createCell(1).setCellValue(item[1]);
-        }
-        autosize(sheet, 2);
-    }
-
-    private void fillHrHeader(Sheet sheet, String title, int month, int year) {
-        Row titleRow = sheet.createRow(0);
-        titleRow.createCell(0).setCellValue("Báo cáo thống kê nhân sự - " + title);
-        Row periodRow = sheet.createRow(1);
-        periodRow.createCell(0).setCellValue("Tháng/Năm: " + month + "/" + year);
-        Row exportAtRow = sheet.createRow(2);
-        exportAtRow.createCell(0).setCellValue(
-                "Thời gian xuất: " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss")));
-    }
-
     /**
      * Read import data from Excel file
      * Expected columns: ProductId, Quantity, ImportPrice, ProfitPercent

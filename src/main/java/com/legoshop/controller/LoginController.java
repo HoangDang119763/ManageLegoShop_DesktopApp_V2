@@ -3,6 +3,7 @@ package com.legoshop.controller;
 import com.legoshop.service.AccountService;
 import com.legoshop.service.ModuleService;
 import com.legoshop.service.StatusService;
+import com.legoshop.security.SessionManagerService;
 import com.legoshop.util.AppMessages;
 import com.legoshop.ui.notification.NotificationUtils;
 import com.legoshop.ui.task.TaskUtil;
@@ -16,10 +17,23 @@ import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
 import java.util.prefs.Preferences;
 
 @Slf4j
+@Component
+@Scope("prototype")
 public class LoginController {
+    private final int sessionTtlMinutes;
+
+    public LoginController(@Value("${app.session.ttl-minutes}") int sessionTtlMinutes) {
+        if (sessionTtlMinutes <= 0) {
+            throw new IllegalArgumentException("SESSION_TTL_MINUTES must be positive");
+        }
+        this.sessionTtlMinutes = sessionTtlMinutes;
+    }
     @FXML
     private Button closeBtn;
     @FXML
@@ -64,6 +78,9 @@ public class LoginController {
     }
 
     public void handleLogin() {
+        if (loginBtn.isDisabled()) {
+            return;
+        }
         String username = txtUsername.getText();
         String password = txtPassword.getText();
 
@@ -72,25 +89,29 @@ public class LoginController {
             return;
         }
 
+        loginBtn.setDisable(true);
         TaskUtil.executePublic(
                 loadingOverlay,
                 // 1. Chỉ truyền logic BUS thuần túy
-                () -> AccountService.getInstance().authenticate(username, password),
+                () -> AccountService.getInstance().authenticate(username, password, sessionTtlMinutes),
 
                 // 2. Xử lý khi thành công (Chạy trên UI Thread)
                 result -> {
+                    SessionManagerService.getInstance().login(result.getData());
                     handleRememberMe(username, password);
-                    loginBtn.getScene().getWindow().hide();
                     Stage navigateStage = UiUtils.gI().openStage1(
                             "/GUI/NavigatePermission.fxml",
                             "Danh sách chức năng");
 
                     if (navigateStage != null) {
+                        loginBtn.getScene().getWindow().hide();
                         NotificationUtils.showToast(
                                 navigateStage,
                                 result.getMessage());
+                    } else {
+                        SessionManagerService.getInstance().logout();
                     }
-                });
+                }, () -> loginBtn.setDisable(false));
     }
 
     public void handleRememberMe(String username, String password) {

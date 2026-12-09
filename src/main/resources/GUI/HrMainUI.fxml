@@ -23,7 +23,7 @@
                <children>
                   <AnchorPane layoutX="37.0" layoutY="-86.0" prefHeight="35.0" prefWidth="1100.0" styleClass="top-form" stylesheets="@../css/main.css" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                      <children>
-                        <Label layoutX="45.0" layoutY="12.0" text="HR Management System" textFill="WHITE">
+                        <Label layoutX="45.0" layoutY="12.0" text="Nhân viên và tài khoản" textFill="WHITE">
                            <font>
                               <Font name="System Bold Italic" size="16.0" />
                            </font>

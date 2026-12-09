@@ -3,19 +3,15 @@ package com.legoshop.controller;
 import com.legoshop.ui.component.PaginationController;
 
 import com.legoshop.service.EmployeeService;
-import com.legoshop.service.EmploymentHistoryService;
 import com.legoshop.service.AccountService;
 import com.legoshop.service.DepartmentService;
 import com.legoshop.service.RoleService;
 import com.legoshop.service.StatusService;
 import com.legoshop.dto.EmployeeDTO;
 import com.legoshop.dto.EmployeeAccountInfoDTO;
-import com.legoshop.dto.EmployeeJobHistoryBundle;
 import com.legoshop.dto.EmployeeJobInfoDTO;
-import com.legoshop.dto.EmployeePayrollInfoDTO;
 import com.legoshop.dto.EmployeePersonalInfoBundle;
 import com.legoshop.dto.EmployeePersonalInfoDTO;
-import com.legoshop.dto.EmploymentHistoryDetailBasicDTO;
 import com.legoshop.dto.PagedResponse;
 import com.legoshop.util.AppMessages;
 import com.legoshop.ui.notification.NotificationUtils;
@@ -50,8 +46,6 @@ public class EmployeeInfoController {
     @FXML
     private Tab tabPersonalInfo; // Tab Hồ sơ nhân viên
     @FXML
-    private Tab tabJobHistory; // Tab Lương & Công tác
-    @FXML
     private Tab tabAccountSecurity; // Tab Bảo mật tài khoản
 
     // ==================== PHẦN HIỂN THỊ THÔNG TIN (Left Panel)
@@ -81,24 +75,8 @@ public class EmployeeInfoController {
     private TextField lblPhone; // Điện thoại
     @FXML
     private TextField lblEmail; // Email
-    @FXML
-    private TextField lblHealthInsCode; // Mã BHYT
     // Role + Department Section
-    @FXML
-    private TextField lblWage; // Lương
-    @FXML
-    private TextField lblNumDependents; // Tên tài khoản --- IGNORE ---
     // Benefits Section
-    @FXML
-    private TextField txtSocialInsCode; // Mã BHXH
-    @FXML
-    private TextField txtUnemploymentInsCode; // Mã BHTN
-    @FXML
-    private CheckBox cbMealSupport; // Hỗ trợ bữa ăn
-    @FXML
-    private CheckBox cbTransportSupport; // Hỗ trợ đi lại
-    @FXML
-    private CheckBox cbAccommSupport; // Hỗ trợ chỗ ở
 
     // Metadata
     @FXML
@@ -131,31 +109,9 @@ public class EmployeeInfoController {
     private StackPane loadingOverlay;
 
     // ==================== TAB CONTROLLERS ====================
-    @FXML
-    private AllowanceTabController allowanceTabController;
-    @FXML
-    private DeductionTabController deductionTabController;
-    @FXML
-    private PayrollTabController payrollTabController;
-    @FXML
-    private LeaveRequestTabController leaveRequestTabController;
-    @FXML
-    private AttendanceTabController attendanceTabController;
 
     // ==================== LƯƠNG & CÔNG TÁC TAB (Salary & Work History)
     // ====================
-    @FXML
-    private TableView<EmploymentHistoryDetailBasicDTO> tvHistory; // Bảng lịch sử điều chuyển
-    @FXML
-    private TableColumn<EmploymentHistoryDetailBasicDTO, String> colEffectiveDate; // Cột ngày áp dụng
-    @FXML
-    private TableColumn<EmploymentHistoryDetailBasicDTO, String> colDepartment; // Cột phòng ban
-    @FXML
-    private TableColumn<EmploymentHistoryDetailBasicDTO, String> colPosition; // Cột chức vụ
-    @FXML
-    private TableColumn<EmploymentHistoryDetailBasicDTO, String> colStatus; // Cột trạng thái
-    @FXML
-    private PaginationController historyPaginationController;
     // Gán một lần trong initialize() để tránh gọi getInstance() nhiều lần
     private EmployeeService employeeService;
     private AccountService accountService;
@@ -164,7 +120,6 @@ public class EmployeeInfoController {
     private StatusService statusService;
     public SessionManagerService sessionManagerService;
 
-    private static final int PAGE_SIZE = 10; // Kích thước trang cho lịch sử công tác
     // ==================== 📍 LIFECYCLE & INITIALIZATION ====================
 
     @FXML
@@ -184,7 +139,6 @@ public class EmployeeInfoController {
         setupTabLoadingListeners();
 
         // if (sessionManagerService.employeeRoleId() == 1) {
-        // hideInfo();
         // loadTabAccountSecurity();
         // } else {
         loadTabPersonalInfo();
@@ -203,11 +157,6 @@ public class EmployeeInfoController {
             // Tab 1: Hồ sơ nhân viên (Personal Info)
             if (newTab == tabPersonalInfo) {
                 loadTabPersonalInfo();
-            }
-
-            // Tab 2: Lương & Công tác (Job History)
-            else if (newTab == tabJobHistory) {
-                loadTabJobSalaryInfo();
             }
 
             // Tab 3: Bảo mật tài khoản (Account Security)
@@ -230,14 +179,12 @@ public class EmployeeInfoController {
                     EmployeePersonalInfoBundle bundle = bundleResult.getData();
                     EmployeePersonalInfoDTO personalInfo = bundle.getPersonalInfo();
                     EmployeeJobInfoDTO jobInfo = bundle.getJobInfo();
-                    EmployeePayrollInfoDTO payrollInfo = bundle.getPayrollInfo();
 
                     // // Nếu là IT Admin hệ thống -> ẩn hồ sơ cá nhân
                     // if (jobInfo.getRoleId() != null && jobInfo.getRoleId() == 1) {
-                    // hideInfo();
                     // return;
                     // }
-                    displayPersonalInfo(personalInfo, jobInfo, payrollInfo);
+                    displayPersonalInfo(personalInfo, jobInfo);
                 });
     }
 
@@ -245,22 +192,6 @@ public class EmployeeInfoController {
      * Load dữ liệu cho Tab 2: Thông tin lương & công tác (Async)
      * Luôn lấy dữ liệu mới từ DB để đảm bảo dữ liệu không bị cũ
      */
-    private void loadTabJobSalaryInfo() {
-        int empId = sessionManagerService.employeeLoginId();
-
-        TaskUtil.executePublic(
-                loadingOverlay,
-                () -> employeeService.getJobAndPayrollInfo(empId),
-                bundleResult -> {
-                    EmployeeJobHistoryBundle bundle = bundleResult.getData();
-                    EmployeeJobInfoDTO jobInfo = bundle.getJobInfo();
-                    EmployeePayrollInfoDTO payrollInfo = bundle.getPayrollInfo();
-
-                    setupTableColumns();
-                    displayJobAndSalaryInfo(jobInfo, payrollInfo);
-                });
-    }
-
     /**
      * Load dữ liệu cho Tab 3: Bảo mật tài khoản (Async)
      * Luôn lấy dữ liệu mới từ DB để đảm bảo dữ liệu không bị cũ
@@ -278,35 +209,6 @@ public class EmployeeInfoController {
     }
 
     // ==================== 🎨 UI SETUP & DATA LOADING ====================
-    private void setupTableColumns() {
-        ValidationUtils vu = ValidationUtils.getInstance();
-
-        // Cột Ngày áp dụng (LocalDate -> hiển thị formatted)
-        colEffectiveDate.setCellValueFactory(cellData -> new SimpleStringProperty(
-                vu.formatDateTime(cellData.getValue().getEffectiveDate()) != null
-                        ? vu.formatDateTime(cellData.getValue().getEffectiveDate())
-                        : ""));
-
-        // Cột Phòng ban
-        colDepartment.setCellValueFactory(
-                cellData -> new SimpleStringProperty(cellData.getValue().getDepartmentName() != null
-                        ? cellData.getValue().getDepartmentName()
-                        : ""));
-
-        // Cột Vị trí
-        colPosition
-                .setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getPositionName() != null
-                        ? cellData.getValue().getPositionName()
-                        : ""));
-        colStatus.setCellValueFactory(
-                cellData -> new SimpleStringProperty(cellData.getValue().getStatusDescription() != null
-                        ? cellData.getValue().getStatusDescription()
-                        : ""));
-        UiUtils.gI().addTooltipToColumn(colPosition, 20);
-        UiUtils.gI().addTooltipToColumn(colDepartment, 20);
-        UiUtils.gI().addTooltipToColumn(colStatus, 20);
-    }
-
     /**
      * Thiết lập sự kiện cho các nút
      */
@@ -319,14 +221,8 @@ public class EmployeeInfoController {
     /**
      * Ẩn thông tin nhân viên khỏi UI
      */
-    private void hideInfo() {
-        // tabPaneInfo.getTabs().remove(tabPersonalInfo);
-        // tabPaneInfo.getTabs().remove(tabJobHistory);
-    }
-
     // Tab 1: Hiển thị thông tin nhân viên
-    private void displayPersonalInfo(EmployeePersonalInfoDTO personalInfo, EmployeeJobInfoDTO jobInfo,
-            EmployeePayrollInfoDTO payrollInfo) {
+    private void displayPersonalInfo(EmployeePersonalInfoDTO personalInfo, EmployeeJobInfoDTO jobInfo) {
         if (personalInfo == null)
             return;
 
@@ -339,7 +235,6 @@ public class EmployeeInfoController {
         // Role is managed in account, not in job info
         lblRoleName.setText(sessionManagerService.getRoleName() != null ? sessionManagerService.getRoleName() : "");
         lblStatus.setText(jobInfo.getStatusDescription() != null ? jobInfo.getStatusDescription() : "");
-        lblHealthInsCode.setText(payrollInfo != null ? payrollInfo.getHealthInsCode() : "");
 
         // Contact Info
         lblFirstName.setText(personalInfo.getFirstName() != null ? personalInfo.getFirstName() : "");
@@ -352,43 +247,9 @@ public class EmployeeInfoController {
         // Avatar
         loadEmployeeAvatar(personalInfo.getAvatarUrl());
 
-        // Benefits (TextFields & CheckBoxes)
-        if (payrollInfo != null) {
-            txtSocialInsCode.setText(payrollInfo.getSocialInsCode() != null ? payrollInfo.getSocialInsCode() : "");
-            txtUnemploymentInsCode
-                    .setText(payrollInfo.getUnemploymentInsCode() != null ? payrollInfo.getUnemploymentInsCode() : "");
-            cbMealSupport.setSelected(payrollInfo.isMealSupport());
-            cbTransportSupport.setSelected(payrollInfo.isTransportationSupport());
-            cbAccommSupport.setSelected(payrollInfo.isAccommodationSupport());
-        }
-
         // Metadata
         lblCreatedAt.setText(ValidationUtils.getInstance().formatDateTimeWithHour(personalInfo.getCreatedAt()));
         lblUpdatedAt.setText(ValidationUtils.getInstance().formatDateTimeWithHour(personalInfo.getUpdatedAt()));
-    }
-
-    private void displayJobAndSalaryInfo(EmployeeJobInfoDTO jobInfo, EmployeePayrollInfoDTO payrollInfo) {
-        if (jobInfo == null)
-            return;
-
-        int empId = sessionManagerService.employeeLoginId();
-        ValidationUtils vu = ValidationUtils.getInstance();
-
-        // Salary Info
-        lblWage.setText(jobInfo.getWage() != null
-                ? vu.formatCurrency(jobInfo.getWage())
-                : "");
-
-        lblNumDependents.setText(payrollInfo != null && payrollInfo.getNumDependents() != null
-                ? String.valueOf(payrollInfo.getNumDependents())
-                : "0");
-
-        // Load payroll data into PayrollTab
-        if (payrollTabController != null) {
-            payrollTabController.loadEmployeePayroll(empId);
-        }
-
-        setupHistoryPagination();
     }
 
     private void displayAccountSecurityInfo(EmployeeAccountInfoDTO accountInfo) {
@@ -616,42 +477,9 @@ public class EmployeeInfoController {
      * Thiết lập pagination cho lịch sử công tác
      * Load dữ liệu từ BUS và hiển thị trong TableView
      */
-    private void setupHistoryPagination() {
-        // Init với pageSize = 10
-        // Gọi overloaded method loadTabJobHistory(pageIndex) khi người dùng chuyển
-        // trang
-        historyPaginationController.init(0, PAGE_SIZE, pageIndex -> {
-            loadHistoryData(pageIndex);
-            System.out.println("Requested page index: " + pageIndex);
-        });
-
-        // Load dữ liệu lần đầu (trang 0)
-        loadHistoryData(0);
-    }
-
     /**
      * Load dữ liệu lịch sử công tác từ BUS với phân trang
      */
-    private void loadHistoryData(int pageIndex) {
-        int empId = sessionManagerService.employeeLoginId();
-
-        TaskUtil.executePublic(loadingOverlay,
-                () -> EmploymentHistoryService.getInstance().getDetailsByEmployeeIdPaged(empId, pageIndex, PAGE_SIZE),
-                result -> {
-                    // Ép kiểu trực tiếp từ Object về PagedResponse cụ thể
-                    // Thêm (PagedResponse<EmploymentHistoryDetailBasicDTO>) ở phía trước
-                    PagedResponse<EmploymentHistoryDetailBasicDTO> res = result.getPagedData();
-
-                    // Đổ data vào TableView
-                    tvHistory.setItems(javafx.collections.FXCollections.observableArrayList(res.getItems()));
-
-                    // Cập nhật Pagination
-                    int totalItems = res.getTotalItems();
-                    int pageCount = (int) Math.ceil((double) totalItems / PAGE_SIZE);
-                    historyPaginationController.setPageCount(pageCount > 0 ? pageCount : 1);
-                });
-    }
-
     // ==================== 🖼️ AVATAR LOADER ====================
     /**
      * Load và hiển thị ảnh đại diện của nhân viên
