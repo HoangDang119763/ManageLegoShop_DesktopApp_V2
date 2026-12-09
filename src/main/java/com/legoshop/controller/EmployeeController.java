@@ -1,10 +1,13 @@
 package com.legoshop.controller;
 
+import com.legoshop.ui.component.ConfirmedAction;
 import com.legoshop.ui.component.PaginationController;
+import com.legoshop.ui.component.RowActionCell;
+import com.legoshop.ui.component.SearchField;
+import com.legoshop.ui.component.StatusBadgeCell;
 
 import com.legoshop.service.DepartmentService;
 import com.legoshop.service.EmployeeService;
-import com.legoshop.service.EmploymentHistoryService;
 import com.legoshop.service.PositionService;
 import com.legoshop.service.StatusService;
 import com.legoshop.dto.EmployeeDisplayDTO;
@@ -58,11 +61,17 @@ public class EmployeeController implements ScreenController {
     @FXML
     private TableColumn<EmployeeDisplayDTO, String> tlb_col_status;
     @FXML
-    private Button addBtn, editBtn, deleteBtn, refreshBtn, exportExcel, importExcel, btnDownloadTemplate;
+    private TableColumn<EmployeeDisplayDTO, Void> tlb_col_actions;
+    @FXML
+    private SearchField searchField;
+    @FXML
+    private Button addBtn, refreshBtn, exportExcel, importExcel, btnDownloadTemplate;
     @FXML
     private AnchorPane mainContent;
-    @FXML
     private TextField txtSearch;
+    private boolean canViewDetailEmployee;
+    private boolean canEditEmployee;
+    private boolean canDeleteEmployee;
     @FXML
     private ComboBox<PositionDTO> cbPositionFilter;
     @FXML
@@ -85,16 +94,15 @@ public class EmployeeController implements ScreenController {
     private PositionService posBus;
     private StatusService statusService;
     private DepartmentService departmentService;
-    private EmploymentHistoryService employmentHistoryService;
 
     @FXML
     public void initialize() {
+        txtSearch = searchField.getTextField();
         // Gán BUS instance một lần
         employeeService = EmployeeService.getInstance();
         posBus = PositionService.getInstance();
         statusService = StatusService.getInstance();
         departmentService = DepartmentService.getInstance();
-        employmentHistoryService = EmploymentHistoryService.getInstance();
 
         tblEmployee.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         Platform.runLater(() -> tblEmployee.getSelectionModel().clearSelection());
@@ -118,9 +126,17 @@ public class EmployeeController implements ScreenController {
         tlb_col_role.setCellValueFactory(new PropertyValueFactory<>("positionName"));
         tlb_col_gender.setCellValueFactory(new PropertyValueFactory<>("gender"));
         tlb_col_status.setCellValueFactory(new PropertyValueFactory<>("statusDescription"));
-        UiUtils.gI().addTooltipToColumn(tlb_col_username, 10);
-        UiUtils.gI().addTooltipToColumn(tlb_col_fullName, 15);
-        UiUtils.gI().addTooltipToColumn(tlb_col_role, 13);
+        UiUtils.gI().addTooltipToColumn(tlb_col_username, 16);
+        UiUtils.gI().addTooltipToColumn(tlb_col_fullName, 22);
+        UiUtils.gI().addTooltipToColumn(tlb_col_role, 20);
+        tlb_col_status.setCellFactory(StatusBadgeCell.forStatus());
+
+        RowActionCell.Builder<EmployeeDisplayDTO> actions = RowActionCell.<EmployeeDisplayDTO>builder()
+                .onView(canViewDetailEmployee, this::handleDetailView)
+                .onEdit(canEditEmployee, this::handleEditBtn)
+                .onDelete(canDeleteEmployee, this::handleDeleteBtn);
+        tlb_col_actions.setCellFactory(actions.build());
+        tlb_col_actions.setVisible(actions.hasActions());
     }
 
     private void loadComboBox() {
@@ -152,8 +168,6 @@ public class EmployeeController implements ScreenController {
         });
 
         addBtn.setOnAction(event -> handleAddBtn());
-        deleteBtn.setOnAction(e -> handleDeleteBtn());
-        editBtn.setOnAction(e -> handleEditBtn());
         exportExcel.setOnAction(e -> handleExportExcel());
         importExcel.setOnAction(e -> handleImportExcel());
         btnDownloadTemplate.setOnAction(e -> handleDownloadTemplate());
@@ -248,23 +262,20 @@ public class EmployeeController implements ScreenController {
         boolean canUpdatePersonal = session.hasPermission(PermissionKey.EMPLOYEE_PERSONAL_UPDATE);
         boolean canViewJob = session.hasPermission(PermissionKey.EMPLOYEE_JOB_VIEW);
         boolean canUpdateJob = session.hasPermission(PermissionKey.EMPLOYEE_JOB_UPDATE);
-        boolean canViewPayrollInfo = session.hasPermission(PermissionKey.EMPLOYEE_PAYROLLINFO_VIEW);
-        boolean canUpdatePayrollInfo = session.hasPermission(PermissionKey.EMPLOYEE_PAYROLLINFO_UPDATE);
         boolean canviewAccount = session.hasPermission(PermissionKey.EMPLOYEE_ACCOUNT_VIEW);
         boolean canResetAccountPassword = session.hasPermission(PermissionKey.EMPLOYEE_ACCOUNT_RESET_PASSWORD);
         boolean canUpdateAccountStatus = session.hasPermission(PermissionKey.EMPLOYEE_ACCOUNT_UPDATE_STATUS);
-        boolean canDelete = session.hasPermission(PermissionKey.EMPLOYEE_DELETE);
-        boolean canViewDetail = canViewPersonal || canViewJob || canViewPayrollInfo || canviewAccount;
-        boolean canEdit = canUpdatePersonal || canUpdateJob || canUpdatePayrollInfo || canUpdateAccountStatus
+        canDeleteEmployee = session.hasPermission(PermissionKey.EMPLOYEE_DELETE);
+        canViewDetailEmployee = canViewPersonal || canViewJob || canviewAccount;
+        canEditEmployee = canUpdatePersonal || canUpdateJob || canUpdateAccountStatus
                 || canResetAccountPassword;
 
-        if (canViewDetail)
+        if (canViewDetailEmployee)
             tblEmployee.setRowFactory(tv -> {
                 TableRow<EmployeeDisplayDTO> row = new TableRow<>();
                 row.setOnMouseClicked(event -> {
                     if (event.getClickCount() == 2 && (!row.isEmpty())) {
-                        selectedEmployeeTable = row.getItem();
-                        handleDetailView();
+                        handleDetailView(row.getItem());
                     }
                 });
                 return row;
@@ -272,10 +283,6 @@ public class EmployeeController implements ScreenController {
 
         if (!canAdd)
             UiUtils.gI().setVisibleItem(addBtn);
-        if (!canEdit)
-            UiUtils.gI().setVisibleItem(editBtn);
-        if (!canDelete)
-            UiUtils.gI().setVisibleItem(deleteBtn);
     }
 
     public void handleAddBtn() {
@@ -290,50 +297,41 @@ public class EmployeeController implements ScreenController {
         }
     }
 
-    public void handleDeleteBtn() {
-        if (isNotSelectedEmployee()) {
-            NotificationUtils.showErrorAlert(AppMessages.EMPLOYEE_NO_SELECTION,
-                    AppMessages.DIALOG_TITLE);
-            return;
-        }
-
-        if (!UiUtils.gI().showConfirmAlert(AppMessages.EMPLOYEE_DELETE_CONFIRM, AppMessages.DIALOG_TITLE_CONFIRM)) {
-            return;
-        }
-
-        TaskUtil.executeSecure(loadingOverlay, PermissionKey.EMPLOYEE_DELETE,
-                () -> EmployeeService.getInstance().delete(selectedEmployeeTable.getEmployeeId()),
-                result -> {
-                    Stage currentStage = (Stage) deleteBtn.getScene().getWindow();
-                    NotificationUtils.showToast(currentStage, result.getMessage());
-                    loadPageData(paginationController.getCurrentPage(), false);
-                });
-
+    public void handleDeleteBtn(EmployeeDisplayDTO employee) {
+        ConfirmedAction.run(tblEmployee, loadingOverlay, employee,
+                AppMessages.EMPLOYEE_NO_SELECTION, AppMessages.EMPLOYEE_DELETE_CONFIRM, PermissionKey.EMPLOYEE_DELETE,
+                row -> EmployeeService.getInstance().delete(row.getEmployeeId()),
+                () -> loadPageData(paginationController.getCurrentPage(), false));
     }
 
-    public void handleEditBtn() {
-        if (isNotSelectedEmployee()) {
+    public void handleEditBtn(EmployeeDisplayDTO employee) {
+        if (employee == null) {
             NotificationUtils.showErrorAlert(AppMessages.EMPLOYEE_NO_SELECTION,
                     AppMessages.DIALOG_TITLE);
             return;
         }
+        selectedEmployeeTable = employee;
         EmployeeModalController modalController = new ModalBuilder<EmployeeModalController>(
                 "/GUI/EmployeeModal.fxml",
                 EmployeeModalController.class)
                 .modeEdit()
-                .configure(c -> c.setData(selectedEmployeeTable.getEmployeeId()))
+                .configure(c -> c.setData(employee.getEmployeeId()))
                 .open();
         if (modalController != null) {
             loadPageData(paginationController.getCurrentPage(), false);
         }
     }
 
-    private void handleDetailView() {
+    private void handleDetailView(EmployeeDisplayDTO employee) {
+        if (employee == null) {
+            return;
+        }
+        selectedEmployeeTable = employee;
         new ModalBuilder<EmployeeModalController>("/GUI/EmployeeModal.fxml",
                 EmployeeModalController.class)
                 .setTitle("Xem thông tin nhân viên")
                 .modeDetail()
-                .configure(c -> c.setData(selectedEmployeeTable.getEmployeeId()))
+                .configure(c -> c.setData(employee.getEmployeeId()))
                 .open();
 
     }

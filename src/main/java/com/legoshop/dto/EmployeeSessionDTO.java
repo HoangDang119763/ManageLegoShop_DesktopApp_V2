@@ -2,6 +2,7 @@ package com.legoshop.dto;
 
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -9,6 +10,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class EmployeeSessionDTO {
+    private UUID sessionId;
     private int accountId;
     private int employeeId;
     private String username;

@@ -1,6 +1,8 @@
 package com.legoshop.repository;
 
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
+import com.legoshop.repository.jdbc.PagedJdbcQuery;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 
 import com.legoshop.dto.SupplierDTO;
 import com.legoshop.dto.SupplierDisplayDTO;
@@ -9,7 +11,6 @@ import com.legoshop.dto.PagedResponse;
 
 import java.sql.*;
 import java.util.ArrayList;
-import java.util.List;
 
 public class SupplierRepository extends BaseRepository<SupplierDTO, Integer> {
     public static final SupplierRepository INSTANCE = new SupplierRepository();
@@ -91,66 +92,21 @@ public class SupplierRepository extends BaseRepository<SupplierDTO, Integer> {
 
     public PagedResponse<SupplierDisplayDTO> filterSuppliersPagedForManageDisplay(
             String keyword, int statusId, int pageIndex, int pageSize) {
-
-        List<SupplierDisplayDTO> items = new ArrayList<>();
-        int totalItems = 0;
-        int offset = pageIndex * pageSize;
-
-        // SQL: Sử dụng LOWER() cho cột name và email để tìm kiếm không phân biệt hoa
-        // thường
-        String sql = "SELECT s.id, s.name, s.phone, s.address, s.email, s.status_id, " +
-                "st.description as status_description, " +
-                "COUNT(*) OVER() as total_count " +
-                "FROM supplier s " +
-                "LEFT JOIN status st ON s.status_id = st.id " +
-                "WHERE (? = '' OR (" +
-                "    CAST(s.id AS TEXT) LIKE ? " + // Tìm theo ID
-                "    OR LOWER(s.name) LIKE ? " + // Tìm theo Tên (đã hạ tone)
-                "    OR s.phone LIKE ? " + // Tìm theo SĐT
-                "    OR LOWER(s.email) LIKE ?" + // Tìm theo Email (đã hạ tone)
-                ")) " +
-                "AND (? = -1 OR s.status_id = ?) " +
-                "LIMIT ? OFFSET ?";
-
-        try (Connection conn = connectionFactory.newConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            // Chuẩn hóa từ khóa: hạ tone toàn bộ để khớp với LOWER() trong SQL
-            String rawKeyword = (keyword == null ? "" : keyword.trim());
-            String searchKey = "%" + rawKeyword.toLowerCase() + "%";
-
-            int idx = 1;
-
-            // 1. Kiểm tra keyword trống
-            ps.setString(idx++, rawKeyword);
-
-            // 2. Các tham số cho khối OR
-            ps.setString(idx++, searchKey); // Like ID
-            ps.setString(idx++, searchKey); // Like Name
-            ps.setString(idx++, searchKey); // Like Phone
-            ps.setString(idx++, searchKey); // Like Email
-
-            // 3. Gán tham số cho Filter Status
-            ps.setInt(idx++, statusId);
-            ps.setInt(idx++, statusId);
-
-            // 4. Phân trang
-            ps.setInt(idx++, pageSize);
-            ps.setInt(idx++, offset);
-
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    if (totalItems == 0) {
-                        totalItems = rs.getInt("total_count");
-                    }
-                    items.add(mapResultSetToDisplayObject(rs));
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("Error filtering suppliers: " + e.getMessage());
-        }
-
-        return new PagedResponse<>(items, totalItems, pageIndex, pageSize);
+        String sql = """
+                SELECT s.id, s.name, s.phone, s.address, s.email, s.status_id,
+                       st.description AS status_description, COUNT(*) OVER() AS total_count
+                FROM supplier s
+                LEFT JOIN status st ON s.status_id = st.id
+                WHERE (:statusId = -1 OR s.status_id = :statusId)
+                  AND (CAST(s.id AS TEXT) LIKE :pattern OR LOWER(s.name) LIKE :pattern
+                       OR s.phone LIKE :pattern OR LOWER(s.email) LIKE :pattern)
+                ORDER BY s.id
+                """;
+        String term = keyword == null ? "" : keyword.trim().toLowerCase(java.util.Locale.ROOT);
+        var filters = new MapSqlParameterSource("statusId", statusId)
+                .addValue("pattern", "%" + term + "%");
+        return PagedJdbcQuery.query(sql, filters, pageIndex, pageSize,
+                (row, index) -> mapResultSetToDisplayObject(row));
     }
 
     private SupplierDisplayDTO mapResultSetToDisplayObject(ResultSet rs) throws SQLException {

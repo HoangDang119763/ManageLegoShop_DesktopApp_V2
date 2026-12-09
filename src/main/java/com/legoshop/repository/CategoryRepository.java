@@ -1,6 +1,8 @@
 package com.legoshop.repository;
 
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
+import com.legoshop.repository.jdbc.PagedJdbcQuery;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 
 import com.legoshop.dto.CategoryDTO;
 import com.legoshop.dto.CategoryDisplayDTO;
@@ -178,58 +180,20 @@ public class CategoryRepository extends BaseRepository<CategoryDTO, Integer> {
      */
     public PagedResponse<CategoryDisplayDTO> filterCategoriesPagedDisplay(
             String keyword, int statusId, int pageIndex, int pageSize) {
-        ArrayList<CategoryDisplayDTO> list = new ArrayList<>();
-        int totalCount = 0;
-
-        StringBuilder sql = new StringBuilder(
-                "SELECT c.id, c.name, c.status_id, s.description as status_description, " +
-                        "c.created_at, c.updated_at, COUNT(*) OVER() as total_count " +
-                        "FROM category c " +
-                        "LEFT JOIN status s ON c.status_id = s.id " +
-                        "WHERE 1=1");
-
-        ArrayList<Object> params = new ArrayList<>();
-
-        // 1. Lọc theo trạng thái
-        if (statusId != -1) {
-            sql.append(" AND c.status_id = ?");
-            params.add(statusId);
-        }
-
-        // 2. Tìm kiếm (Mã hoặc Tên)
-        if (keyword != null && !keyword.isEmpty()) {
-            sql.append(" AND (CAST(c.id AS TEXT) LIKE ? OR LOWER(c.name) LIKE ?)");
-            String dbKeyword = "%" + keyword + "%";
-            params.add(dbKeyword);
-            params.add(dbKeyword);
-        }
-
-        // 3. PHÂN TRANG
-        sql.append(" LIMIT ? OFFSET ?");
-        int offset = pageIndex * pageSize;
-        params.add(pageSize);
-        params.add(offset);
-
-        try (Connection conn = connectionFactory.newConnection();
-                PreparedStatement ps = conn.prepareStatement(sql.toString())) {
-
-            for (int i = 0; i < params.size(); i++) {
-                ps.setObject(i + 1, params.get(i));
-            }
-
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    if (totalCount == 0) {
-                        totalCount = rs.getInt("total_count");
-                    }
-                    list.add(mapResultSetToCategoryDisplay(rs));
-                }
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-
-        return new PagedResponse<>(list, pageIndex, pageSize, totalCount);
+        String sql = """
+                SELECT c.id, c.name, c.status_id, s.description AS status_description,
+                       c.created_at, c.updated_at, COUNT(*) OVER() AS total_count
+                FROM category c
+                LEFT JOIN status s ON c.status_id = s.id
+                WHERE (:statusId = -1 OR c.status_id = :statusId)
+                  AND (CAST(c.id AS TEXT) LIKE :pattern OR LOWER(c.name) LIKE :pattern)
+                ORDER BY c.id
+                """;
+        String term = keyword == null ? "" : keyword.trim().toLowerCase(java.util.Locale.ROOT);
+        var filters = new MapSqlParameterSource("statusId", statusId)
+                .addValue("pattern", "%" + term + "%");
+        return PagedJdbcQuery.query(sql, filters, pageIndex, pageSize,
+                (row, index) -> mapResultSetToCategoryDisplay(row));
     }
 
     private CategoryDisplayDTO mapResultSetToCategoryDisplay(ResultSet rs) throws SQLException {

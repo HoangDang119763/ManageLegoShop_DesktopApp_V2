@@ -6,7 +6,7 @@ import lombok.Data;
 
 /**
  * Bundle của Tab 1: Hồ sơ nhân viên
- * Chứa 3 DTO: PersonalInfo + JobInfo + PayrollInfo
+ * Chứa thông tin cá nhân và đơn vị công tác
  * Giảm số lần gọi BUS từ 3 xuống 1
  */
 @Data
@@ -15,5 +15,4 @@ import lombok.Data;
 public class EmployeePersonalInfoBundle {
     private EmployeePersonalInfoDTO personalInfo;
     private EmployeeJobInfoDTO jobInfo;
-    private EmployeePayrollInfoDTO payrollInfo;
 }

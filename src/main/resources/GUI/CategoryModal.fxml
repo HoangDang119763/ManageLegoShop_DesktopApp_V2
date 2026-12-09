@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.legoshop.ui.component.ModalHeader?>
 <?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
@@ -10,72 +11,46 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.shape.Line?>
-<?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="350.0" prefWidth="500.0" styleClass="white-bg" stylesheets="@../css/base.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.legoshop.controller.CategoryModalController">
+<AnchorPane prefHeight="360.0" prefWidth="520.0" stylesheets="@../css/base.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.legoshop.controller.CategoryModalController">
     <children>
-        <BorderPane style="-fx-border-color: #30bac4; -fx-border-width: 2px;" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-
+        <BorderPane styleClass="modal-shell" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
             <top>
-                <VBox alignment="TOP_CENTER">
-                    <children>
-                        <AnchorPane prefHeight="55.0">
-                            <children>
-                                <Label fx:id="modalName" alignment="CENTER" prefHeight="35.0" text="THÔNG TIN THỂ LOẠI" textFill="#30bac4" AnchorPane.leftAnchor="50.0" AnchorPane.rightAnchor="50.0" AnchorPane.topAnchor="10.0">
-                                    <font><Font name="System Bold" size="20.0" /></font>
-                                </Label>
-                                <Button fx:id="closeBtn" minWidth="40.0" mnemonicParsing="false" prefWidth="40.0" styleClass="close" AnchorPane.rightAnchor="5.0" AnchorPane.topAnchor="5.0">
-                                    <graphic>
-                                        <FontAwesomeIcon fill="#7f8c8d" glyphName="CLOSE" size="1.4em" styleClass="close-icon" />
-                                    </graphic>
-                                </Button>
-                            </children>
-                        </AnchorPane>
-                        <Line endX="440.0" stroke="#eee" strokeWidth="1.5" />
-                    </children>
-                </VBox>
+                <ModalHeader fx:id="modalHeader" title="Thông tin thể loại" />
             </top>
 
             <center>
-                <HBox spacing="20.0" BorderPane.alignment="CENTER">
-                    <padding><Insets left="20.0" right="20.0" top="15.0" /></padding>
+                <HBox spacing="18.0" BorderPane.alignment="CENTER">
+                    <padding>
+                        <Insets bottom="16.0" left="20.0" right="20.0" top="18.0" />
+                    </padding>
                     <children>
-                        <VBox prefWidth="260.0" spacing="10.0" HBox.hgrow="ALWAYS">
+                        <VBox spacing="12.0" HBox.hgrow="ALWAYS">
                             <children>
-                                <VBox spacing="3.0">
-                                    <Label styleClass="label-s" text="Mã thể loại" textFill="#30bac4"><font><Font name="System Bold" size="13.0" /></font></Label>
-                                    <TextField fx:id="txtCategoryId" editable="false" prefHeight="32.0" styleClass="textfield-1, readonly" />
+                                <VBox spacing="5.0">
+                                    <Label styleClass="form-label" text="Mã thể loại" />
+                                    <TextField fx:id="txtCategoryId" editable="false" styleClass="app-input, app-input-readonly" />
                                 </VBox>
-                                <VBox spacing="3.0">
-                                    <Label styleClass="label-s" text="Tên thể loại" textFill="#30bac4"><font><Font name="System Bold" size="13.0" /></font></Label>
-                                    <TextField fx:id="txtCategoryName" prefHeight="32.0" promptText="Nhập tên thể loại" styleClass="textfield-1" />
+                                <VBox spacing="5.0">
+                                    <Label styleClass="form-label" text="Tên thể loại" />
+                                    <TextField fx:id="txtCategoryName" promptText="Nhập tên thể loại..." styleClass="app-input" />
                                 </VBox>
-                                <VBox spacing="3.0">
-                                    <Label styleClass="label-s" text="Trạng thái" textFill="#30bac4"><font><Font name="System Bold" size="13.0" /></font></Label>
-                                    <ComboBox fx:id="cbSelectStatus" prefHeight="32.0" prefWidth="400.0" promptText="Chọn trạng thái" />
+                                <VBox spacing="5.0">
+                                    <Label styleClass="form-label" text="Trạng thái" />
+                                    <ComboBox fx:id="cbSelectStatus" maxWidth="1.7976931348623157E308" promptText="Chọn trạng thái" styleClass="app-combo" />
                                 </VBox>
                             </children>
                         </VBox>
 
-                        <VBox prefWidth="180.0" spacing="10.0">
+                        <VBox fx:id="containerMetadata" prefWidth="180.0" spacing="10.0" styleClass="metadata-card">
                             <children>
-                                <VBox fx:id="containerMetadata" spacing="8.0" style="-fx-background-color: #f9f9f9; -fx-background-radius: 5; -fx-padding: 10;">
-                                    <children>
-                                        <VBox spacing="2.0">
-                                            <Label styleClass="label-metadata" text="Ngày tạo:"><font><Font size="11.0" /></font></Label>
-                                            <TextField fx:id="txtCreatedAt" editable="false" prefHeight="25.0" style="-fx-font-size: 11px;" styleClass="field-metadata" />
-                                        </VBox>
-                                        <VBox spacing="2.0">
-                                            <Label styleClass="label-metadata" text="Cập nhật cuối:"><font><Font size="11.0" /></font></Label>
-                                            <TextField fx:id="txtUpdatedAt" editable="false" prefHeight="25.0" style="-fx-font-size: 11px;" styleClass="field-metadata" />
-                                        </VBox>
-                                    </children>
+                                <VBox spacing="4.0">
+                                    <Label styleClass="metadata-label" text="Ngày tạo" />
+                                    <TextField fx:id="txtCreatedAt" editable="false" styleClass="metadata-value" />
                                 </VBox>
-                                <VBox alignment="CENTER" VBox.vgrow="ALWAYS">
-                                    <children>
-                                        <FontAwesomeIcon fill="#30bac4" glyphName="TAGS" opacity="0.1" size="4.0em" />
-                                    </children>
+                                <VBox spacing="4.0">
+                                    <Label styleClass="metadata-label" text="Cập nhật cuối" />
+                                    <TextField fx:id="txtUpdatedAt" editable="false" styleClass="metadata-value" />
                                 </VBox>
                             </children>
                         </VBox>
@@ -84,26 +59,18 @@
             </center>
 
             <bottom>
-                <AnchorPane prefHeight="65.0" BorderPane.alignment="CENTER">
+                <HBox alignment="CENTER_RIGHT" spacing="10.0" styleClass="modal-footer">
                     <children>
-                        <Line endX="440.0" layoutX="30.0" stroke="#eee" strokeWidth="1.5" AnchorPane.topAnchor="0.0" />
-
-                        <HBox alignment="CENTER_RIGHT" prefHeight="50.0" spacing="15.0" AnchorPane.bottomAnchor="10.0" AnchorPane.rightAnchor="20.0">
-                            <children>
-                                <Button fx:id="saveBtn" mnemonicParsing="false" prefHeight="38.0" prefWidth="150.0" styleClass="action-btn" text="LƯU DỮ LIỆU">
-                                    <graphic><FontAwesomeIcon fill="WHITE" glyphName="SAVE" size="1.1em" /></graphic>
-                                    <font><Font name="System Bold" size="12.0" /></font>
-                                </Button>
-                            </children>
-                        </HBox>
+                        <Button fx:id="saveBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="Lưu dữ liệu">
+                            <graphic>
+                                <FontAwesomeIcon glyphName="SAVE" size="1.05em" styleClass="btn-icon" />
+                            </graphic>
+                        </Button>
                     </children>
-                </AnchorPane>
+                </HBox>
             </bottom>
         </BorderPane>
-        <fx:include fx:id="loadingOverlay" source="LoadingOverlay.fxml"
-                    AnchorPane.bottomAnchor="0.0"
-                    AnchorPane.leftAnchor="0.0"
-                    AnchorPane.rightAnchor="0.0"
-                    AnchorPane.topAnchor="0.0" />
+
+        <fx:include fx:id="loadingOverlay" source="LoadingOverlay.fxml" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
     </children>
 </AnchorPane>

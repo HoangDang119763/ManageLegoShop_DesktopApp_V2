@@ -1,0 +1,143 @@
+package com.legoshop.ui.component;
+
+import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.Tooltip;
+import javafx.scene.layout.HBox;
+import javafx.util.Callback;
+import javafx.util.Duration;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * Reusable web-style inline icon action column for TableView rows (View / Edit / Delete / custom).
+ *
+ * <pre>
+ * colActions.setCellFactory(RowActionCell.&lt;ProductDisplayDTO&gt;builder()
+ *     .onView(this::handleDetail)
+ *     .onEdit(canEdit, this::handleEdit)
+ *     .onDelete(canDelete, this::handleDelete)
+ *     .build());
+ * </pre>
+ */
+public final class RowActionCell {
+    private RowActionCell() {
+    }
+
+    public static <S> Builder<S> builder() {
+        return new Builder<>();
+    }
+
+    private record ActionSpec<S>(String glyph, String tooltip, String variantClass, Consumer<S> handler) {
+    }
+
+    public static final class Builder<S> {
+        private final List<ActionSpec<S>> actions = new ArrayList<>();
+
+        public Builder<S> onView(Consumer<S> handler) {
+            return onView(true, handler);
+        }
+
+        public Builder<S> onView(boolean permitted, Consumer<S> handler) {
+            if (permitted && handler != null) {
+                actions.add(new ActionSpec<>("EYE", "Xem chi tiết", "row-action-view", handler));
+            }
+            return this;
+        }
+
+        public Builder<S> onEdit(Consumer<S> handler) {
+            return onEdit(true, handler);
+        }
+
+        public Builder<S> onEdit(boolean permitted, Consumer<S> handler) {
+            if (permitted && handler != null) {
+                actions.add(new ActionSpec<>("PENCIL", "Chỉnh sửa", "row-action-edit", handler));
+            }
+            return this;
+        }
+
+        public Builder<S> onDelete(Consumer<S> handler) {
+            return onDelete(true, handler);
+        }
+
+        public Builder<S> onDelete(boolean permitted, Consumer<S> handler) {
+            if (permitted && handler != null) {
+                actions.add(new ActionSpec<>("TRASH", "Xóa", "row-action-delete", handler));
+            }
+            return this;
+        }
+
+        public Builder<S> onCustom(boolean permitted, String glyph, String tooltip, String variantClass,
+                Consumer<S> handler) {
+            if (permitted && handler != null) {
+                actions.add(new ActionSpec<>(glyph, tooltip, variantClass, handler));
+            }
+            return this;
+        }
+
+        public boolean hasActions() {
+            return !actions.isEmpty();
+        }
+
+        public Callback<TableColumn<S, Void>, TableCell<S, Void>> build() {
+            List<ActionSpec<S>> snapshot = List.copyOf(actions);
+            return column -> new TableCell<>() {
+                private final HBox container = new HBox();
+
+                {
+                    container.getStyleClass().add("row-actions-box");
+                    container.setAlignment(Pos.CENTER);
+                    setAlignment(Pos.CENTER);
+
+                    for (ActionSpec<S> spec : snapshot) {
+                        Button btn = createIconButton(spec);
+                        btn.setOnAction(event -> {
+                            event.consume();
+                            if (getTableRow() != null && getTableRow().getItem() != null) {
+                                S item = getTableRow().getItem();
+                                getTableView().getSelectionModel().select(getIndex());
+                                spec.handler().accept(item);
+                            }
+                        });
+                        container.getChildren().add(btn);
+                    }
+                }
+
+                @Override
+                protected void updateItem(Void item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || getTableRow() == null || getTableRow().getItem() == null || snapshot.isEmpty()) {
+                        setGraphic(null);
+                    } else {
+                        setGraphic(container);
+                    }
+                }
+            };
+        }
+
+        private static <S> Button createIconButton(ActionSpec<S> spec) {
+            FontAwesomeIcon icon = new FontAwesomeIcon();
+            icon.setGlyphName(spec.glyph());
+            icon.setSize("1.15em");
+            icon.getStyleClass().add("row-action-icon");
+
+            Button btn = new Button();
+            btn.setGraphic(icon);
+            btn.getStyleClass().addAll("row-action-btn", spec.variantClass());
+            btn.setFocusTraversable(false);
+
+            if (spec.tooltip() != null && !spec.tooltip().isBlank()) {
+                Tooltip tooltip = new Tooltip(spec.tooltip());
+                tooltip.setShowDelay(Duration.millis(200));
+                tooltip.setHideDelay(Duration.millis(50));
+                btn.setTooltip(tooltip);
+            }
+            return btn;
+        }
+    }
+}

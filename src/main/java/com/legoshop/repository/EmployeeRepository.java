@@ -4,15 +4,12 @@ import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 
 import com.legoshop.dto.EmployeeDTO;
 import com.legoshop.dto.EmployeeSessionDTO;
-import com.legoshop.dto.HrStatisticDTO.DepartmentDistributionItem;
-import com.legoshop.dto.HrStatisticDTO.StatusDistributionItem;
 import com.legoshop.dto.PagedResponse;
 import com.legoshop.dto.EmployeeDetailDTO;
 import com.legoshop.dto.EmployeeDisplayDTO;
 import com.legoshop.dto.EmployeePersonalInfoDTO;
 import com.legoshop.dto.EmployeeAccountInfoDTO;
 import com.legoshop.dto.EmployeeJobInfoDTO;
-import com.legoshop.dto.EmployeePayrollInfoDTO;
 import com.legoshop.dto.EmployeeExcelDTO;
 
 import java.sql.*;
@@ -177,23 +174,6 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
         } catch (SQLException e) {
             System.err.println("Error updating job info in DAL: " + e.getMessage());
             return false;
-        }
-    }
-
-    public boolean updatePayrollInfo(Connection conn, EmployeeDTO obj) throws SQLException {
-        String sql = "UPDATE employee SET health_insurance_code = ?, social_insurance_code = ?, " +
-                "unemployment_insurance_code = ?, is_meal_support = ?, " +
-                "is_transportation_support = ?, is_accommodation_support = ?, num_dependents = ? WHERE id = ?";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, obj.getHealthInsCode());
-            ps.setString(2, obj.getSocialInsCode());
-            ps.setString(3, obj.getUnemploymentInsCode());
-            ps.setBoolean(4, obj.isMealSupport());
-            ps.setBoolean(5, obj.isTransportationSupport());
-            ps.setBoolean(6, obj.isAccommodationSupport());
-            ps.setInt(7, obj.getNumDependents());
-            ps.setInt(8, obj.getId());
-            return ps.executeUpdate() >= 0;
         }
     }
 
@@ -655,55 +635,6 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
     }
 
     /**
-     * Lấy thông tin lương & bảo hiểm của nhân viên (TAB 4: PAYROLL & BENEFITS)
-     * 
-     * @param employeeId ID của employee
-     * @return EmployeePayrollInfoDTO hoặc null nếu không tìm thấy
-     */
-    public EmployeePayrollInfoDTO getPayrollInfo(int employeeId) {
-        String sql = "SELECT e.id, e.num_dependents, e.health_insurance_code, e.social_insurance_code, " +
-                "e.unemployment_insurance_code, " +
-                "e.is_meal_support, " +
-                "e.is_transportation_support, e.is_accommodation_support, e.created_at, e.updated_at " +
-                "FROM employee e " +
-                "WHERE e.id = ? LIMIT 1";
-
-        try (Connection connection = connectionFactory.newConnection();
-                PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setInt(1, employeeId);
-
-            try (ResultSet resultSet = statement.executeQuery()) {
-                if (resultSet.next()) {
-                    return EmployeePayrollInfoDTO.builder()
-                            .id(resultSet.getInt("id"))
-                            .healthInsCode(resultSet.getString("health_insurance_code"))
-                            .socialInsCode(resultSet.getString("social_insurance_code"))
-                            .unemploymentInsCode(resultSet.getString("unemployment_insurance_code"))
-                            .taxId(null)
-                            .numDependents(resultSet.getObject("num_dependents") != null
-                                    ? resultSet.getInt("num_dependents")
-                                    : null)
-                            .isMealSupport(resultSet.getBoolean("is_meal_support"))
-                            .isTransportationSupport(resultSet.getBoolean("is_transportation_support"))
-                            .isAccommodationSupport(resultSet.getBoolean("is_accommodation_support"))
-                            .createdAt(resultSet.getTimestamp("created_at") != null
-                                    ? resultSet.getTimestamp("created_at").toLocalDateTime()
-                                    : null)
-                            .updatedAt(resultSet.getTimestamp("updated_at") != null
-                                    ? resultSet.getTimestamp("updated_at").toLocalDateTime()
-                                    : null)
-                            .build();
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("Error retrieving employee payroll info: " + e.getMessage());
-        }
-
-        return null;
-    }
-
-    /**
      * Insert Employee sử dụng Connection truyền vào (phục vụ Transaction)
      * 
      * @param conn Connection từ Master BUS
@@ -733,6 +664,29 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
                 }
             }
             return false;
+        }
+    }
+
+    public boolean hasArchivedHrRecords(int employeeId) {
+        String sql = """
+                SELECT EXISTS (
+                    SELECT 1 FROM employment_history WHERE employee_id = ? OR approver_id = ?
+                    UNION ALL SELECT 1 FROM fine WHERE employee_id = ?
+                    UNION ALL SELECT 1 FROM leave_request WHERE employee_id = ?
+                    UNION ALL SELECT 1 FROM payroll_history WHERE employee_id = ?
+                    UNION ALL SELECT 1 FROM time_sheet WHERE employee_id = ?
+                )
+                """;
+        try (Connection connection = connectionFactory.newConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            for (int parameter = 1; parameter <= 6; parameter++) {
+                statement.setInt(parameter, employeeId);
+            }
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.next() && rows.getBoolean(1);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not check archived employee records", e);
         }
     }
 
@@ -919,48 +873,4 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
         return 0;
     }
 
-    public java.util.List<StatusDistributionItem> getStatusDistribution() {
-        java.util.List<StatusDistributionItem> list = new java.util.ArrayList<>();
-        final String sql = """
-                SELECT s.description AS status_name, COUNT(*) AS cnt
-                FROM employee e
-                JOIN status s ON e.status_id = s.id
-                WHERE LOWER(s.type) = 'employee'
-                GROUP BY s.id, s.description
-                """;
-        try (Connection conn = connectionFactory.newConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                list.add(new StatusDistributionItem(
-                        rs.getString("status_name"),
-                        rs.getInt("cnt")));
-            }
-        } catch (SQLException e) {
-            System.err.println("Error getting employee status distribution: " + e.getMessage());
-        }
-        return list;
-    }
-
-    public java.util.List<DepartmentDistributionItem> getDepartmentDistribution() {
-        java.util.List<DepartmentDistributionItem> list = new java.util.ArrayList<>();
-        final String sql = """
-                SELECT d.name AS department_name, COUNT(*) AS cnt
-                FROM employee e
-                JOIN department d ON e.department_id = d.id
-                GROUP BY d.id, d.name
-                """;
-        try (Connection conn = connectionFactory.newConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                list.add(new DepartmentDistributionItem(
-                        rs.getString("department_name"),
-                        rs.getInt("cnt")));
-            }
-        } catch (SQLException e) {
-            System.err.println("Error getting employee department distribution: " + e.getMessage());
-        }
-        return list;
-    }
 }

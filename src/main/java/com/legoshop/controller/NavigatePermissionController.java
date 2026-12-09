@@ -63,7 +63,7 @@ public class NavigatePermissionController {
             NotificationUtils.showErrorAlert(AppMessages.UNAUTHORIZED, AppMessages.DIALOG_TITLE);
             return;
         }
-        UiUtils.gI().openStage("/GUI/HrMainUI.fxml", "Quản lý nhân sự");
+        UiUtils.gI().openStage("/GUI/HrMainUI.fxml", "Nhân viên và tài khoản");
         handleClose();
     }
 
@@ -100,7 +100,7 @@ public class NavigatePermissionController {
     }
 
     private boolean canOpenHrManage() {
-        return hasAnyModuleAccess(1, 11, 12, 13, 15, 16, 17, 18);
+        return hasAnyModuleAccess(1);
     }
 
     private boolean canOpenManage() {

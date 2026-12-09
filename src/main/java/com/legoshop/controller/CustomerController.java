@@ -1,7 +1,10 @@
 package com.legoshop.controller;
 
-import com.legoshop.ui.component.ManagementToolbar;
+import com.legoshop.ui.component.ConfirmedAction;
 import com.legoshop.ui.component.PaginationController;
+import com.legoshop.ui.component.RowActionCell;
+import com.legoshop.ui.component.SearchField;
+import com.legoshop.ui.component.StatusBadgeCell;
 
 import java.util.ArrayList;
 
@@ -49,11 +52,14 @@ public class CustomerController implements ScreenController {
     @FXML
     private TableColumn<CustomerDisplayDTO, String> tlb_col_updatedAt;
     @FXML
-    private Button addBtn, editBtn, deleteBtn, refreshBtn, exportExcel;
+    private TableColumn<CustomerDisplayDTO, Void> tlb_col_actions;
     @FXML
-    private ManagementToolbar functionBtns;
+    private SearchField searchField;
     @FXML
+    private Button addBtn, refreshBtn, exportExcel;
     private TextField txtSearch;
+    private boolean canEditCustomer;
+    private boolean canDeleteCustomer;
     @FXML
     private ComboBox<StatusDTO> cbStatusFilter;
     @FXML
@@ -78,9 +84,7 @@ public class CustomerController implements ScreenController {
     // =====================
     @FXML
     public void initialize() {
-        addBtn = functionBtns.getAddButton();
-        editBtn = functionBtns.getEditButton();
-        deleteBtn = functionBtns.getDeleteButton();
+        txtSearch = searchField.getTextField();
         customerService = CustomerService.getInstance();
         statusService = StatusService.getInstance();
 
@@ -125,9 +129,15 @@ public class CustomerController implements ScreenController {
         tlb_col_updatedAt.setCellValueFactory(cellData -> new SimpleStringProperty(
                 validationUtils.formatDateTimeWithHour(cellData.getValue().getUpdatedAt())));
 
-        UiUtils.gI().addTooltipToColumn(tlb_col_fullName, 20);
+        UiUtils.gI().addTooltipToColumn(tlb_col_fullName, 22);
         UiUtils.gI().addTooltipToColumn(tlb_col_address, 30);
-        // UiUtils.gI().addTooltipToColumn(tlb_col_status, 20);
+        tlb_col_status.setCellFactory(StatusBadgeCell.forStatus());
+
+        RowActionCell.Builder<CustomerDisplayDTO> actions = RowActionCell.<CustomerDisplayDTO>builder()
+                .onEdit(canEditCustomer, this::handleEdit)
+                .onDelete(canDeleteCustomer, this::handleDelete);
+        tlb_col_actions.setCellFactory(actions.build());
+        tlb_col_actions.setVisible(actions.hasActions());
     }
 
     private void setupPagination() {
@@ -171,8 +181,6 @@ public class CustomerController implements ScreenController {
         });
 
         addBtn.setOnAction(e -> handleAdd());
-        editBtn.setOnAction(e -> handleEdit());
-        deleteBtn.setOnAction(e -> handleDelete());
         exportExcel.setOnAction(event -> {
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             handleExportExcel(stage);
@@ -195,42 +203,30 @@ public class CustomerController implements ScreenController {
         }
     }
 
-    private void handleEdit() {
-        if (isNotSelectedCustomer()) {
+    private void handleEdit(CustomerDisplayDTO customer) {
+        if (customer == null) {
             NotificationUtils.showErrorAlert(AppMessages.CUSTOMER_NO_SELECTION, AppMessages.DIALOG_TITLE);
             return;
         }
+        selectedCustomer = customer;
         CustomerModalController modalController = new ModalBuilder<CustomerModalController>(
                 "/GUI/CustomerModal.fxml", CustomerModalController.class)
                 .setTitle("Sửa khách hàng")
                 .modeEdit()
-                .configure(c -> c.setCustomer(selectedCustomer.getId()))
+                .configure(c -> c.setCustomer(customer.getId()))
                 .open();
         if (modalController != null && modalController.isSaved()) {
-            Stage currentStage = (Stage) editBtn.getScene().getWindow();
+            Stage currentStage = (Stage) tblCustomer.getScene().getWindow();
             NotificationUtils.showToast(currentStage,
                     modalController.getResultMessage());
             loadPageData(paginationController.getCurrentPage(), false);
         }
     }
 
-    private void handleDelete() {
-        if (isNotSelectedCustomer()) {
-            NotificationUtils.showErrorAlert(AppMessages.CUSTOMER_NO_SELECTION, AppMessages.DIALOG_TITLE);
-            return;
-        }
-
-        if (!UiUtils.gI().showConfirmAlert(AppMessages.CUSTOMER_DELETE_CONFIRM, AppMessages.DIALOG_TITLE_CONFIRM)) {
-            return;
-        }
-
-        TaskUtil.executeSecure(loadingOverlay, PermissionKey.CUSTOMER_DELETE,
-                () -> customerService.delete(selectedCustomer.getId()),
-                result -> {
-                    Stage currentStage = (Stage) deleteBtn.getScene().getWindow();
-                    NotificationUtils.showToast(currentStage, result.getMessage());
-                    loadPageData(0, false);
-                });
+    private void handleDelete(CustomerDisplayDTO customer) {
+        ConfirmedAction.run(tblCustomer, loadingOverlay, customer,
+                AppMessages.CUSTOMER_NO_SELECTION, AppMessages.CUSTOMER_DELETE_CONFIRM, PermissionKey.CUSTOMER_DELETE,
+                row -> customerService.delete(row.getId()), () -> loadPageData(0, false));
     }
 
     // =====================
@@ -293,15 +289,11 @@ public class CustomerController implements ScreenController {
         }
 
         boolean canAdd = session.hasPermission(PermissionKey.CUSTOMER_INSERT);
-        boolean canEdit = session.hasPermission(PermissionKey.CUSTOMER_UPDATE);
-        boolean canDelete = session.hasPermission(PermissionKey.CUSTOMER_DELETE);
+        canEditCustomer = session.hasPermission(PermissionKey.CUSTOMER_UPDATE);
+        canDeleteCustomer = session.hasPermission(PermissionKey.CUSTOMER_DELETE);
 
         if (!canAdd)
             UiUtils.gI().setVisibleItem(addBtn);
-        if (!canEdit)
-            UiUtils.gI().setVisibleItem(editBtn);
-        if (!canDelete)
-            UiUtils.gI().setVisibleItem(deleteBtn);
     }
 
     // =====================

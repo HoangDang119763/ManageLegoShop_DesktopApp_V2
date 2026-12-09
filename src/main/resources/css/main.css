@@ -1,124 +1,160 @@
-.top-form {
-    -fx-background-color: linear-gradient(to bottom, #006A71, #48A6A7);
+@import "theme.css";
 
+/* ==========================================================================
+   MAIN APPLICATION SHELL (Topbar & Sidebar)
+   ========================================================================== */
+.top-form {
+    -fx-background-color: linear-gradient(to right, #005A60, #0D7377);
+    -fx-border-color: transparent transparent rgba(255, 255, 255, 0.12) transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.app-brand-title {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 15.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
 }
 
 .close {
     -fx-background-color: transparent;
+    -fx-background-radius: 6px;
     -fx-cursor: hand;
 }
 
 .close:hover {
-    -fx-background-color: #ff3547;
+    -fx-background-color: #E11D48;
 }
 
 .close-icon {
-    -fx-fill: white;
-    -fx-transition: fill 0.3s ease-in-out;
+    -fx-fill: rgba(255, 255, 255, 0.9);
 }
 
 .close:hover .close-icon {
-    -fx-fill: black;
+    -fx-fill: white;
 }
 
 .minimize {
     -fx-background-color: transparent;
+    -fx-background-radius: 6px;
     -fx-cursor: hand;
 }
 
 .minimize:hover {
-    -fx-background-color: #ddd;
+    -fx-background-color: rgba(255, 255, 255, 0.18);
 }
 
 .minimize-icon {
-    -fx-fill: white;
-    -fx-transition: fill 0.3s ease-in-out;
+    -fx-fill: rgba(255, 255, 255, 0.9);
 }
 
 .minimize:hover .minimize-icon {
-    -fx-fill: black;
+    -fx-fill: white;
 }
 
+/* Sidebar */
 .nav-form {
-    /*-fx-background-color: #0b99a9;*/
-    -fx-border-color: transparent black transparent transparent;
-    /* Chỉ viền bên phải */
+    -fx-background-color: -app-surface;
+    -fx-border-color: transparent -app-border transparent transparent;
     -fx-border-width: 0 1px 0 0;
-    /* Độ dày viền phải */
+}
+
+.sidebar-profile {
+    -fx-background-color: -app-primary-softer;
+    -fx-background-radius: 10px;
+    -fx-border-color: -app-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-padding: 10px;
+}
+
+.sidebar-user-name {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-text;
+}
+
+.sidebar-user-role {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-primary;
+}
+
+.sidebar-divider {
+    -fx-background-color: -app-border;
+    -fx-min-height: 1px;
+    -fx-max-height: 1px;
 }
 
 .nav-btn {
     -fx-background-color: transparent;
+    -fx-background-radius: 8px;
     -fx-cursor: hand;
-    -fx-font-size: 18px;
-    -fx-font-family: "Times New Roman";
-    -fx-text-fill: #000;
-    -fx-alignment: CENTER-LEFT;
-    -fx-font-weight: 500;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 14px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -app-text-secondary;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 8px 12px;
+    -fx-graphic-text-gap: 10px;
 }
 
 .nav-btn:hover {
-    -fx-background-color: #58C9C9;
-    -fx-fill: black;
+    -fx-background-color: -app-primary-softer;
+    -fx-text-fill: -app-primary-dark;
 }
 
+.nav-btn-active,
 .nav-btn-selected {
-    -fx-background-color: #4CAF50;
-    /* Màu khi nút được chọn */
-    -fx-text-fill: white;
+    -fx-background-color: -app-primary-soft;
+    -fx-text-fill: -app-primary-dark;
     -fx-font-weight: bold;
+    -fx-border-color: transparent transparent transparent -app-primary;
+    -fx-border-width: 0 0 0 3.5px;
+    -fx-border-radius: 8px;
 }
 
+.nav-btn-active:hover {
+    -fx-background-color: #D7EFF1;
+}
 
 .logout {
     -fx-background-color: transparent;
-    -fx-background-radius: 10px;
+    -fx-background-radius: 8px;
+    -fx-border-color: -app-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
     -fx-cursor: hand;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-text-secondary;
+    -fx-padding: 8px 12px;
+    -fx-graphic-text-gap: 10px;
 }
 
 .logout:hover {
-    -fx-background-color: #58C9C9;
+    -fx-background-color: -app-danger-bg;
+    -fx-border-color: -app-danger-border;
+    -fx-text-fill: -app-danger;
 }
 
 .shadow {
-    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.5), 6, 0, 0, 0);
+    -fx-effect: dropshadow(gaussian, rgba(13, 115, 119, 0.1), 8, 0, 0, 2);
 }
 
 .icon {
-    -fx-fit-width: 27px;
-    -fx-fit-height: 27px;
+    -fx-fit-width: 20px;
+    -fx-fit-height: 20px;
 }
 
-.nav-btn-active {
-    -fx-background-color: linear-gradient(to bottom, #1F7D84, #3AE2F4);
-}
-
-/* Responsive layout cho mainContent */
 #mainContent {
+    -fx-background-color: -app-bg;
     -fx-padding: 0;
 }
 
-/* 
-   KÍCH THƯỚC MAINUI CONTENT
-   ========================
-   Hiện tại mainContent có kích thước: 1074.0 × 650.0
-   
-   Các UI file cần load vào mainContent nên set:
-   - Root AnchorPane: prefHeight="650.0" prefWidth="1074.0"
-   - BorderPane/Container: prefHeight="650.0" prefWidth="1074.0"
-   
-   Khi thay đổi kích thước mainUI (trong MainUI.fxml), 
-   cần cập nhật các giá trị này trong tất cả UI files:
-   - EmployeeInfoUI.fxml
-   - Các UI files khác
-   
-   Lưu ý: Mỗi UI file cần 3 chỗ update:
-   1. Root AnchorPane
-   2. BorderPane/Container bên trong
-   3. Top AnchorPane (nếu có)
-*/
-
-/* Các AnchorPane trong UI con tự động expand */
 .ui-container {
     -fx-padding: 0;
 }

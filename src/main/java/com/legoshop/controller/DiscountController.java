@@ -1,6 +1,7 @@
 
 package com.legoshop.controller;
 
+import com.legoshop.ui.component.ConfirmedAction;
 import com.legoshop.ui.component.PaginationController;
 
 import com.legoshop.service.DetailDiscountService;
@@ -291,24 +292,11 @@ public class DiscountController implements ScreenController {
     }
 
     private void handleDeleteBtn() {
-        if (isNotSelectedDiscount()) {
-            NotificationUtils.showErrorAlert(AppMessages.DISCOUNT_NO_SELECTION, AppMessages.DIALOG_TITLE);
-            return;
-        }
-        if (!UiUtils.gI().showConfirmAlert(AppMessages.DISCOUNT_DELETE_CONFIRM, AppMessages.DIALOG_TITLE_CONFIRM))
-            return;
-
-        TaskUtil.executeSecure(loadingOverlay, PermissionKey.DISCOUNT_DELETE,
-                () -> discountService.deleteFullDiscount(selectedDiscount.getCode()),
-                result -> {
-                    if (result.isSuccess()) {
-                        Stage currentStage = (Stage) deleteBtn.getScene().getWindow();
-                        NotificationUtils.showToast(currentStage, result.getMessage());
-                        loadPageData(paginationController.getCurrentPage(), false);
-                        clearSubTable();
-                    } else {
-                        NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.DIALOG_TITLE);
-                    }
+        ConfirmedAction.run(deleteBtn, loadingOverlay, tblDiscount.getSelectionModel().getSelectedItem(),
+                AppMessages.DISCOUNT_NO_SELECTION, AppMessages.DISCOUNT_DELETE_CONFIRM, PermissionKey.DISCOUNT_DELETE,
+                row -> discountService.deleteFullDiscount(row.getCode()), () -> {
+                    loadPageData(paginationController.getCurrentPage(), false);
+                    clearSubTable();
                 });
     }
 

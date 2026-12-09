@@ -9,7 +9,5 @@ public enum StatusType {
     CUSTOMER,
     INVOICE,
     IMPORT,
-    LEAVE_REQUEST,
     DEPARTMENT,
-    EMPLOYMENT_HISTORY,
 }

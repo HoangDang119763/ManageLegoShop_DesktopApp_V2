@@ -1,0 +1,627 @@
+/* ==========================================================================
+   LEGO STORE MANAGEMENT SYSTEM - TEAL DESIGN SYSTEM (theme.css)
+   Giữ nguyên tông màu Teal chủ đạo, tối ưu độ tương phản, chữ dễ đọc và bố cục thoáng.
+   ========================================================================== */
+
+.root {
+    /* Brand Teal Palette */
+    -app-primary: #0D7377;
+    -app-primary-dark: #005A60;
+    -app-primary-hover: #0A5E62;
+    -app-primary-light: #14919B;
+    -app-primary-soft: #E6F4F5;
+    -app-primary-softer: #F2FAFA;
+    -app-primary-border: #B2D8DB;
+
+    /* Neutral Surfaces & Borders */
+    -app-bg: #F3F7F8;
+    -app-surface: #FFFFFF;
+    -app-surface-muted: #F7FAFB;
+    -app-border: #DCE6E8;
+    -app-border-strong: #C2D4D7;
+
+    /* Typography Colors */
+    -app-text: #162B2E;
+    -app-text-secondary: #4A6367;
+    -app-text-muted: #728B8F;
+
+    /* Semantic Colors */
+    -app-success: #0F766E;
+    -app-success-bg: #DCFCE7;
+    -app-success-text: #166534;
+
+    -app-warning-bg: #FEF3C7;
+    -app-warning-text: #92400E;
+
+    -app-danger: #DC2626;
+    -app-danger-hover: #B91C1C;
+    -app-danger-bg: #FEF2F2;
+    -app-danger-border: #FECACA;
+
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: -app-text;
+}
+
+/* ==========================================================================
+   LAYOUT SURFACES & CARDS
+   ========================================================================== */
+.app-canvas {
+    -fx-background-color: -app-bg;
+}
+
+.app-card {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 10px;
+    -fx-border-color: -app-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-effect: dropshadow(gaussian, rgba(13, 115, 119, 0.08), 10, 0, 0, 2);
+}
+
+.filter-bar {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 10px;
+    -fx-border-color: -app-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-padding: 10px 14px;
+}
+
+.footer-bar {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 10px;
+    -fx-border-color: -app-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-padding: 8px 14px;
+}
+
+/* ==========================================================================
+   PAGE HEADER COMPONENT
+   ========================================================================== */
+.page-header {
+    -fx-padding: 2px 2px 6px 2px;
+}
+
+.page-title {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-text;
+}
+
+.page-subtitle {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -app-text-muted;
+}
+
+/* ==========================================================================
+   BUTTON HIERARCHY (Primary / Secondary / Danger / Ghost)
+   ========================================================================== */
+.btn {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-padding: 7px 14px;
+    -fx-cursor: hand;
+    -fx-graphic-text-gap: 7px;
+}
+
+.btn-primary {
+    -fx-background-color: -app-primary;
+    -fx-text-fill: white;
+    -fx-border-color: -app-primary;
+    -fx-border-width: 1px;
+}
+
+.btn-primary:hover {
+    -fx-background-color: -app-primary-hover;
+    -fx-border-color: -app-primary-hover;
+}
+
+.btn-primary:pressed {
+    -fx-background-color: -app-primary-dark;
+}
+
+.btn-primary .btn-icon {
+    -fx-fill: white;
+}
+
+.btn-secondary {
+    -fx-background-color: -app-surface;
+    -fx-text-fill: -app-primary;
+    -fx-border-color: -app-primary-border;
+    -fx-border-width: 1.2px;
+}
+
+.btn-secondary:hover {
+    -fx-background-color: -app-primary-soft;
+    -fx-border-color: -app-primary;
+    -fx-text-fill: -app-primary-dark;
+}
+
+.btn-secondary .btn-icon {
+    -fx-fill: -app-primary;
+}
+
+.btn-neutral {
+    -fx-background-color: -app-surface;
+    -fx-text-fill: -app-text-secondary;
+    -fx-border-color: -app-border-strong;
+    -fx-border-width: 1px;
+}
+
+.btn-neutral:hover {
+    -fx-background-color: -app-primary-softer;
+    -fx-border-color: -app-primary-light;
+    -fx-text-fill: -app-primary-dark;
+}
+
+.btn-neutral .btn-icon {
+    -fx-fill: -app-text-secondary;
+}
+
+.btn-neutral:hover .btn-icon {
+    -fx-fill: -app-primary;
+}
+
+.btn-danger {
+    -fx-background-color: -app-danger-bg;
+    -fx-text-fill: -app-danger;
+    -fx-border-color: -app-danger-border;
+    -fx-border-width: 1.2px;
+}
+
+.btn-danger:hover {
+    -fx-background-color: -app-danger;
+    -fx-border-color: -app-danger;
+    -fx-text-fill: white;
+}
+
+.btn-danger .btn-icon {
+    -fx-fill: -app-danger;
+}
+
+.btn-danger:hover .btn-icon {
+    -fx-fill: white;
+}
+
+/* ==========================================================================
+   INPUTS, SEARCH FIELD & COMBOBOX
+   ========================================================================== */
+.search-field {
+    -fx-background-color: -app-surface-muted;
+    -fx-border-color: -app-border-strong;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 0 8px 0 10px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 6px;
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+}
+
+.search-field:focused-within,
+.search-field-focused {
+    -fx-background-color: -app-surface;
+    -fx-border-color: -app-primary;
+    -fx-border-width: 1.5px;
+}
+
+.search-field-input {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: -app-text;
+    -fx-prompt-text-fill: -app-text-muted;
+    -fx-padding: 4px 2px;
+}
+
+.search-field-icon {
+    -fx-fill: -app-primary-light;
+}
+
+.search-field-clear {
+    -fx-background-color: transparent;
+    -fx-padding: 2px 5px;
+    -fx-cursor: hand;
+    -fx-background-radius: 50%;
+}
+
+.search-field-clear:hover {
+    -fx-background-color: -app-border;
+}
+
+.search-field-clear-icon {
+    -fx-fill: -app-text-muted;
+}
+
+.app-input {
+    -fx-background-color: -app-surface-muted;
+    -fx-border-color: -app-border-strong;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: -app-text;
+    -fx-prompt-text-fill: -app-text-muted;
+    -fx-padding: 6px 10px;
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+}
+
+.app-input:focused {
+    -fx-background-color: -app-surface;
+    -fx-border-color: -app-primary;
+    -fx-border-width: 1.5px;
+}
+
+.app-input-readonly {
+    -fx-background-color: #EEF3F4;
+    -fx-text-fill: -app-text-secondary;
+    -fx-border-color: -app-border;
+}
+
+.app-combo {
+    -fx-background-color: -app-surface-muted;
+    -fx-border-color: -app-border-strong;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13.5px;
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+    -fx-cursor: hand;
+}
+
+.app-combo:hover {
+    -fx-border-color: -app-primary-light;
+    -fx-background-color: -app-surface;
+}
+
+.app-combo:focused {
+    -fx-border-color: -app-primary;
+    -fx-border-width: 1.5px;
+    -fx-background-color: -app-surface;
+}
+
+.app-combo .list-cell {
+    -fx-text-fill: -app-text;
+    -fx-padding: 5px 10px;
+}
+
+.app-combo .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 10px 0 4px;
+}
+
+.app-combo .arrow {
+    -fx-background-color: -app-primary;
+}
+
+.app-combo .list-view {
+    -fx-background-color: -app-surface;
+    -fx-border-color: -app-border-strong;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.12), 10, 0, 0, 4);
+}
+
+.app-combo .list-view .list-cell:hover {
+    -fx-background-color: -app-primary-soft;
+    -fx-text-fill: -app-primary-dark;
+}
+
+.app-combo .list-view .list-cell:selected {
+    -fx-background-color: -app-primary;
+    -fx-text-fill: white;
+}
+
+/* ==========================================================================
+   MODERN TABLE VIEW
+   ========================================================================== */
+.app-table {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-table-cell-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.app-table .column-header-background {
+    -fx-background-color: -app-primary-soft;
+    -fx-background-radius: 9px 9px 0 0;
+    -fx-border-color: transparent transparent -app-primary-border transparent;
+    -fx-border-width: 0 0 1.5px 0;
+}
+
+.app-table .column-header,
+.app-table .filler {
+    -fx-background-color: transparent;
+    -fx-pref-height: 40px;
+    -fx-border-color: transparent;
+}
+
+.app-table .column-header .label {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-primary-dark;
+    -fx-alignment: CENTER;
+}
+
+.app-table .table-row-cell {
+    -fx-background-color: -app-surface;
+    -fx-border-color: transparent transparent #EDF2F3 transparent;
+    -fx-border-width: 0 0 1px 0;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13.5px;
+    -fx-cell-size: 46px;
+}
+
+.app-table.table-tall-rows .table-row-cell {
+    -fx-cell-size: 74px;
+}
+
+.app-table .table-row-cell:odd {
+    -fx-background-color: #FAFDFD;
+}
+
+.app-table .table-row-cell:empty {
+    -fx-background-color: -app-surface;
+    -fx-border-color: transparent;
+}
+
+.app-table .table-row-cell:filled:hover {
+    -fx-background-color: -app-primary-softer;
+    -fx-cursor: hand;
+}
+
+.app-table .table-row-cell:filled:selected,
+.app-table:focused .table-row-cell:filled:selected {
+    -fx-background-color: #D6EFF1;
+    -fx-background-insets: 0;
+}
+
+.app-table .table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: -app-primary-dark;
+    -fx-font-weight: bold;
+}
+
+.app-table .table-cell {
+    -fx-border-color: transparent;
+    -fx-padding: 6px 10px;
+    -fx-text-fill: -app-text;
+    -fx-alignment: CENTER;
+}
+
+.app-table .col-left.table-cell {
+    -fx-alignment: CENTER_LEFT;
+}
+
+.app-table .col-right.table-cell {
+    -fx-alignment: CENTER_RIGHT;
+}
+
+.app-table .col-center.table-cell {
+    -fx-alignment: CENTER;
+}
+
+.app-table .scroll-bar:vertical,
+.app-table .scroll-bar:horizontal {
+    -fx-background-color: transparent;
+}
+
+.app-table .scroll-bar .thumb {
+    -fx-background-color: #C9DBDD;
+    -fx-background-radius: 6px;
+}
+
+.app-table .scroll-bar .thumb:hover {
+    -fx-background-color: -app-primary-light;
+}
+
+.app-table .scroll-bar .increment-button,
+.app-table .scroll-bar .decrement-button {
+    -fx-padding: 0;
+    -fx-shape: "";
+}
+
+/* ==========================================================================
+   STATUS & STOCK PILL BADGES
+   ========================================================================== */
+.badge {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 3px 10px;
+    -fx-background-radius: 999px;
+}
+
+.badge-success {
+    -fx-background-color: -app-success-bg;
+    -fx-text-fill: -app-success-text;
+}
+
+.badge-warning {
+    -fx-background-color: -app-warning-bg;
+    -fx-text-fill: -app-warning-text;
+}
+
+.badge-danger {
+    -fx-background-color: -app-danger-bg;
+    -fx-text-fill: -app-danger;
+}
+
+.badge-neutral {
+    -fx-background-color: #EDF2F4;
+    -fx-text-fill: -app-text-secondary;
+}
+
+/* ==========================================================================
+   INLINE TABLE ROW ACTION ICON BUTTONS (Web-style)
+   ========================================================================== */
+.row-actions-box {
+    -fx-alignment: CENTER;
+    -fx-spacing: 4px;
+}
+
+.row-action-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6px;
+    -fx-border-color: transparent;
+    -fx-border-radius: 6px;
+    -fx-min-width: 28px;
+    -fx-min-height: 28px;
+    -fx-pref-width: 28px;
+    -fx-pref-height: 28px;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.row-action-btn .row-action-icon {
+    -fx-fill: -app-text-muted;
+}
+
+.row-action-view:hover {
+    -fx-background-color: #E6F4F5;
+}
+
+.row-action-view:hover .row-action-icon {
+    -fx-fill: -app-primary;
+}
+
+.row-action-edit:hover {
+    -fx-background-color: #E6F4F5;
+}
+
+.row-action-edit:hover .row-action-icon {
+    -fx-fill: -app-primary-dark;
+}
+
+.row-action-delete:hover {
+    -fx-background-color: -app-danger-bg;
+}
+
+.row-action-delete:hover .row-action-icon {
+    -fx-fill: -app-danger;
+}
+
+/* ==========================================================================
+   MODAL DIALOG SHELL & FORM FIELDS
+   ========================================================================== */
+.modal-shell {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 12px;
+    -fx-border-color: -app-primary-border;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 12px;
+}
+
+.modal-header {
+    -fx-background-color: -app-primary-softer;
+    -fx-background-radius: 11px 11px 0 0;
+    -fx-border-color: transparent transparent -app-border transparent;
+    -fx-border-width: 0 0 1px 0;
+    -fx-padding: 14px 16px 14px 20px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.modal-title {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-primary-dark;
+}
+
+.modal-close-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6px;
+    -fx-min-width: 32px;
+    -fx-min-height: 32px;
+    -fx-cursor: hand;
+}
+
+.modal-close-btn:hover {
+    -fx-background-color: -app-danger-bg;
+}
+
+.modal-close-icon {
+    -fx-fill: -app-text-muted;
+}
+
+.modal-close-btn:hover .modal-close-icon {
+    -fx-fill: -app-danger;
+}
+
+.modal-footer {
+    -fx-background-color: -app-surface-muted;
+    -fx-background-radius: 0 0 11px 11px;
+    -fx-border-color: -app-border transparent transparent transparent;
+    -fx-border-width: 1px 0 0 0;
+    -fx-padding: 12px 20px;
+}
+
+.form-label {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-text-secondary;
+}
+
+.metadata-card {
+    -fx-background-color: -app-surface-muted;
+    -fx-background-radius: 8px;
+    -fx-border-color: -app-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-padding: 12px;
+}
+
+.metadata-label {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-text-muted;
+}
+
+.metadata-value {
+    -fx-background-color: -app-surface;
+    -fx-border-color: -app-border;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-text-fill: -app-text-secondary;
+    -fx-font-size: 12px;
+    -fx-padding: 4px 8px;
+}
+
+/* ==========================================================================
+   LOADING OVERLAY
+   ========================================================================== */
+.loading-backdrop {
+    -fx-background-color: rgba(22, 43, 46, 0.35);
+}
+
+.loading-card {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 12px;
+    -fx-border-color: -app-border;
+    -fx-border-width: 1px;
+    -fx-border-radius: 12px;
+    -fx-padding: 22px 28px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.16), 18, 0, 0, 6);
+}
+
+.loading-label {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-primary-dark;
+}

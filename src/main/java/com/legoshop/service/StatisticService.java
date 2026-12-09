@@ -6,7 +6,6 @@ import com.legoshop.dto.StatisticDTO.CategoryRevenue;
 import com.legoshop.dto.StatisticDTO.ImportCostPoint;
 import com.legoshop.dto.StatisticDTO.ProfitPoint;
 import com.legoshop.dto.StatisticDTO.RevenuePoint;
-import com.legoshop.dto.StatisticDTO.SalaryPoint;
 import com.legoshop.dto.StatisticDTO.SupplierCostItem;
 import com.legoshop.enums.Status;
 import com.legoshop.enums.StatusType;
@@ -87,15 +86,7 @@ public class StatisticService {
             totalImportCount += p.getImportCount();
         }
 
-        // --- Lương nhân viên ---
-        List<SalaryPoint> salaryTimeline = StatisticRepository.getInstance()
-                .getSalaryTimelineInRange(from, to);
-        BigDecimal totalSalaryCost = salaryTimeline.stream()
-                .map(SalaryPoint::getNetSalary)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        // --- Lợi nhuận ---
-        BigDecimal totalCost = totalImportCost.add(totalSalaryCost);
+        BigDecimal totalCost = totalImportCost;
         BigDecimal profit = totalRevenue.subtract(totalCost);
 
         List<ProfitPoint> profitTimeline = buildProfitTimeline(from, to, finalViewBy, completedStatusId);
@@ -114,8 +105,6 @@ public class StatisticService {
         dto.setTotalImportCost(totalImportCost);
         dto.setTotalImportCount(totalImportCount);
 
-        dto.setSalaryTimeline(salaryTimeline);
-        dto.setTotalSalaryCost(totalSalaryCost);
 
         dto.setTotalCost(totalCost);
         dto.setProfit(profit);
@@ -126,7 +115,7 @@ public class StatisticService {
 
     /**
      * Xây dựng timeline lợi nhuận theo viewBy đang chọn bằng cách gộp:
-     * doanh thu, chi nhập hàng, và lương nhân viên cùng granularity.
+     * doanh thu, và chi nhập hàng cùng granularity.
      */
     private List<ProfitPoint> buildProfitTimeline(LocalDate from, LocalDate to,
                                                    ViewBy viewBy, int completedStatusId) {
@@ -134,29 +123,23 @@ public class StatisticService {
                 .getRevenueTimeline(from, to, viewBy, completedStatusId);
         List<ImportCostPoint> costByView = StatisticRepository.getInstance()
                 .getImportCostTimeline(from, to, viewBy);
-        List<SalaryPoint> salaryByView = StatisticRepository.getInstance()
-                .getSalaryTimelineInRange(from, to, viewBy);
 
         Map<String, BigDecimal> revMap = revByView.stream()
                 .collect(Collectors.toMap(RevenuePoint::getPeriod, RevenuePoint::getRevenue));
         Map<String, BigDecimal> costMap = costByView.stream()
                 .collect(Collectors.toMap(ImportCostPoint::getPeriod, ImportCostPoint::getCost));
-        Map<String, BigDecimal> salaryMap = salaryByView.stream()
-                .collect(Collectors.toMap(SalaryPoint::getPeriod, SalaryPoint::getNetSalary));
 
         TreeSet<String> allPeriods = new TreeSet<>();
         allPeriods.addAll(revMap.keySet());
         allPeriods.addAll(costMap.keySet());
-        allPeriods.addAll(salaryMap.keySet());
 
         List<ProfitPoint> result = new ArrayList<>();
         for (String period : allPeriods) {
             BigDecimal rev = revMap.getOrDefault(period, BigDecimal.ZERO);
             BigDecimal importCost = costMap.getOrDefault(period, BigDecimal.ZERO);
-            BigDecimal salaryCost = salaryMap.getOrDefault(period, BigDecimal.ZERO);
-            BigDecimal totalCost = importCost.add(salaryCost);
+            BigDecimal totalCost = importCost;
             BigDecimal profit = rev.subtract(totalCost);
-            result.add(new ProfitPoint(period, rev, importCost, salaryCost, totalCost, profit));
+            result.add(new ProfitPoint(period, rev, importCost, totalCost, profit));
         }
         return result;
     }

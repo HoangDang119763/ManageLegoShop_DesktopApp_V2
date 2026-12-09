@@ -1,6 +1,8 @@
 package com.legoshop.service;
 
 import com.legoshop.repository.AccountRepository;
+import com.legoshop.repository.AccountSessionRepository;
+import java.util.UUID;
 import com.legoshop.dto.AccountDTO;
 import com.legoshop.dto.BUSResult;
 import com.legoshop.dto.EmployeeSessionDTO;
@@ -117,7 +119,7 @@ public class AccountService extends BaseService<AccountDTO, Integer> {
     // BẢO MẬT & XÁC THỰC
     // ============================================================
 
-    public BUSResult authenticate(String username, String password) {
+    public BUSResult authenticate(String username, String password, int ttlMinutes) {
         AccountRepository accountRepository = AccountRepository.getInstance();
         // 1. Lấy dữ liệu tươi từ DB
         AccountDTO acc = accountRepository.getByUsername(username);
@@ -134,21 +136,29 @@ public class AccountService extends BaseService<AccountDTO, Integer> {
         if (!PasswordUtils.getInstance().verifyPassword(password, acc.getPassword()))
             return new BUSResult(BUSOperationResult.FAIL, AppMessages.LOGIN_INVALID_CREDENTIALS);
 
-        // 4. RESET FLAG require_relogin sau khi đăng nhập thành công
-        accountRepository.setRequireRelogin(acc.getId(), false);
-        accountRepository.updateLastLogin(acc.getId());
-        // 5. Set session
         EmployeeSessionDTO session = EmployeeService.getInstance().getEmployeeSessionByAccountId(acc.getId());
-        // Sau khi có session, tải permission và moduleIds vào session luôn để sau này
-        // check quyền chỉ cần check trong "cái thẻ" này
-        if (session != null) {
+        if (session == null || session.getRoleId() != acc.getRoleId()) {
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.LOGIN_INVALID_CREDENTIALS);
+        }
+
+        UUID token = UUID.randomUUID();
+        String device = System.getenv().getOrDefault("COMPUTERNAME",
+                System.getenv().getOrDefault("HOSTNAME", "JavaFX"));
+        if (!AccountSessionRepository.replace(acc, token, device, ttlMinutes)) {
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.LOGIN_INVALID_CREDENTIALS);
+        }
+
+        session.setSessionId(token);
+        try {
             session.setPermissions(PermissionService.getInstance().getPermissionKeysByRoleId(session.getRoleId()));
             session.setAllowedModuleIds(
                     RolePermissionService.getInstance().getAllowedModuleIdsByRoleId(session.getRoleId()));
+            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.LOGIN_SUCCESS + " - Chào "
+                    + session.getFullName(), session);
+        } catch (RuntimeException error) {
+            AccountSessionRepository.release(session.getAccountId(), token);
+            throw error;
         }
-        SessionManagerService.getInstance().login(session);
-        return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.LOGIN_SUCCESS + " - Chào "
-                + SessionManagerService.getInstance().getLoggedName());
     }
 
     public BUSResult changePasswordBySelf(String username, String oldPassword, String newPassword) {

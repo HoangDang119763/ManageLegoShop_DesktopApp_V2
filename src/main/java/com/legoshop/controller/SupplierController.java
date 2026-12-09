@@ -1,13 +1,16 @@
 package com.legoshop.controller;
 
-import com.legoshop.ui.component.ManagementToolbar;
+import com.legoshop.ui.component.ConfirmedAction;
+import com.legoshop.ui.component.PagedTableSupport;
 import com.legoshop.ui.component.PaginationController;
+import com.legoshop.ui.component.RowActionCell;
+import com.legoshop.ui.component.SearchField;
+import com.legoshop.ui.component.StatusBadgeCell;
 
 import com.legoshop.service.StatusService;
 import com.legoshop.service.SupplierService;
 import com.legoshop.dto.SupplierDisplayDTO;
 import com.legoshop.dto.StatusDTO;
-import com.legoshop.dto.PagedResponse;
 import com.legoshop.enums.PermissionKey;
 import com.legoshop.enums.StatusType;
 import com.legoshop.controller.ScreenController;
@@ -15,11 +18,9 @@ import com.legoshop.security.SessionManagerService;
 import com.legoshop.util.AppMessages;
 import com.legoshop.ui.dialog.ModalBuilder;
 import com.legoshop.ui.notification.NotificationUtils;
-import com.legoshop.ui.task.TaskUtil;
 import com.legoshop.ui.UiUtils;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -28,7 +29,12 @@ import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 import java.util.ArrayList;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
 
+@Component
+@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class SupplierController implements ScreenController {
     @FXML
     private TableView<SupplierDisplayDTO> tblSupplier;
@@ -45,11 +51,14 @@ public class SupplierController implements ScreenController {
     @FXML
     private TableColumn<SupplierDisplayDTO, String> tlb_col_status;
     @FXML
-    private Button addBtn, editBtn, deleteBtn, refreshBtn;
+    private TableColumn<SupplierDisplayDTO, Void> tlb_col_actions;
     @FXML
-    private ManagementToolbar functionBtns;
+    private SearchField searchField;
     @FXML
+    private Button addBtn, refreshBtn;
     private TextField txtSearch;
+    private boolean canEditSupplier;
+    private boolean canDeleteSupplier;
     @FXML
     private ComboBox<StatusDTO> cbStatusFilter;
     @FXML
@@ -59,25 +68,24 @@ public class SupplierController implements ScreenController {
     @FXML
     private StackPane loadingOverlay;
 
+    private PagedTableSupport<SupplierDisplayDTO> pagedTable;
     private final int PAGE_SIZE = 14;
-    private String keyword = "";
-    private StatusDTO statusFilter = null;
     private SupplierDisplayDTO selectedSupplier;
-    private boolean isResetting = false;
 
     // BUS instances - initialized once
-    private SupplierService supplierService;
+    private final SupplierService supplierService;
     private StatusService statusService;
+
+    public SupplierController(SupplierService supplierService) {
+        this.supplierService = supplierService;
+    }
 
     // =====================
     // 1️⃣ LIFECYCLE & INITIALIZATION
     // =====================
     @FXML
     public void initialize() {
-        addBtn = functionBtns.getAddButton();
-        editBtn = functionBtns.getEditButton();
-        deleteBtn = functionBtns.getDeleteButton();
-        supplierService = SupplierService.getInstance();
+        txtSearch = searchField.getTextField();
         statusService = StatusService.getInstance();
 
         tblSupplier.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
@@ -86,8 +94,10 @@ public class SupplierController implements ScreenController {
         hideButtonWithoutPermission();
         loadComboBox();
         loadTable();
+        pagedTable = new PagedTableSupport<>(tblSupplier, paginationController, loadingOverlay,
+                PAGE_SIZE, PermissionKey.SUPPLIER_LIST_VIEW, supplierService::filterSuppliersPagedForManageDisplay);
+        pagedTable.bindFilters(txtSearch, cbStatusFilter);
         setupListeners();
-        setupPagination();
         applyFilters();
     }
 
@@ -114,43 +124,20 @@ public class SupplierController implements ScreenController {
         tlb_col_status.setCellValueFactory(cellData -> new SimpleStringProperty(
                 cellData.getValue().getStatusDescription() != null ? cellData.getValue().getStatusDescription() : ""));
 
-        UiUtils.gI().addTooltipToColumn(tlb_col_name, 20);
-        UiUtils.gI().addTooltipToColumn(tlb_col_email, 20);
+        UiUtils.gI().addTooltipToColumn(tlb_col_name, 22);
+        UiUtils.gI().addTooltipToColumn(tlb_col_email, 22);
         UiUtils.gI().addTooltipToColumn(tlb_col_address, 30);
-    }
+        tlb_col_status.setCellFactory(StatusBadgeCell.forStatus());
 
-    private void setupPagination() {
-        // Thiết lập callback: Khi trang đổi -> gọi hàm load dữ liệu
-        paginationController.init(0, PAGE_SIZE, pageIndex -> {
-            loadPageData(pageIndex, true);
-        });
-    }
-
-    private void loadPageData(int pageIndex, boolean showOverlay) {
-        String keyword = txtSearch.getText().trim();
-        int statusId = (cbStatusFilter.getValue() == null) ? -1 : cbStatusFilter.getValue().getId();
-        StackPane overlay = showOverlay ? loadingOverlay : null;
-        // Sử dụng method DISPLAY version - JOIN status, không cần gọi BUS lẻ
-        TaskUtil.executeSecure(overlay, PermissionKey.SUPPLIER_LIST_VIEW,
-                () -> supplierService.filterSuppliersPagedForManageDisplay(keyword, statusId, pageIndex, PAGE_SIZE),
-                result -> {
-                    // Lấy dữ liệu SupplierDisplayDTO đã được JOIN
-                    PagedResponse<SupplierDisplayDTO> res = result.getPagedData();
-
-                    tblSupplier.setItems(FXCollections.observableArrayList(res.getItems()));
-
-                    // Cập nhật tổng số trang dựa trên COUNT(*) từ DB
-                    int totalPages = (int) Math.ceil((double) res.getTotalItems() / PAGE_SIZE);
-                    paginationController.setPageCount(totalPages > 0 ? totalPages : 1);
-
-                    tblSupplier.getSelectionModel().clearSelection();
-                });
+        RowActionCell.Builder<SupplierDisplayDTO> actions = RowActionCell.<SupplierDisplayDTO>builder()
+                .onEdit(canEditSupplier, this::handleEdit)
+                .onDelete(canDeleteSupplier, this::handleDelete);
+        tlb_col_actions.setCellFactory(actions.build());
+        tlb_col_actions.setVisible(actions.hasActions());
     }
 
     @Override
     public void setupListeners() {
-        cbStatusFilter.setOnAction(event -> handleStatusFilterChange());
-        UiUtils.gI().applySearchDebounce(txtSearch, 500, () -> handleKeywordChange());
         refreshBtn.setOnAction(event -> {
             resetFilters();
             Stage currentStage = (Stage) refreshBtn.getScene().getWindow();
@@ -158,8 +145,6 @@ public class SupplierController implements ScreenController {
         });
 
         addBtn.setOnAction(e -> handleAdd());
-        editBtn.setOnAction(e -> handleEdit());
-        deleteBtn.setOnAction(e -> handleDelete());
     }
 
     // =====================
@@ -175,91 +160,49 @@ public class SupplierController implements ScreenController {
         if (modalController != null && modalController.isSaved()) {
             Stage currentStage = (Stage) addBtn.getScene().getWindow();
             NotificationUtils.showToast(currentStage, modalController.getResultMessage());
-            loadPageData(paginationController.getCurrentPage(), false);
+            pagedTable.refresh();
         }
     }
 
-    private void handleEdit() {
-        if (isNotSelectedSupplier()) {
+    private void handleEdit(SupplierDisplayDTO supplier) {
+        if (supplier == null) {
             NotificationUtils.showErrorAlert(AppMessages.SUPPLIER_NO_SELECTION, AppMessages.DIALOG_TITLE);
             return;
         }
+        selectedSupplier = supplier;
 
         SupplierModalController modalController = new ModalBuilder<SupplierModalController>(
                 "/GUI/SupplierModal.fxml", SupplierModalController.class)
                 .setTitle("Sửa nhà cung cấp")
                 .modeEdit()
-                .configure(c -> c.setSupplier(selectedSupplier.getId()))
+                .configure(c -> c.setSupplier(supplier.getId()))
                 .open();
 
         if (modalController != null && modalController.isSaved()) {
-            Stage currentStage = (Stage) editBtn.getScene().getWindow();
+            Stage currentStage = (Stage) tblSupplier.getScene().getWindow();
             NotificationUtils.showToast(currentStage, modalController.getResultMessage());
-            loadPageData(paginationController.getCurrentPage(), false);
+            pagedTable.refresh();
         }
     }
 
-    private void handleDelete() {
-        if (isNotSelectedSupplier()) {
-            NotificationUtils.showErrorAlert(AppMessages.SUPPLIER_NO_SELECTION, AppMessages.DIALOG_TITLE);
-            return;
-        }
-
-        if (!UiUtils.gI().showConfirmAlert(AppMessages.SUPPLIER_DELETE_CONFIRM, AppMessages.DIALOG_TITLE_CONFIRM)) {
-            return;
-        }
-
-        TaskUtil.executeSecure(loadingOverlay, PermissionKey.SUPPLIER_DELETE,
-                () -> supplierService.delete(selectedSupplier.getId()),
-                result -> {
-                    Stage currentStage = (Stage) deleteBtn.getScene().getWindow();
-                    NotificationUtils.showToast(currentStage, result.getMessage());
-                    loadPageData(0, false);
-                });
+    private void handleDelete(SupplierDisplayDTO supplier) {
+        ConfirmedAction.run(tblSupplier, loadingOverlay, supplier,
+                AppMessages.SUPPLIER_NO_SELECTION, AppMessages.SUPPLIER_DELETE_CONFIRM, PermissionKey.SUPPLIER_DELETE,
+                row -> supplierService.delete(row.getId()), () -> pagedTable.firstPage(false));
     }
 
     // =====================
     // 4️⃣ FILTER HANDLERS
     // =====================
 
-    private void handleStatusFilterChange() {
-        statusFilter = cbStatusFilter.getValue();
-        applyFilters();
-    }
-
-    private void handleKeywordChange() {
-        if (isResetting)
-            return;
-
-        String newKeyword = txtSearch.getText().trim();
-        if (newKeyword.equals(keyword))
-            return;
-
-        keyword = newKeyword;
-        applyFilters();
-    }
-
     @Override
     public void applyFilters() {
-        if (paginationController.getCurrentPage() == 0) {
-            loadPageData(0, true); // Nếu hiện tại đang ở trang 0 rồi thì phải gọi thủ công
-        } else {
-            paginationController.setCurrentPage(0);
-        }
+        pagedTable.firstPage(true);
     }
 
     @Override
     public void resetFilters() {
-        isResetting = true;
-
-        cbStatusFilter.getSelectionModel().selectFirst();
-        txtSearch.clear();
-        keyword = "";
-        statusFilter = null;
-
-        applyFilters();
-
-        javafx.application.Platform.runLater(() -> isResetting = false);
+        pagedTable.resetFilters(() -> {});
     }
 
     @Override
@@ -276,15 +219,11 @@ public class SupplierController implements ScreenController {
         }
 
         boolean canAdd = session.hasPermission(PermissionKey.SUPPLIER_INSERT);
-        boolean canEdit = session.hasPermission(PermissionKey.SUPPLIER_UPDATE);
-        boolean canDelete = session.hasPermission(PermissionKey.SUPPLIER_DELETE);
+        canEditSupplier = session.hasPermission(PermissionKey.SUPPLIER_UPDATE);
+        canDeleteSupplier = session.hasPermission(PermissionKey.SUPPLIER_DELETE);
 
         if (!canAdd)
             UiUtils.gI().setVisibleItem(addBtn);
-        if (!canEdit)
-            UiUtils.gI().setVisibleItem(editBtn);
-        if (!canDelete)
-            UiUtils.gI().setVisibleItem(deleteBtn);
     }
 
     // =====================

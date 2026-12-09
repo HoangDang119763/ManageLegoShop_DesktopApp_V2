@@ -132,38 +132,29 @@ public class MainController {
     }
 
     private Button createModuleButton(String text, String iconPath, Runnable action) {
-        // 1. Khởi tạo Button với khoảng trống để text không dính vào icon
-        Button btn = new Button("   " + text);
-        btn.setPrefSize(194, 40);
-        btn.getStyleClass().add("nav-btn"); // Class trong main.css của bạn
+        Button btn = new Button(text);
+        btn.setMaxWidth(Double.MAX_VALUE);
+        btn.setPrefHeight(38);
+        btn.getStyleClass().add("nav-btn");
 
-        // 2. Tải Icon từ thư mục resources
         String imagePath = "/images/icon/" + iconPath;
         try {
             InputStream is = getClass().getResourceAsStream(imagePath);
             if (is != null) {
                 Image image = new Image(is);
                 ImageView iconView = new ImageView(image);
-                iconView.setFitWidth(22); // Kích thước chuẩn cho Sidebar
-                iconView.setFitHeight(22);
+                iconView.setFitWidth(19);
+                iconView.setFitHeight(19);
+                iconView.setPreserveRatio(true);
                 btn.setGraphic(iconView);
             } else {
                 log.warn("Không tìm thấy icon tại: {}", imagePath);
-                // Có thể set một icon mặc định ở đây nếu muốn
             }
         } catch (Exception e) {
             log.error("Lỗi khi nạp ảnh icon: " + iconPath, e);
         }
 
-        // 3. Thiết lập sự kiện Click
-        btn.setOnAction(event -> {
-            // Chạy hiệu ứng bấm nút từ UiUtils của bạn cho "xịn"
-            UiUtils.gI().applyButtonAnimation(btn);
-
-            // Thực thi hành động (thường là load FXML)
-            action.run();
-        });
-
+        btn.setOnAction(event -> action.run());
         return btn;
     }
 

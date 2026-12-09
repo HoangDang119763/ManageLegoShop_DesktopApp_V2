@@ -5,17 +5,14 @@ import com.legoshop.ui.component.PaginationController;
 import com.legoshop.service.AccountService;
 import com.legoshop.service.DepartmentService;
 import com.legoshop.service.EmployeeService;
-import com.legoshop.service.EmploymentHistoryService;
 import com.legoshop.service.PositionService;
 import com.legoshop.service.RoleService;
 import com.legoshop.service.StatusService;
 import com.legoshop.dto.DepartmentDTO;
 import com.legoshop.dto.EmployeeDTO;
 import com.legoshop.dto.EmployeePersonalInfoDTO;
-import com.legoshop.dto.EmploymentHistoryDetailDTO;
 import com.legoshop.dto.EmployeeAccountInfoDTO;
 import com.legoshop.dto.EmployeeJobInfoDTO;
-import com.legoshop.dto.EmployeePayrollInfoDTO;
 import com.legoshop.dto.PagedResponse;
 import com.legoshop.dto.PositionDTO;
 import com.legoshop.dto.RoleDTO;
@@ -68,8 +65,6 @@ public class EmployeeModalController implements ModalController {
     private Tab tabAccount;
     @FXML
     private Tab tabJob;
-    @FXML
-    private Tab tabPayroll;
 
     // ==================== TAB 1: PERSONAL INFO ====================
     @FXML
@@ -122,45 +117,8 @@ public class EmployeeModalController implements ModalController {
     @FXML
     private ComboBox<PositionDTO> cbPosition;
     @FXML
-    private TextField txtWage;
-    @FXML
-    private VBox jobHistorySection;
-    @FXML
-    private TableView<EmploymentHistoryDetailDTO> tblJobHistory;
-    @FXML
-    private TableColumn<EmploymentHistoryDetailDTO, String> colEffectiveDate;
-    @FXML
-    private TableColumn<EmploymentHistoryDetailDTO, String> colDepartment;
-    @FXML
-    private TableColumn<EmploymentHistoryDetailDTO, String> colPosition;
-    @FXML
-    private TableColumn<EmploymentHistoryDetailDTO, String> colStatus;
-    @FXML
-    private TableColumn<EmploymentHistoryDetailDTO, String> colApprover;
-    @FXML
-    private TableColumn<EmploymentHistoryDetailDTO, String> colReason;
-    @FXML
-    private TableColumn<EmploymentHistoryDetailDTO, String> colCreatedAt;
-    @FXML
     private Button saveJobBtn;
 
-    // ==================== TAB 4: PAYROLL & BENEFITS ====================
-    @FXML
-    private TextField txtNumDependents;
-    @FXML
-    private TextField txtHealthInsCode;
-    @FXML
-    private TextField txtSocialInsCode;
-    @FXML
-    private TextField txtUnemploymentInsCode;
-    @FXML
-    private CheckBox cbMealSupport;
-    @FXML
-    private CheckBox cbTransportSupport;
-    @FXML
-    private CheckBox cbAccommodationSupport;
-    @FXML
-    private Button savePayrollBtn;
 
     // ==================== BOTTOM SECTION ====================
     @FXML
@@ -171,11 +129,6 @@ public class EmployeeModalController implements ModalController {
     private Button closeBtn;
     @FXML
     private StackPane loadingOverlay;
-    @FXML
-    private PaginationController historyPaginationController;
-    @FXML
-    private HBox paginationSection;
-    private static final int PAGE_SIZE = 10;
 
     @Getter
     private String resultMessage = "";
@@ -188,7 +141,6 @@ public class EmployeeModalController implements ModalController {
     private PositionService positionService;
     private EmployeeService employeeService;
     private SessionManagerService session;
-    private EmploymentHistoryService employmentHistoryService;
     private ValidationUtils validationUtils;
     private AccountService accountService;
     // Permission flags per tab
@@ -199,8 +151,6 @@ public class EmployeeModalController implements ModalController {
     private boolean canResetPassword;
     private boolean canViewJob;
     private boolean canUpdateJob;
-    private boolean canViewPayroll;
-    private boolean canUpdatePayroll;
 
     @FXML
     public void initialize() {
@@ -211,7 +161,6 @@ public class EmployeeModalController implements ModalController {
         positionService = PositionService.getInstance();
         employeeService = EmployeeService.getInstance();
         session = SessionManagerService.getInstance();
-        employmentHistoryService = EmploymentHistoryService.getInstance();
         validationUtils = ValidationUtils.getInstance();
         accountService = AccountService.getInstance();
 
@@ -229,7 +178,6 @@ public class EmployeeModalController implements ModalController {
         hideTabWithoutPermission();
         // Setup listeners
         setupListeners();
-        setupHistoryPagination();
         setupTabLoadingListeners();
     }
 
@@ -244,8 +192,6 @@ public class EmployeeModalController implements ModalController {
         canResetPassword = session.hasPermission(PermissionKey.EMPLOYEE_ACCOUNT_RESET_PASSWORD);
         canViewJob = session.hasPermission(PermissionKey.EMPLOYEE_JOB_VIEW);
         canUpdateJob = session.hasPermission(PermissionKey.EMPLOYEE_JOB_UPDATE);
-        canViewPayroll = session.hasPermission(PermissionKey.EMPLOYEE_PAYROLLINFO_VIEW);
-        canUpdatePayroll = session.hasPermission(PermissionKey.EMPLOYEE_PAYROLLINFO_UPDATE);
     }
 
     /**
@@ -272,10 +218,6 @@ public class EmployeeModalController implements ModalController {
                 loadTabJob();
             }
 
-            // Tab 4: Bảo hiểm & Phúc lợi (Payroll & Benefits)
-            else if (newTab == tabPayroll) {
-                loadTabPayroll();
-            }
         });
     }
 
@@ -298,10 +240,6 @@ public class EmployeeModalController implements ModalController {
             tabPaneEmployee.getTabs().remove(tabJob);
         }
 
-        // Tab 4: Payroll & Benefits
-        if (!canViewPayroll) {
-            tabPaneEmployee.getTabs().remove(tabPayroll);
-        }
     }
 
     private void loadGenderComboBox() {
@@ -373,43 +311,10 @@ public class EmployeeModalController implements ModalController {
     /**
      * Setup job history table columns
      */
-    private void setupJobHistoryTable() {
-        ValidationUtils validationUtils = ValidationUtils.getInstance();
-        // 1. Ngày áp dụng
-        colEffectiveDate.setCellValueFactory(cellData -> new SimpleStringProperty(
-                validationUtils.formatDateTime(cellData.getValue().getEffectiveDate())));
-        UiUtils.gI().addTooltipToColumn(colEffectiveDate, 20);
-        // 2. Phòng ban
-        colDepartment.setCellValueFactory(cellData -> new SimpleStringProperty(
-                cellData.getValue().getDepartmentName() != null ? cellData.getValue().getDepartmentName() : ""));
-        UiUtils.gI().addTooltipToColumn(colDepartment, 20);
-        // 3. Vị trí (MỚI)
-        colPosition.setCellValueFactory(cellData -> new SimpleStringProperty(
-                cellData.getValue().getPositionName() != null ? cellData.getValue().getPositionName() : ""));
-        UiUtils.gI().addTooltipToColumn(colPosition, 20);
-        // 4. Người duyệt (MỚI)
-        colApprover.setCellValueFactory(cellData -> new SimpleStringProperty(
-                cellData.getValue().getApproverName() != null ? cellData.getValue().getApproverName() : "Hệ thống"));
-        UiUtils.gI().addTooltipToColumn(colApprover, 20);
-        // 5. Trạng thái
-        colStatus.setCellValueFactory(cellData -> new SimpleStringProperty(
-                cellData.getValue().getStatusDescription() != null ? cellData.getValue().getStatusDescription() : ""));
-        UiUtils.gI().addTooltipToColumn(colStatus, 20);
-        // 6. Lý do điều chuyển (MỚI)
-        colReason.setCellValueFactory(cellData -> new SimpleStringProperty(
-                cellData.getValue().getReason() != null ? cellData.getValue().getReason() : "---"));
-        UiUtils.gI().addTooltipToColumn(colReason, 20);
-        // 7. Ngày tạo lệnh (MỚI)
-        colCreatedAt.setCellValueFactory(cellData -> new SimpleStringProperty(
-                validationUtils.formatDateTimeWithHour(cellData.getValue().getCreatedAt())));
-        UiUtils.gI().addTooltipToColumn(colCreatedAt, 20);
-    }
-
     private void setupListeners() {
         savePersonalBtn.setOnAction(e -> handleSavePersonal());
         saveAccountBtn.setOnAction(e -> handleSaveAccount());
         saveJobBtn.setOnAction(e -> handleSaveJob());
-        savePayrollBtn.setOnAction(e -> handleSavePayroll());
         btnResetPassword.setOnAction(e -> handleResetPassword());
         closeBtn.setOnAction(e -> handleClose());
 
@@ -426,11 +331,6 @@ public class EmployeeModalController implements ModalController {
             txtEmployeeId.setText("Hệ thống tự tạo");
         } else if (typeModal == 1) {
             modalName.setText("Sửa nhân viên");
-            // Ẩn job history section khi sửa (không cần thiết)
-            jobHistorySection.setVisible(false);
-            jobHistorySection.setManaged(false);
-            paginationSection.setVisible(false);
-            paginationSection.setManaged(false);
         } else if (typeModal == 2) {
             modalName.setText("Xem thông tin nhân viên");
             setReadOnly();
@@ -439,7 +339,6 @@ public class EmployeeModalController implements ModalController {
 
     /**
      * Set employee ID and select initial tab dựa vào quyền
-     * Ưu tiên: Tab 1 (Personal) > Tab 2 (Account) > Tab 3 (Job) > Tab 4 (Payroll)
      */
     public void setData(int empId) {
         currentEmployeeId = empId;
@@ -454,9 +353,6 @@ public class EmployeeModalController implements ModalController {
         } else if (canViewJob) {
             tabPaneEmployee.getSelectionModel().select(tabJob);
             loadTabJob();
-        } else if (canViewPayroll) {
-            tabPaneEmployee.getSelectionModel().select(tabPayroll);
-            loadTabPayroll();
         }
     }
 
@@ -514,20 +410,6 @@ public class EmployeeModalController implements ModalController {
     /**
      * Load dữ liệu cho Tab 4: Bảo hiểm & Phúc lợi (Async)
      */
-    private void loadTabPayroll() {
-        if (!canViewPayroll) {
-            return;
-        }
-
-        TaskUtil.executePublic(
-                loadingOverlay,
-                () -> employeeService.getPayrollInfo(currentEmployeeId),
-                result -> {
-                    EmployeePayrollInfoDTO payrollInfo = result.getData();
-                    displayPayrollInfo(payrollInfo);
-                });
-    }
-
     /**
      * Display personal info on Tab 1
      */
@@ -648,23 +530,10 @@ public class EmployeeModalController implements ModalController {
             }
         }
 
-        // Display wage
-        if (jobInfo.getWage() != null) {
-            txtWage.setText(validationUtils.formatCurrency(jobInfo.getWage()));
-        } else {
-            txtWage.setText("0");
-        }
-
         // Set created/updated time
         lblCreatedAt.setText(validationUtils.formatDateTimeWithHour(jobInfo.getCreatedAt()));
         lblUpdatedAt.setText(validationUtils.formatDateTimeWithHour(jobInfo.getUpdatedAt()));
 
-        // Setup job history table chỉ khi ở chế độ thêm mới (typeModal = 0)
-        // Khi edit (typeModal = 1) hoặc view (typeModal = 2) không load history
-        if (typeModal == 2) {
-            setupJobHistoryTable();
-            loadEmploymentHistory(0);
-        }
 
         if (!canUpdateJob) {
             cbDepartment.setDisable(true);
@@ -674,46 +543,15 @@ public class EmployeeModalController implements ModalController {
     }
 
     /**
-     * Display payroll info on Tab 4
+     * Handle save personal info (Tab 1)
+     * Cập nhật: firstName, lastName, dateOfBirth, gender, phone, email
      */
-    private void displayPayrollInfo(EmployeePayrollInfoDTO payrollInfo) {
-        if (payrollInfo == null)
-            return;
-
-        txtNumDependents
-                .setText(payrollInfo.getNumDependents() != null ? payrollInfo.getNumDependents().toString() : "0");
-        txtHealthInsCode.setText(payrollInfo.getHealthInsCode() != null ? payrollInfo.getHealthInsCode() : "");
-        txtSocialInsCode.setText(payrollInfo.getSocialInsCode() != null ? payrollInfo.getSocialInsCode() : "");
-        txtUnemploymentInsCode
-                .setText(payrollInfo.getUnemploymentInsCode() != null ? payrollInfo.getUnemploymentInsCode() : "");
-        cbMealSupport.setSelected(payrollInfo.isMealSupport());
-        cbTransportSupport.setSelected(payrollInfo.isTransportationSupport());
-        cbAccommodationSupport.setSelected(payrollInfo.isAccommodationSupport());
-
-        // Set created/updated time
-        lblCreatedAt.setText(validationUtils.formatDateTimeWithHour(payrollInfo.getCreatedAt()));
-        lblUpdatedAt.setText(validationUtils.formatDateTimeWithHour(payrollInfo.getUpdatedAt()));
-
-        if (!canUpdatePayroll) {
-            txtNumDependents.setEditable(false);
-            txtHealthInsCode.setEditable(false);
-            txtSocialInsCode.setEditable(false);
-            txtUnemploymentInsCode.setEditable(false);
-            cbMealSupport.setDisable(true);
-            cbTransportSupport.setDisable(true);
-            cbAccommodationSupport.setDisable(true);
-            savePayrollBtn.setDisable(true);
-        }
-    }
-
     private void setReadOnly() {
         // Disable all input controls
         txtFirstName.setEditable(false);
         txtLastName.setEditable(false);
         txtPhone.setEditable(false);
         txtEmail.setEditable(false);
-        txtNumDependents.setEditable(false);
-        txtHealthInsCode.setEditable(false);
 
         UiUtils.gI().setReadOnlyComboBox(cbAccountStatus);
         UiUtils.gI().setReadOnlyItem(dpDateOfBirth);
@@ -722,60 +560,16 @@ public class EmployeeModalController implements ModalController {
         UiUtils.gI().setReadOnlyComboBox(cbPosition);
         UiUtils.gI().setReadOnlyComboBox(cbRole);
         UiUtils.gI().setReadOnlyComboBox(cbStatus);
-        UiUtils.gI().setReadOnlyItem(txtHealthInsCode);
-        UiUtils.gI().setReadOnlyItem(txtSocialInsCode);
-        UiUtils.gI().setReadOnlyItem(txtUnemploymentInsCode);
-        UiUtils.gI().setReadOnlyItem(cbMealSupport);
-        UiUtils.gI().setReadOnlyItem(cbTransportSupport);
-        UiUtils.gI().setReadOnlyItem(cbAccommodationSupport);
         UiUtils.gI().setVisibleItem(detailPassword);
         // Hide all save buttons
         UiUtils.gI().setReadOnlyItem(savePersonalBtn);
         UiUtils.gI().setReadOnlyItem(saveAccountBtn);
         UiUtils.gI().setReadOnlyItem(saveJobBtn);
-        UiUtils.gI().setReadOnlyItem(savePayrollBtn);
         UiUtils.gI().setReadOnlyItem(btnResetPassword);
         choseImg.setVisible(false);
         resetImgBtn.setVisible(false);
     }
 
-    private void setupHistoryPagination() {
-        // Init với pageSize = 10
-        // Gọi overloaded method loadTabJobHistory(pageIndex) khi người dùng chuyển
-        // trang
-        historyPaginationController.init(0, PAGE_SIZE, pageIndex -> {
-            loadEmploymentHistory(pageIndex);
-        });
-    }
-
-    /**
-     * Load employment history for the job history table
-     */
-    private void loadEmploymentHistory(int pageIndex) {
-        if (currentEmployeeId <= 0)
-            return;
-
-        TaskUtil.executePublic(loadingOverlay,
-                () -> EmploymentHistoryService.getInstance().getDetailsFullByEmployeeIdPaged(currentEmployeeId, pageIndex,
-                        PAGE_SIZE),
-                result -> {
-                    PagedResponse<EmploymentHistoryDetailDTO> res = result.getPagedData();
-
-                    // Đổ data vào TableView
-                    tblJobHistory.setItems(javafx.collections.FXCollections.observableArrayList(res.getItems()));
-
-                    // Cập nhật Pagination
-                    int totalItems = res.getTotalItems();
-                    int pageCount = (int) Math.ceil((double) totalItems / PAGE_SIZE);
-                    historyPaginationController.setPageCount(pageCount > 0 ? pageCount : 1);
-                });
-
-    }
-
-    /**
-     * Handle save personal info (Tab 1)
-     * Cập nhật: firstName, lastName, dateOfBirth, gender, phone, email
-     */
     private void handleSavePersonal() {
         // Validation
         if (txtFirstName.getText().trim().isEmpty() || txtLastName.getText().trim().isEmpty()) {
@@ -911,43 +705,6 @@ public class EmployeeModalController implements ModalController {
                 result -> {
                     if (result.isSuccess()) {
                         Stage currentStage = (Stage) saveJobBtn.getScene().getWindow();
-                        NotificationUtils.showToast(currentStage, result.getMessage());
-                    } else {
-                        NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.DIALOG_TITLE);
-                    }
-                });
-    }
-
-    /**
-     * Handle save payroll info (Tab 4)
-     * Cập nhật: healthInsCode, socialInsCode, unemploymentInsCode, insurance flags
-     * (tax,
-     * transport, accommodation)
-     */
-    private void handleSavePayroll() {
-        if (currentEmployeeId <= 0) {
-            NotificationUtils.showErrorAlert("Thông tin nhân viên không hợp lệ", AppMessages.DIALOG_TITLE);
-            return;
-        }
-
-        // Build EmployeeDTO with payroll info
-        EmployeeDTO payrollInfo = new EmployeeDTO();
-        payrollInfo.setId(currentEmployeeId);
-        payrollInfo.setHealthInsCode(txtHealthInsCode.getText().trim());
-        payrollInfo.setSocialInsCode(txtSocialInsCode.getText().trim());
-        payrollInfo.setUnemploymentInsCode(txtUnemploymentInsCode.getText().trim());
-        payrollInfo.setMealSupport(cbMealSupport.isSelected());
-        payrollInfo.setTransportationSupport(cbTransportSupport.isSelected());
-        payrollInfo.setAccommodationSupport(cbAccommodationSupport.isSelected());
-        int numDependents = txtNumDependents.getText().trim().isEmpty() ? 0
-                : Integer.parseInt(txtNumDependents.getText().trim());
-        // Save to database
-        TaskUtil.executeSecure(loadingOverlay,
-                PermissionKey.EMPLOYEE_PAYROLLINFO_UPDATE,
-                () -> employeeService.updatePayrollInfo(payrollInfo, numDependents),
-                result -> {
-                    if (result.isSuccess()) {
-                        Stage currentStage = (Stage) savePayrollBtn.getScene().getWindow();
                         NotificationUtils.showToast(currentStage, result.getMessage());
                     } else {
                         NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.DIALOG_TITLE);

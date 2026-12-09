@@ -3,7 +3,6 @@ package com.legoshop.service;
 import com.legoshop.repository.AccountRepository;
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 import com.legoshop.repository.EmployeeRepository;
-import com.legoshop.repository.EmploymentHistoryRepository;
 import com.legoshop.dto.EmployeeDTO;
 import com.legoshop.dto.EmployeeSessionDTO;
 import com.legoshop.dto.ImportEmployeeExcelDTO;
@@ -14,14 +13,11 @@ import com.legoshop.dto.EmployeeDisplayDTO;
 import com.legoshop.dto.EmployeePersonalInfoDTO;
 import com.legoshop.dto.EmployeeAccountInfoDTO;
 import com.legoshop.dto.EmployeeJobInfoDTO;
-import com.legoshop.dto.EmployeePayrollInfoDTO;
 import com.legoshop.dto.EmployeeExcelDTO;
 import com.legoshop.dto.EmployeePersonalInfoBundle;
-import com.legoshop.dto.EmployeeJobHistoryBundle;
 import com.legoshop.dto.BUSResult;
 import com.legoshop.dto.AccountDTO;
 import com.legoshop.dto.StatusDTO;
-import com.legoshop.dto.EmploymentHistoryDTO;
 import com.legoshop.enums.*;
 import com.legoshop.service.ExcelImportService;
 import com.legoshop.security.SessionManagerService;
@@ -114,9 +110,9 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
 
         boolean hasInvoice = InvoiceService.getInstance().isEmployeeInAnyInvoice(id);
         boolean hasImport = ImportService.getInstance().isEmployeeInAnyImport(id);
-        boolean hasTimeSheet = TimeSheetService.getInstance().isEmployeeInAnyTimeSheet(id);
         // Có thể có thêm các ràng buộc khác ....
-        boolean hasAnyTransaction = hasInvoice || hasImport || hasTimeSheet;
+        boolean hasAnyTransaction = hasInvoice || hasImport
+                || EmployeeRepository.getInstance().hasArchivedHrRecords(id);
         if (targetEmployee.getStatusId() == inactiveId && hasAnyTransaction) {
             return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.DATA_ALREADY_DELETED);
         }
@@ -186,31 +182,6 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
                 throw new Exception("EMPLOYEE_FAIL");
             }
 
-            // Bước C: Auto-insert initial employment_history record
-            // Lấy employment EFFECTIVE status (công tác hiệu lực)
-            StatusDTO employmentEffectiveStatus = StatusService.getInstance()
-                    .getByTypeAndStatusName(StatusType.EMPLOYMENT_HISTORY, Status.EmploymentHistory.EFFECTIVE);
-            if (employmentEffectiveStatus == null) {
-                throw new Exception("EMPLOYMENT_STATUS_NOT_FOUND");
-            }
-
-            // Tạo employment history record với approver = người dùng hiện tại
-            EmploymentHistoryDTO initialEmpHistory = new EmploymentHistoryDTO(
-                    -1, // ID sẽ auto-increment
-                    employee.getId(),
-                    employee.getDepartmentId(),
-                    employee.getPositionId(),
-                    LocalDate.now(),
-                    SessionManagerService.getInstance().employeeLoginId(), // approver = người dùng hiện tại
-                    employmentEffectiveStatus.getId(),
-                    null, // reason = null
-                    java.time.LocalDateTime.now() // created_at
-            );
-
-            if (!EmploymentHistoryRepository.getInstance().insertWithConn(conn, initialEmpHistory)) {
-                throw new Exception("EMPLOYMENT_HISTORY_FAIL");
-            }
-
             conn.commit();
             finalResult = new BUSResult(BUSOperationResult.SUCCESS, AppMessages.EMPLOYEE_ADD_SUCCESS);
 
@@ -225,8 +196,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
 
             // Phân loại lỗi
             String errorMsg = e.getMessage();
-            if ("ACCOUNT_FAIL".equals(errorMsg) || "EMPLOYEE_FAIL".equals(errorMsg)
-                    || "EMPLOYMENT_HISTORY_FAIL".equals(errorMsg) || "EMPLOYMENT_STATUS_NOT_FOUND".equals(errorMsg)) {
+            if ("ACCOUNT_FAIL".equals(errorMsg) || "EMPLOYEE_FAIL".equals(errorMsg)) {
                 finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.UNKNOWN_ERROR);
             } else {
                 finalResult = new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.DB_ERROR);
@@ -472,55 +442,6 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
         }
     }
 
-    /**
-     * Cập nhật TAB 4: Lương & Bảo hiểm
-     * Update (EmployeeDTO): role_id, insurance flags
-     * ⚠️ Caller PHẢI kiểm tra quyền: EMPLOYEE_PAYROLLINFO_UPDATE
-     * 
-     * @return BUSResult
-     */
-    public BUSResult updatePayrollInfo(EmployeeDTO employee, int numDependent) {
-        // 1. Validate & Security
-        if (employee == null || employee.getId() <= 0 || numDependent < 0) {
-            return new BUSResult(BUSOperationResult.INVALID_PARAMS, AppMessages.INVALID_PARAMS);
-        }
-
-        SessionManagerService session = SessionManagerService.getInstance();
-        if (employee.getId() == 1)
-            return new BUSResult(BUSOperationResult.FAIL, AppMessages.EMPLOYEE_CANNOT_UPDATE_SYSTEM);
-        if (employee.getId() == session.employeeLoginId())
-            return new BUSResult(BUSOperationResult.FAIL, AppMessages.EMPLOYEE_CANNOT_UPDATE_SELF);
-
-        EmployeeDTO target = getById(employee.getId());
-        if (target == null)
-            return new BUSResult(BUSOperationResult.NOT_FOUND, AppMessages.NOT_FOUND);
-        if (employee.getHealthInsCode() == null || employee.getHealthInsCode().trim().isEmpty())
-            employee.setHealthInsCode("0");
-        if (employee.getSocialInsCode() == null || employee.getSocialInsCode().trim().isEmpty())
-            employee.setSocialInsCode("0");
-        if (employee.getUnemploymentInsCode() == null || employee.getUnemploymentInsCode().trim().isEmpty())
-            employee.setUnemploymentInsCode("0");
-        // 2. Thực thi Transaction
-        try (Connection conn = LegacyConnectionBridge.getInstance().getConnectionFactory().newConnection()) {
-            conn.setAutoCommit(false);
-            try {
-                // Cập nhật các cờ bảo hiểm và số người phụ thuộc tại Employee
-                if (!EmployeeRepository.getInstance().updatePayrollInfo(conn, employee))
-                    throw new Exception("EMPLOYEE_PAYROLL_FAIL");
-
-                conn.commit();
-                return new BUSResult(BUSOperationResult.SUCCESS,
-                        AppMessages.EMPLOYEE_PAYROLL_INFO_UPDATE_STATUS_SUCCESS);
-            } catch (Exception e) {
-                conn.rollback();
-                throw e;
-            }
-        } catch (Exception e) {
-            System.err.println("[ERROR] Payroll Update failed: " + e.getMessage());
-            return new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.DB_ERROR);
-        }
-    }
-
     public BUSResult updateAccountStatus(int employeeId, int accountStatusId) {
         // 1. Validate & Security
         if (employeeId <= 0 || accountStatusId <= 0) {
@@ -743,22 +664,11 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
         return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.EMPLOYEE_JOB_INFO_LOAD_SUCCESS, data);
     }
 
-    public BUSResult getPayrollInfo(int employeeId) {
-        if (employeeId <= 0)
-            return new BUSResult(BUSOperationResult.INVALID_PARAMS, AppMessages.INVALID_PARAMS);
-        EmployeePayrollInfoDTO data = EmployeeRepository.getInstance().getPayrollInfo(employeeId);
-
-        if (data == null) {
-            return new BUSResult(BUSOperationResult.NOT_FOUND, AppMessages.NOT_FOUND);
-        }
-        return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.EMPLOYEE_PAYROLL_INFO_LOAD_SUCCESS, data);
-    }
-
     // ==================== BUNDLE METHODS (Composite Data) ====================
 
     /**
      * Lấy toàn bộ dữ liệu cho Tab 1: Hồ sơ nhân viên
-     * Bundle: PersonalInfo + JobInfo + PayrollInfo (3 DTOs)
+     * Bundle: PersonalInfo + JobInfo
      * Giảm số lần gọi BUS từ 3 xuống 1
      * 
      * @param employeeId ID của employee
@@ -771,50 +681,17 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
         try {
             EmployeePersonalInfoDTO personalInfo = EmployeeRepository.getInstance().getPersonalInfo(employeeId);
             EmployeeJobInfoDTO jobInfo = EmployeeRepository.getInstance().getJobInfo(employeeId);
-            EmployeePayrollInfoDTO payrollInfo = EmployeeRepository.getInstance().getPayrollInfo(employeeId);
 
-            if (personalInfo == null || jobInfo == null || payrollInfo == null) {
+            if (personalInfo == null || jobInfo == null) {
                 return new BUSResult(BUSOperationResult.NOT_FOUND, AppMessages.NOT_FOUND);
             }
 
             EmployeePersonalInfoBundle bundle = EmployeePersonalInfoBundle.builder()
                     .personalInfo(personalInfo)
                     .jobInfo(jobInfo)
-                    .payrollInfo(payrollInfo)
                     .build();
 
             return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.EMPLOYEE_PERSONAL_INFO_LOAD_SUCCESS, bundle);
-        } catch (Exception e) {
-            return new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.DB_ERROR);
-        }
-    }
-
-    /**
-     * Lấy dữ liệu cho Tab 2: Lương & Công tác
-     * Bundle: JobInfo + PayrollInfo (2 DTOs)
-     * Giảm số lần gọi BUS từ 2 xuống 1
-     * 
-     * @param employeeId ID của employee
-     * @return BUSResult chứa EmployeeJobHistoryBundle hoặc error
-     */
-    public BUSResult getJobAndPayrollInfo(int employeeId) {
-        if (employeeId <= 0)
-            return new BUSResult(BUSOperationResult.INVALID_PARAMS, AppMessages.INVALID_PARAMS);
-
-        try {
-            EmployeeJobInfoDTO jobInfo = EmployeeRepository.getInstance().getJobInfo(employeeId);
-            EmployeePayrollInfoDTO payrollInfo = EmployeeRepository.getInstance().getPayrollInfo(employeeId);
-
-            if (jobInfo == null || payrollInfo == null) {
-                return new BUSResult(BUSOperationResult.NOT_FOUND, AppMessages.NOT_FOUND);
-            }
-
-            EmployeeJobHistoryBundle bundle = EmployeeJobHistoryBundle.builder()
-                    .jobInfo(jobInfo)
-                    .payrollInfo(payrollInfo)
-                    .build();
-
-            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.EMPLOYEE_JOB_INFO_LOAD_SUCCESS, bundle);
         } catch (Exception e) {
             return new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.DB_ERROR);
         }

@@ -1,6 +1,5 @@
 package com.legoshop.repository;
 
-import com.legoshop.service.PayrollService;
 import com.legoshop.service.ImportService;
 import com.legoshop.service.InvoiceService;
 import com.legoshop.service.StatusService;
@@ -10,7 +9,6 @@ import com.legoshop.dto.UpdateStockInfoDTO;
 import com.legoshop.dto.ImportDTO;
 import com.legoshop.dto.InvoiceDTO;
 import com.legoshop.dto.ProductDTO;
-import com.legoshop.enums.ViewBy;
 import com.legoshop.repository.jdbc.ConnectionFactory;
 import com.legoshop.DesktopSpringConfiguration;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,11 +32,93 @@ class PostgreSqlMigrationTest {
     private ConnectionFactory connectionFactory;
 
     @Test
+    void concurrentLoginsLeaveExactlyOneActiveToken() throws Exception {
+        var account = AccountRepository.getInstance().getByUsername("admin");
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        var start = new java.util.concurrent.CountDownLatch(1);
+        try (var executor = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var loginA = executor.submit(() -> {
+                start.await();
+                return AccountSessionRepository.replace(account, first, "first-workstation", 30);
+            });
+            var loginB = executor.submit(() -> {
+                start.await();
+                return AccountSessionRepository.replace(account, second, "second-workstation", 30);
+            });
+            start.countDown();
+            assertTrue(loginA.get(10, java.util.concurrent.TimeUnit.SECONDS));
+            assertTrue(loginB.get(10, java.util.concurrent.TimeUnit.SECONDS));
+            assertNotEquals(AccountSessionRepository.isActive(account.getId(), first),
+                    AccountSessionRepository.isActive(account.getId(), second));
+        } finally {
+            AccountSessionRepository.release(account.getId(), first);
+            AccountSessionRepository.release(account.getId(), second);
+        }
+    }
+
+    @Test
+    void latestLoginReplacesOldTokenAndHeartbeatDoesNotExtendExpiry() {
+        var account = AccountRepository.getInstance().getByUsername("admin");
+        var first = UUID.randomUUID();
+        var second = UUID.randomUUID();
+        try {
+            assertTrue(AccountSessionRepository.replace(account, first, "first-workstation", 30));
+            assertTrue(AccountSessionRepository.isActive(account.getId(), first));
+            assertTrue(AccountSessionRepository.replace(account, second, "second-workstation", 30));
+            assertFalse(AccountSessionRepository.heartbeat(account.getId(), first));
+            AccountSessionRepository.release(account.getId(), first);
+            assertTrue(AccountSessionRepository.heartbeat(account.getId(), second));
+
+            var jdbc = com.legoshop.repository.jdbc.LegacyConnectionBridge.getInstance().namedJdbc();
+            var params = java.util.Map.of("token", second);
+            assertEquals(30, jdbc.queryForObject("""
+                    SELECT round(extract(epoch FROM (expires_at - login_at)) / 60)::integer
+                    FROM account_session WHERE session_id = :token
+                    """, params, Integer.class));
+            jdbc.update("UPDATE account_session SET expires_at = clock_timestamp() WHERE session_id = :token",
+                    params);
+            assertFalse(AccountSessionRepository.isActive(account.getId(), second));
+            assertFalse(AccountSessionRepository.heartbeat(account.getId(), second));
+
+            assertTrue(AccountSessionRepository.replace(account, second, "second-workstation", 30));
+            assertTrue(AccountRepository.getInstance().setRequireRelogin(account.getId(), true));
+            assertFalse(AccountSessionRepository.isActive(account.getId(), second));
+        } finally {
+            AccountSessionRepository.release(account.getId(), first);
+            AccountSessionRepository.release(account.getId(), second);
+            AccountRepository.getInstance().setRequireRelogin(account.getId(), false);
+        }
+    }
+
+    @Test
     void readsAccountAndPermissionsFromSeed() {
         var account = AccountRepository.getInstance().getByUsername("ADMIN");
         assertNotNull(account);
         assertTrue(account.getPassword().startsWith("$2"));
         assertFalse(RolePermissionRepository.getInstance().getAllRolePermissionByRoleId(account.getRoleId()).isEmpty());
+    }
+
+    @Test
+    void categoryAndSupplierPagesReportTotalAndKeepStableOrder() {
+        var categories = CategoryRepository.getInstance();
+        var firstCategoryPage = categories.filterCategoriesPagedDisplay("", -1, 0, 2);
+        var secondCategoryPage = categories.filterCategoriesPagedDisplay("", -1, 1, 2);
+        assertTrue(firstCategoryPage.getTotalItems() > 2);
+        assertEquals(firstCategoryPage.getTotalItems(), secondCategoryPage.getTotalItems());
+        assertEquals(1, secondCategoryPage.getPageIndex());
+        assertEquals(2, secondCategoryPage.getPageSize());
+        assertTrue(firstCategoryPage.getItems().getLast().getId()
+                < secondCategoryPage.getItems().getFirst().getId());
+
+        var suppliers = SupplierRepository.getInstance();
+        var firstSupplierPage = suppliers.filterSuppliersPagedForManageDisplay("", -1, 0, 2);
+        var secondSupplierPage = suppliers.filterSuppliersPagedForManageDisplay("", -1, 1, 2);
+        assertTrue(firstSupplierPage.getTotalItems() > 2);
+        assertEquals(firstSupplierPage.getTotalItems(), secondSupplierPage.getTotalItems());
+        assertTrue(firstSupplierPage.getItems().getLast().getId()
+                < secondSupplierPage.getItems().getFirst().getId());
+        assertTrue(suppliers.filterSuppliersPagedForManageDisplay("", -1, 10000, 2).getItems().isEmpty());
     }
 
     @Test
@@ -51,8 +131,6 @@ class PostgreSqlMigrationTest {
         assertNotEquals(first.getItems().getFirst().getId(), second.getItems().getFirst().getId());
         assertFalse(StatisticRepository.getInstance().getProductRevenue(
                 LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31)).isEmpty());
-        assertFalse(StatisticRepository.getInstance().getSalaryTimelineInRange(
-                LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31), ViewBy.MONTH).isEmpty());
     }
 
     @Test
@@ -180,10 +258,5 @@ class PostgreSqlMigrationTest {
         assertEquals(0, BigDecimal.TEN.compareTo(sold.getCostPrice()));
     }
 
-    @Test
-    void payrollProcedureAcceptsJdbcDate() {
-        assertTrue(new PayrollService().calculateMonthlySalary(2, "2026-02-01"));
-        assertFalse(PayrollHistoryRepository.getInstance().getByEmployeeAndMonth(2, 2, 2026).isEmpty());
-    }
 }
 

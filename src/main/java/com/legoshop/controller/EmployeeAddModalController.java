@@ -78,20 +78,6 @@ public class EmployeeAddModalController implements ModalController {
     private TextField txtBaseSalary;
 
     // ==================== INSURANCE & BENEFITS ====================
-    @FXML
-    private CheckBox cbMealSupport;
-    @FXML
-    private CheckBox cbTransportSupport;
-    @FXML
-    private CheckBox cbAccommodationSupport;
-    @FXML
-    private TextField txtNumDependents;
-    @FXML
-    private TextField txtHealthInsCode;
-    @FXML
-    private TextField txtSocialInsCode;
-    @FXML
-    private TextField txtUnemploymentInsCode;
 
     // ==================== AVATAR & IMAGE ====================
     @FXML
@@ -241,7 +227,6 @@ public class EmployeeAddModalController implements ModalController {
     private void setupInitialValues() {
         // Default values
         dpDateOfBirth.setValue(LocalDate.now().minusYears(25));
-        txtNumDependents.setText("0");
         updateSalaryInfo();
     }
 
@@ -277,15 +262,6 @@ public class EmployeeAddModalController implements ModalController {
         Integer positionId = cbPosition.getValue() != null ? cbPosition.getValue().getId() : null;
         int statusId = cbStatus.getValue().getId();
 
-        // Các trường bảo hiểm từ TextFields và CheckBoxes
-        String healthCode = txtHealthInsCode.getText().trim();
-        String socialCode = txtSocialInsCode.getText().trim();
-        String unemploymentCode = txtUnemploymentInsCode.getText().trim();
-        boolean isMeal = cbMealSupport.isSelected();
-        boolean isTransport = cbTransportSupport.isSelected();
-        boolean isAccommodation = cbAccommodationSupport.isSelected();
-        int numDependents = Integer.parseInt(txtNumDependents.getText().trim());
-
         // Xử lý Avatar (tùy chọn - không bắt buộc)
         String finalAvatarUrl = null;
         if (avatarUrl != null && !avatarUrl.trim().isEmpty()) {
@@ -311,13 +287,13 @@ public class EmployeeAddModalController implements ModalController {
                 null, // account_id
                 finalAvatarUrl,
                 positionId,
-                healthCode,
-                socialCode,
-                unemploymentCode,
-                isMeal,
-                isTransport,
-                isAccommodation,
-                numDependents,
+                null, // legacy insurance fields
+                null,
+                null,
+                false,
+                false,
+                false,
+                0,
                 null, // created_at
                 null // updated_at
         );
@@ -408,54 +384,6 @@ public class EmployeeAddModalController implements ModalController {
             return false;
         }
 
-        try {
-            String wage = txtNumDependents.getText().trim();
-            int dependents = wage.isEmpty() ? 0 : Integer.parseInt(wage);
-            if (dependents < 0) {
-                NotificationUtils.showErrorAlert("Lương không được âm.", "Thông báo");
-                return false;
-            }
-        } catch (NumberFormatException e) {
-            NotificationUtils.showErrorAlert("Lương phải là số nguyên.", "Thông báo");
-            return false;
-        }
-
-        // 6. Kiểm tra Số người phụ thuộc (Bắt buộc vì có giá trị mặc định là 0)
-        try {
-            String depStr = txtNumDependents.getText().trim();
-            int dependents = depStr.isEmpty() ? 0 : Integer.parseInt(depStr);
-            if (dependents < 0) {
-                NotificationUtils.showErrorAlert("Số người phụ thuộc không được âm.", "Thông báo");
-                return false;
-            }
-        } catch (NumberFormatException e) {
-            NotificationUtils.showErrorAlert("Số người phụ thuộc phải là số nguyên.", "Thông báo");
-            return false;
-        }
-
-        // 7. Kiểm tra Mã số BHYT (NẾU CÓ NHẬP - Giả sử tối đa 15 ký tự)
-        String healthIns = txtHealthInsCode.getText().trim();
-        if (healthIns.length() > 15) {
-            NotificationUtils.showErrorAlert("Mã số BHYT không được vượt quá 15 ký tự.", "Thông báo");
-            clearAndFocus(txtHealthInsCode);
-            return false;
-        }
-
-        // 7. Kiểm tra Mã số xã hội (NẾU CÓ NHẬP - Giả sử tối đa 15 ký tự)
-        String socialIns = txtSocialInsCode.getText().trim();
-        if (socialIns.length() > 15) {
-            NotificationUtils.showErrorAlert("Mã số xã hội không được vượt quá 15 ký tự.", "Thông báo");
-            clearAndFocus(txtSocialInsCode);
-            return false;
-        }
-
-        // 7. Kiểm tra Mã số thất nghiệp (NẾU CÓ NHẬP - Giả sử tối đa 15 ký tự)
-        String unemploymentIns = txtUnemploymentInsCode.getText().trim();
-        if (unemploymentIns.length() > 15) {
-            NotificationUtils.showErrorAlert("Mã số thất nghiệp không được vượt quá 15 ký tự.", "Thông báo");
-            clearAndFocus(txtUnemploymentInsCode);
-            return false;
-        }
         // 8. Kiểm tra Username (Bắt buộc)
         String username = txtUsername.getText().trim();
         if (username.isEmpty()) {

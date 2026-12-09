@@ -16,11 +16,9 @@ public class AppMessages {
     public static final String EMPLOYEE_JOB_UPDATE_SUCCESS = "Cập nhật thông tin công việc thành công!";
     public static final String EMPLOYEE_ACCOUNT_UPDATE_STATUS_SUCCESS = "Cập nhật trạng thái tài khoản thành công!";
     public static final String EMPLOYEE_ACCOUNT_RESET_PASSWORD_SUCCESS = "Đặt lại mật khẩu thành công!";
-    public static final String EMPLOYEE_PAYROLL_INFO_UPDATE_STATUS_SUCCESS = "Cập nhật thông tin quyền lợi thành công!";
     public static final String EMPLOYEE_PERSONAL_INFO_LOAD_SUCCESS = "Tải thông tin hồ sơ nhân viên thành công.";
     public static final String EMPLOYEE_ACCOUNT_INFO_LOAD_SUCCESS = "Tải thông tin tài khoản hệ thống thành công.";
     public static final String EMPLOYEE_JOB_INFO_LOAD_SUCCESS = "Tải thông tin lương và công tác thành công.";
-    public static final String EMPLOYEE_PAYROLL_INFO_LOAD_SUCCESS = "Tải thông tin quyền lợi và bảo hiểm thành công.";
     // ==================== MODULE BÁN HÀNG - CHI TIẾT HÓA ĐƠN ====================
     /**
      * Các thông báo liên quan đến quá trình bán hàng và quản lý hóa đơn
@@ -186,6 +184,6 @@ public class AppMessages {
     public static final String NOT_FOUND = "Không tìm thấy dữ liệu yêu cầu";
     public static final String UNAUTHORIZED = "Bạn không có quyền để thực hiện thao tác này.";
     public static final String DATA_ALREADY_DELETED = "Dữ liệu này đã ở trạng thái Inactive (xóa hoặc ngừng hoạt động)";
-    public static final String FORCE_RELOGIN = "Phiên làm việc hết hạn hoặc quyền đã thay đổi. Vui lòng đăng nhập lại.";
+    public static final String FORCE_RELOGIN = "Phiên đã hết hạn, bị thay thế bởi lần đăng nhập khác hoặc bị thu hồi.";
     public static final String REQUEST_RELOGIN = "Vui lòng đăng nhập lại.";
 }
