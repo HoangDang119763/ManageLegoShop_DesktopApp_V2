@@ -188,7 +188,7 @@ public class SupplierModalController implements ModalController {
 
     // Hàm phụ để viết code cho gọn, đỡ lặp lại NotificationUtils
     private void showError(String message, TextField field) {
-        NotificationUtils.showErrorAlert(message, "Thông báo");
+        NotificationUtils.showErrorAlert(message, AppMessages.text("dialog.title"));
         field.requestFocus();
         field.selectAll(); // Bôi đen luôn để người dùng gõ đè lên cho nhanh
     }

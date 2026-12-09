@@ -1,0 +1,1 @@
+SELECT d.code, d.name, d.type, dd.total_price_invoice, dd.discount_amount FROM discount d LEFT JOIN detail_discount dd ON d.code = dd.discount_code WHERE (? = '' OR d.code LIKE ? OR d.name LIKE ?) AND (d.startDate <= CURRENT_DATE AND d.endDate >= CURRENT_DATE) ORDER BY d.code ASC, dd.total_price_invoice ASC

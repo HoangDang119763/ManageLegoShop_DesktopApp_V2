@@ -1,5 +1,7 @@
 package com.legoshop.repository;
 
+import com.legoshop.repository.jdbc.SqlLoader;
+
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 
 import com.legoshop.dto.ImportDTO;
@@ -91,20 +93,7 @@ public class ImportRepository extends BaseRepository<ImportDTO, Integer> {
 
         // JOIN với status, employee, supplier tables để lấy statusDescription,
         // employeeName, supplierName
-        String sql = "SELECT " +
-                "i.id, i.created_at, i.employee_id, i.supplier_id, i.total_price, i.status_id, " +
-                "s.description as status_description, " +
-                "CONCAT(e.first_name, ' ', e.last_name) as employee_name, " +
-                "sup.name as supplier_name, " +
-                "COUNT(*) OVER() as total_count " +
-                "FROM import i " +
-                "LEFT JOIN status s ON i.status_id = s.id " +
-                "LEFT JOIN employee e ON i.employee_id = e.id " +
-                "LEFT JOIN supplier sup ON i.supplier_id = sup.id " +
-                "WHERE (? = -1 OR i.id = ?) " +
-                "  AND (? = -1 OR i.status_id = ?) " +
-                "ORDER BY i.id DESC " +
-                "LIMIT ? OFFSET ?";
+        String sql = SqlLoader.sql("import/filter-imports-paged-for-manage.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -131,7 +120,7 @@ public class ImportRepository extends BaseRepository<ImportDTO, Integer> {
 
     public boolean existsBySupplierId(int supplierId) {
         // Sử dụng SELECT 1 và EXISTS để tối ưu tốc độ tối đa
-        String sql = "SELECT 1 FROM import WHERE supplier_id = ? LIMIT 1";
+        String sql = SqlLoader.sql("import/exists-by-supplier-id.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -149,7 +138,7 @@ public class ImportRepository extends BaseRepository<ImportDTO, Integer> {
 
     public boolean existsByEmployeeId(int employeeId) {
         // Sử dụng SELECT 1 và EXISTS để tối ưu tốc độ tối đa
-        String sql = "SELECT 1 FROM import WHERE employee_id = ? LIMIT 1";
+        String sql = SqlLoader.sql("import/exists-by-employee-id.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -171,7 +160,7 @@ public class ImportRepository extends BaseRepository<ImportDTO, Integer> {
      */
     public boolean insert(Connection connection, ImportDTO obj) {
         // SQL: id tự tăng nên không cần chèn, created_at mặc định CURRENT_TIMESTAMP
-        String sql = "INSERT INTO import (employee_id, supplier_id, total_price, status_id) VALUES (?, ?, ?, ?)";
+        String sql = SqlLoader.sql("import/insert.sql");
 
         try (PreparedStatement statement = connection.prepareStatement(sql, new String[] { "id" })) {
 
@@ -205,7 +194,7 @@ public class ImportRepository extends BaseRepository<ImportDTO, Integer> {
     }
 
     public boolean updateStatus(Connection conn, int importId, int newStatusId) throws SQLException {
-        String sql = "UPDATE import SET status_id = ? WHERE id = ?";
+        String sql = SqlLoader.sql("import/update-status.sql");
 
         // Không dùng try-with-resources cho Connection ở đây vì conn được truyền từ BUS
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -225,7 +214,7 @@ public class ImportRepository extends BaseRepository<ImportDTO, Integer> {
      * Xóa phiếu nhập sử dụng connection được cung cấp (cho transaction)
      */
     public boolean delete(Connection conn, int importId) {
-        String sql = "DELETE FROM import WHERE id = ?";
+        String sql = SqlLoader.sql("import/delete.sql");
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, importId);

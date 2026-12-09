@@ -54,14 +54,14 @@ public class PositionService extends BaseService<PositionDTO, Integer> {
 
         BigDecimal wage = dto.getWage();
         if (wage == null || !v.validateBigDecimal(wage, 15, 2, false) || wage.compareTo(BigDecimal.ZERO) <= 0) {
-            return new BUSResult(BUSOperationResult.INVALID_DATA, "Lương cơ bản không hợp lệ.");
+            return new BUSResult(BUSOperationResult.INVALID_DATA, AppMessages.text("position-service.luong-co-ban-khong-hop-le"));
         }
 
         String lower = name.toLowerCase(Locale.ROOT);
         boolean duplicated = PositionRepository.getInstance().getAll().stream()
                 .anyMatch(p -> p.getName() != null && p.getName().toLowerCase(Locale.ROOT).equals(lower));
         if (duplicated) {
-            return new BUSResult(BUSOperationResult.CONFLICT, "Tên chức vụ đã tồn tại.");
+            return new BUSResult(BUSOperationResult.CONFLICT, AppMessages.text("position-service.ten-chuc-vu-da-ton-tai"));
         }
 
         if (!PositionRepository.getInstance().insert(dto)) {
@@ -85,7 +85,7 @@ public class PositionService extends BaseService<PositionDTO, Integer> {
 
         BigDecimal wage = dto.getWage();
         if (wage == null || !v.validateBigDecimal(wage, 15, 2, false) || wage.compareTo(BigDecimal.ZERO) <= 0) {
-            return new BUSResult(BUSOperationResult.INVALID_DATA, "Lương cơ bản không hợp lệ.");
+            return new BUSResult(BUSOperationResult.INVALID_DATA, AppMessages.text("position-service.luong-co-ban-khong-hop-le"));
         }
 
         String lower = name.toLowerCase(Locale.ROOT);
@@ -93,7 +93,7 @@ public class PositionService extends BaseService<PositionDTO, Integer> {
                 .anyMatch(p -> !p.getId().equals(dto.getId()) && p.getName() != null
                         && p.getName().toLowerCase(Locale.ROOT).equals(lower));
         if (duplicated) {
-            return new BUSResult(BUSOperationResult.CONFLICT, "Tên chức vụ đã tồn tại.");
+            return new BUSResult(BUSOperationResult.CONFLICT, AppMessages.text("position-service.ten-chuc-vu-da-ton-tai"));
         }
 
         if (!PositionRepository.getInstance().update(dto)) {

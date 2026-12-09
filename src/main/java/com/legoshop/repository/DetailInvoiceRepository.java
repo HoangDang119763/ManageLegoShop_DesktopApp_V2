@@ -1,5 +1,7 @@
 package com.legoshop.repository;
 
+import com.legoshop.repository.jdbc.SqlLoader;
+
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 
 import com.legoshop.dto.DetailInvoiceDTO;
@@ -45,7 +47,7 @@ public class DetailInvoiceRepository extends BaseRepository<DetailInvoiceDTO, In
     @Override
     protected void setInsertParameters(PreparedStatement statement, DetailInvoiceDTO obj) throws SQLException {
         statement.setInt(1, obj.getInvoiceId());
-        statement.setString(2, obj.getProductId());
+        ProductRepository.bindProductId(statement, 2, obj.getProductId());
         statement.setInt(3, obj.getQuantity());
         statement.setBigDecimal(4, obj.getPrice());
         statement.setBigDecimal(5, obj.getCostPrice());
@@ -58,14 +60,14 @@ public class DetailInvoiceRepository extends BaseRepository<DetailInvoiceDTO, In
     }
 
     public boolean insertAllDetailInvoiceByInvoiceId(int invoiceId, ArrayList<DetailInvoiceDTO> list) {
-        final String query = "INSERT INTO detail_invoice (invoice_id, product_id, quantity, price, cost_price, total_price) VALUES (?, ?, ?, ?, ?, ?)";
+        final String query = SqlLoader.sql("detail-invoice/insert-all-detail-invoice-by-invoice-id.sql");
 
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 
             for (DetailInvoiceDTO detail : list) {
                 statement.setInt(1, invoiceId);
-                statement.setString(2, detail.getProductId());
+                ProductRepository.bindProductId(statement, 2, detail.getProductId());
                 statement.setInt(3, detail.getQuantity());
                 statement.setBigDecimal(4, detail.getPrice());
                 statement.setBigDecimal(5, detail.getCostPrice());
@@ -90,7 +92,7 @@ public class DetailInvoiceRepository extends BaseRepository<DetailInvoiceDTO, In
     }
 
     public boolean deleteAllDetailInvoiceByInvoiceId(int invoiceId) {
-        final String query = "DELETE FROM detail_invoice WHERE invoice_id = ?";
+        final String query = SqlLoader.sql("detail-invoice/delete-all-detail-invoice-by-invoice-id.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 
@@ -103,7 +105,7 @@ public class DetailInvoiceRepository extends BaseRepository<DetailInvoiceDTO, In
     }
 
     public ArrayList<DetailInvoiceDTO> getAllDetailInvoiceByInvoiceId(int invoiceId) {
-        final String query = "SELECT * FROM detail_invoice WHERE invoice_id = ?";
+        final String query = SqlLoader.sql("detail-invoice/get-all-detail-invoice-by-invoice-id.sql");
         ArrayList<DetailInvoiceDTO> list = new ArrayList<>();
 
         try (Connection connection = connectionFactory.newConnection();
@@ -129,14 +131,12 @@ public class DetailInvoiceRepository extends BaseRepository<DetailInvoiceDTO, In
             ArrayList<DetailInvoiceDTO> list) {
         // SQL: id hóa đơn, id sản phẩm, số lượng, giá bán, giá vốn (snapshot), thành
         // tiền
-        final String query = "INSERT INTO detail_invoice (invoice_id, product_id, quantity, price, cost_price, total_price) "
-                +
-                "VALUES (?, ?, ?, ?, ?, ?)";
+        final String query = SqlLoader.sql("detail-invoice/insert-all-detail-invoice-by-invoice-id.sql");
 
         try (PreparedStatement statement = connection.prepareStatement(query)) {
             for (DetailInvoiceDTO detail : list) {
                 statement.setInt(1, invoiceId);
-                statement.setString(2, detail.getProductId());
+                ProductRepository.bindProductId(statement, 2, detail.getProductId());
                 statement.setInt(3, detail.getQuantity());
                 statement.setBigDecimal(4, detail.getPrice()); // Giá bán cho khách
                 statement.setBigDecimal(5, detail.getCostPrice()); // Giá vốn tại thời điểm bán

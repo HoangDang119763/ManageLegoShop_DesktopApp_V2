@@ -1,5 +1,7 @@
 package com.legoshop.service;
 
+import com.legoshop.util.AppMessages;
+
 import com.legoshop.dto.BUSResult;
 import com.legoshop.dto.ProductDisplayForImportDTO;
 import com.legoshop.enums.BUSOperationResult;
@@ -40,6 +42,10 @@ public class TemplateGeneratorService {
      * @return BUSResult with success status and file name
      */
     public BUSResult generateEmployeeImportTemplate() {
+        return generateEmployeeImportTemplate(null);
+    }
+
+    public BUSResult generateEmployeeImportTemplate(File targetFile) {
         try {
             XSSFWorkbook workbook = new XSSFWorkbook();
             Sheet sheet = workbook.createSheet("Employee");
@@ -84,18 +90,24 @@ public class TemplateGeneratorService {
                 sheet.autoSizeColumn(i);
             }
 
-            // Create template folder if it doesn't exist
-            String folderName = "template";
-            File folder = new File(folderName);
-            if (!folder.exists()) {
-                folder.mkdirs();
+            File file;
+            if (targetFile != null) {
+                File parent = targetFile.getParentFile();
+                if (parent != null && !parent.exists()) {
+                    parent.mkdirs();
+                }
+                file = targetFile;
+            } else {
+                String folderName = "template";
+                File folder = new File(folderName);
+                if (!folder.exists()) {
+                    folder.mkdirs();
+                }
+                String timestamp = LocalDateTime.now()
+                        .format(DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm-ss"));
+                file = new File(folder, "EmployeeTemplate_" + timestamp + ".xlsx");
             }
-
-            // Save file with timestamp
-            String timestamp = LocalDateTime.now()
-                    .format(DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm-ss"));
-            String fileName = "EmployeeTemplate_" + timestamp + ".xlsx";
-            File file = new File(folder, fileName);
+            String fileName = file.getName();
 
             try (FileOutputStream fos = new FileOutputStream(file)) {
                 workbook.write(fos);
@@ -111,11 +123,11 @@ public class TemplateGeneratorService {
             }
             workbook.close();
             return new BUSResult(BUSOperationResult.SUCCESS,
-                    "File mẫu nhân viên đã được tạo: " + fileName);
+                    AppMessages.text("template-generator-service.file-mau-nhan-vien-da-duoc-tao") + fileName);
 
         } catch (IOException e) {
             System.err.println("Lỗi tạo template nhân viên: " + e.getMessage());
-            return new BUSResult(BUSOperationResult.FAIL, "Lỗi tạo file mẫu: " + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("template-generator-service.loi-tao-file-mau") + e.getMessage());
         }
     }
 
@@ -127,6 +139,10 @@ public class TemplateGeneratorService {
      * @return BUSResult with success status and file name
      */
     public BUSResult generateImportTemplate() {
+        return generateImportTemplate(null);
+    }
+
+    public BUSResult generateImportTemplate(File targetFile) {
         try {
             XSSFWorkbook workbook = new XSSFWorkbook();
             List<ProductDisplayForImportDTO> validProducts = ProductService.getInstance()
@@ -155,9 +171,9 @@ public class TemplateGeneratorService {
 
             // Sample data rows
             String[][] sampleData = {
-                    { "SP001", "10", "150000", "30" },
-                    { "SP002", "5", "200000", "25" },
-                    { "SP003", "8", "75000", "40" }
+                    { "1", "10", "150000", "30" },
+                    { "2", "5", "200000", "25" },
+                    { "3", "8", "75000", "40" }
             };
 
             for (int rowIndex = 0; rowIndex < sampleData.length; rowIndex++) {
@@ -224,18 +240,24 @@ public class TemplateGeneratorService {
                 validProductsSheet.autoSizeColumn(i);
             }
 
-            // Create template folder if it doesn't exist
-            String folderName = "template";
-            File folder = new File(folderName);
-            if (!folder.exists()) {
-                folder.mkdirs();
+            File file;
+            if (targetFile != null) {
+                File parent = targetFile.getParentFile();
+                if (parent != null && !parent.exists()) {
+                    parent.mkdirs();
+                }
+                file = targetFile;
+            } else {
+                String folderName = "template";
+                File folder = new File(folderName);
+                if (!folder.exists()) {
+                    folder.mkdirs();
+                }
+                String timestamp = LocalDateTime.now()
+                        .format(DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm-ss"));
+                file = new File(folder, "ImportTemplate_" + timestamp + ".xlsx");
             }
-
-            // Save file with timestamp
-            String timestamp = LocalDateTime.now()
-                    .format(DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm-ss"));
-            String fileName = "ImportTemplate_" + timestamp + ".xlsx";
-            File file = new File(folder, fileName);
+            String fileName = file.getName();
 
             try (FileOutputStream fos = new FileOutputStream(file)) {
                 workbook.write(fos);
@@ -251,11 +273,11 @@ public class TemplateGeneratorService {
             }
             workbook.close();
             return new BUSResult(BUSOperationResult.SUCCESS,
-                    "File mẫu nhập hàng đã được tạo: " + fileName);
+                    AppMessages.text("template-generator-service.file-mau-nhap-hang-da-duoc-tao") + fileName);
 
         } catch (IOException e) {
             System.err.println("Lỗi tạo template nhập hàng: " + e.getMessage());
-            return new BUSResult(BUSOperationResult.FAIL, "Lỗi tạo file mẫu: " + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("template-generator-service.loi-tao-file-mau") + e.getMessage());
         }
     }
 }

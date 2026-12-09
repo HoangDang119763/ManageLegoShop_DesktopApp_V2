@@ -1,11 +1,17 @@
 package com.legoshop.controller;
 
+import com.legoshop.util.AppMessages;
+
 import com.legoshop.ui.component.PaginationController;
+import com.legoshop.ui.component.ProductCard;
+import com.legoshop.ui.component.SearchField;
+import com.legoshop.ui.component.SearchableDropdown;
 
 import com.legoshop.service.*;
 import com.legoshop.dto.*;
 import com.legoshop.service.PrintService;
 import com.legoshop.security.SessionManagerService;
+import com.legoshop.ui.dialog.FileDialogUtils;
 import com.legoshop.ui.dialog.ModalBuilder;
 import com.legoshop.ui.notification.NotificationUtils;
 import com.legoshop.ui.task.TaskUtil;
@@ -75,6 +81,7 @@ public class SellingProductController {
     @FXML
     private GridPane gpShowProductWrapper;
     @FXML
+    private SearchField searchField;
     private TextField txtProductNameSearch;
     @FXML
     private TextField lbTotalInvoicePrice, lbDiscountPrice;
@@ -99,6 +106,10 @@ public class SellingProductController {
     @FXML
     private Button btnExitSellingForm;
     @FXML
+    private Button minimizeBtn;
+    @FXML
+    private Button closeBtn;
+    @FXML
     private Button btnGetCusInfo;
     @FXML
     private Button btnGetDiscount;
@@ -120,6 +131,7 @@ public class SellingProductController {
     // ==================== LIFECYCLE ====================
     @FXML
     public void initialize() {
+        txtProductNameSearch = searchField.getTextField();
         productService = ProductService.getInstance();
         categoryService = CategoryService.getInstance();
         session = SessionManagerService.getInstance();
@@ -157,6 +169,7 @@ public class SellingProductController {
         cbCategoryFilter.getItems().add(allCategories);
         cbCategoryFilter.getItems().addAll(categoryService.getAll());
         cbCategoryFilter.getSelectionModel().selectFirst();
+        SearchableDropdown.attach(cbCategoryFilter, CategoryDTO::getName);
     }
 
     /**
@@ -205,13 +218,13 @@ public class SellingProductController {
             try {
                 int quantity = Integer.parseInt(newValue.trim());
                 if (quantity < 1) {
-                    NotificationUtils.showErrorAlert("Số lượng phải >= 1", "Thông báo");
+                    NotificationUtils.showErrorAlert(AppMessages.text("selling-product-controller.so-luong-phai-1"), AppMessages.text("dialog.title"));
                     tbvDetailInvoiceProduct.refresh();
                     return;
                 }
                 if (quantity > item.getStockQuantity()) {
                     NotificationUtils.showErrorAlert(
-                            "Số lượng không vượt quá " + item.getStockQuantity() + " (kho hiện có)", "Thông báo");
+                            AppMessages.text("selling-product-controller.so-luong-khong-vuot-qua") + item.getStockQuantity() + AppMessages.text("selling-product-controller.kho-hien-co"), AppMessages.text("dialog.title"));
                     tbvDetailInvoiceProduct.refresh();
                     return;
                 }
@@ -219,7 +232,7 @@ public class SellingProductController {
                 recalculateTotalPrice(item);
                 tbvDetailInvoiceProduct.refresh();
             } catch (NumberFormatException e) {
-                NotificationUtils.showErrorAlert("Vui lòng nhập số hợp lệ", "Thông báo");
+                NotificationUtils.showErrorAlert(AppMessages.text("selling-product-controller.vui-long-nhap-so-hop-le"), AppMessages.text("dialog.title"));
                 tbvDetailInvoiceProduct.refresh();
             }
         });
@@ -229,7 +242,8 @@ public class SellingProductController {
         tlb_col_totalPrice.setCellValueFactory(cellData -> new SimpleStringProperty(
                 validationUtils.formatCurrency(cellData.getValue().getTotalPrice())));
 
-        tbvDetailInvoiceProduct.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        tbvDetailInvoiceProduct.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
+        tbvDetailInvoiceProduct.setPlaceholder(new Label("Chưa có sản phẩm trong hóa đơn"));
         tbvDetailInvoiceProduct.setEditable(true);
         tbvDetailInvoiceProduct.setItems(detailInvoiceList);
     }
@@ -254,7 +268,7 @@ public class SellingProductController {
         btnClearProduct.setOnAction(e -> {
             resetFilters();
             Stage currentStage = (Stage) btnClearProduct.getScene().getWindow();
-            NotificationUtils.showToast(currentStage, "Làm mới danh sách sản phẩm");
+            NotificationUtils.showToast(currentStage, AppMessages.text("import-product-controller.lam-moi-danh-sach-san-pham"));
         });
 
         btnExitSellingForm.setOnAction(e -> {
@@ -266,6 +280,15 @@ public class SellingProductController {
                 stage.close();
             }
         });
+        if (minimizeBtn != null) {
+            minimizeBtn.setOnAction(e -> {
+                Stage stage = (Stage) minimizeBtn.getScene().getWindow();
+                stage.setIconified(true);
+            });
+        }
+        if (closeBtn != null) {
+            closeBtn.setOnAction(e -> Platform.exit());
+        }
 
         btnGetCusInfo.setOnAction(e -> onMouseClickedShowCustomerContainer());
         btnInvoiceListProductRemove.setOnAction(e -> handleRemoveSelectedItem());
@@ -317,117 +340,19 @@ public class SellingProductController {
     }
 
     /**
-     * Create HBox card for a product
+     * Create reusable ProductCard for a product
      */
     private HBox createProductCard(ProductDisplayForSellingDTO product) {
-        HBox card = new HBox();
-        card.setStyle("-fx-background-color: white; " +
-                "-fx-border-color: #30bac4; " +
-                "-fx-border-width: 1.5; " +
-                "-fx-border-radius: 8; " +
-                "-fx-background-radius: 8; " +
-                "-fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.06), 5, 0, 0, 2);");
-
-        card.setOnMouseEntered(e -> card.setStyle("-fx-background-color: white; " +
-                "-fx-border-color: #1f7d84; " +
-                "-fx-border-width: 1.5; " +
-                "-fx-border-radius: 8; " +
-                "-fx-background-radius: 8; " +
-                "-fx-cursor: hand; " +
-                "-fx-effect: dropshadow(three-pass-box, rgba(31,125,132,0.2), 10, 0, 0, 0);"));
-
-        card.setOnMouseExited(e -> card.setStyle("-fx-background-color: white; " +
-                "-fx-border-color: #30bac4; " +
-                "-fx-border-width: 1.5; " +
-                "-fx-border-radius: 8; " +
-                "-fx-background-radius: 8; " +
-                "-fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.06), 5, 0, 0, 2);"));
-
-        card.setSpacing(10);
-        card.setPadding(new Insets(8));
-        card.setMinHeight(120);
-
-        // Image container
-        VBox imageContainer = new VBox();
-        imageContainer.setStyle("-fx-background-color: #f1f2f6; -fx-background-radius: 5;");
-        imageContainer.setAlignment(Pos.CENTER);
-        imageContainer.setMinWidth(85);
-        imageContainer.setPrefWidth(85);
-        imageContainer.setMinHeight(85);
-
-        if (product.getImageUrl() != null && !product.getImageUrl().isEmpty()) {
-            try {
-                File imageFile = new File(product.getImageUrl());
-                if (imageFile.exists()) {
-                    ImageView imageView = new ImageView(new Image(imageFile.toURI().toString()));
-                    imageView.setFitHeight(85);
-                    imageView.setFitWidth(85);
-                    imageContainer.getChildren().add(imageView);
-                } else {
-                    imageContainer.getChildren().add(UiUtils.gI().createPlaceholderIcon());
-                }
-            } catch (Exception e) {
-                imageContainer.getChildren().add(UiUtils.gI().createPlaceholderIcon());
-            }
-        } else {
-            imageContainer.getChildren().add(UiUtils.gI().createPlaceholderIcon());
-        }
-
-        // Content VBox
-        VBox contentBox = new VBox();
-        contentBox.setSpacing(4);
-        HBox.setHgrow(contentBox, Priority.ALWAYS);
-
-        Label nameLabel = new Label(product.getId() + "-" + product.getName());
-        nameLabel.setMaxWidth(130);
-        nameLabel.setWrapText(false);
-        nameLabel.setStyle("-fx-text-fill: #2c3e50; -fx-font-weight: bold; -fx-font-size: 12;");
-        nameLabel.setTextOverrun(OverrunStyle.ELLIPSIS);
-        UiUtils.gI().addTooltipToLabel(nameLabel, 20);
-
-        Label statusLabel = new Label(product.getStatusDescription() != null ? product.getStatusDescription() : "N/A");
-        statusLabel.setStyle("-fx-padding: 2 6; -fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: white; " +
-                "-fx-background-radius: 3;");
-        String statusColor = getStatusColor(product.getStatusName());
-        statusLabel.setStyle(statusLabel.getStyle() + " -fx-background-color: " + statusColor + ";");
-
-        Label stockLabel = new Label("Kho: " + product.getStockQuantity());
-        stockLabel.setStyle("-fx-text-fill: #16a085; -fx-font-weight: bold; -fx-font-size: 11;");
-
-        Region spacer = new Region();
-        VBox.setVgrow(spacer, Priority.ALWAYS);
-
-        HBox priceBox = new HBox();
-        priceBox.setAlignment(Pos.CENTER_RIGHT);
-        String priceText = validationUtils.formatCurrency(product.getSellingPrice());
-        Label priceLabel = new Label(priceText);
-        priceLabel.setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold; -fx-font-size: 14;");
-        UiUtils.gI().addTooltipToLabel(priceLabel, 8);
-        priceBox.getChildren().add(priceLabel);
-
-        contentBox.getChildren().addAll(nameLabel, statusLabel, stockLabel, spacer, priceBox);
-        card.getChildren().addAll(imageContainer, contentBox);
-
-        card.setOnMouseClicked(e -> handleProductCardClick(product));
-        card.setStyle(card.getStyle() + "; -fx-cursor: hand;");
-
-        return card;
-    }
-
-    /**
-     * Determine status color
-     */
-    private String getStatusColor(String statusName) {
-        if (statusName == null)
-            return "#95a5a6";
-        switch (statusName.toUpperCase()) {
-            case "ACTIVE":
-                return "#27ae60";
-            case "SUSPENDED":
-                return "#f39c12";
-            default:
-                return "#95a5a6";
-        }
+        String priceText = validationUtils.formatCurrency(product.getSellingPrice()) + " đ";
+        return new ProductCard(
+                String.valueOf(product.getId()),
+                product.getName(),
+                product.getImageUrl(),
+                product.getStatusName(),
+                product.getStatusDescription(),
+                product.getStockQuantity(),
+                priceText,
+                () -> handleProductCardClick(product));
     }
 
     /**
@@ -438,14 +363,14 @@ public class SellingProductController {
             if (item.getProductId().equals(product.getId())) {
                 if (item.getQuantity() >= item.getStockQuantity()) {
                     Stage currentStage = (Stage) btnClearProduct.getScene().getWindow();
-                    NotificationUtils.showToast(currentStage, "Hết hàng: " + product.getName());
+                    NotificationUtils.showToast(currentStage, AppMessages.text("selling-product-controller.het-hang") + product.getName());
                     return;
                 }
                 item.setQuantity(item.getQuantity() + 1);
                 recalculateTotalPrice(item);
                 tbvDetailInvoiceProduct.refresh();
                 Stage currentStage = (Stage) btnClearProduct.getScene().getWindow();
-                NotificationUtils.showToast(currentStage, "Tăng SL: " + product.getName());
+                NotificationUtils.showToast(currentStage, AppMessages.text("import-product-controller.tang-sl") + product.getName());
                 return;
             }
         }
@@ -462,7 +387,7 @@ public class SellingProductController {
         updateInvoiceTotals();
 
         Stage currentStage = (Stage) btnClearProduct.getScene().getWindow();
-        NotificationUtils.showToast(currentStage, "Thêm: " + product.getName());
+        NotificationUtils.showToast(currentStage, AppMessages.text("import-product-controller.them") + product.getName());
     }
 
     /**
@@ -547,14 +472,14 @@ public class SellingProductController {
         TempDetailInvoiceDTO selectedItem = tbvDetailInvoiceProduct.getSelectionModel().getSelectedItem();
         if (selectedItem == null) {
             Stage currentStage = (Stage) btnInvoiceListProductRemove.getScene().getWindow();
-            NotificationUtils.showToast(currentStage, "Vui lòng chọn sản phẩm để xóa");
+            NotificationUtils.showToast(currentStage, AppMessages.text("import-product-controller.vui-long-chon-san-pham-de-xoa"));
             return;
         }
         detailInvoiceList.remove(selectedItem);
         tbvDetailInvoiceProduct.refresh();
         updateInvoiceTotals();
         Stage currentStage = (Stage) btnInvoiceListProductRemove.getScene().getWindow();
-        NotificationUtils.showToast(currentStage, "Xóa: " + selectedItem.getName());
+        NotificationUtils.showToast(currentStage, AppMessages.text("import-product-controller.xoa") + selectedItem.getName());
     }
 
     /**
@@ -570,9 +495,11 @@ public class SellingProductController {
         txtCustomerName.setText("Chọn khách...");
         txtCodeDiscount.setText("Chọn khuyến mãi...");
         updateInvoiceTotals();
-        scrollPane.setHvalue(0);
+        if (scrollPane != null) {
+            scrollPane.setHvalue(0);
+        }
         Stage currentStage = (Stage) btnInvoiceListProductClear.getScene().getWindow();
-        NotificationUtils.showToast(currentStage, "Đã xóa toàn bộ dữ liệu");
+        NotificationUtils.showToast(currentStage, AppMessages.text("selling-product-controller.da-xoa-toan-bo-du-lieu"));
     }
 
     /**
@@ -607,7 +534,7 @@ public class SellingProductController {
             setSelectedCustomer(modalController.getSelectedCustomer());
             Stage currentStage = (Stage) btnGetCusInfo.getScene().getWindow();
             txtCustomerName.setText("ID: " + selectedCustomer.getId() + " - " + selectedCustomer.getFullName());
-            NotificationUtils.showToast(currentStage, "Khách hàng: " + selectedCustomer.getFullName());
+            NotificationUtils.showToast(currentStage, AppMessages.text("selling-product-controller.khach-hang") + selectedCustomer.getFullName());
         }
     }
 
@@ -626,7 +553,7 @@ public class SellingProductController {
             setDiscountPrice();
             updateInvoiceTotals();
             Stage currentStage = (Stage) btnGetDiscount.getScene().getWindow();
-            NotificationUtils.showToast(currentStage, "Khuyến mãi: " + selectedDiscount.getCode());
+            NotificationUtils.showToast(currentStage, AppMessages.text("selling-product-controller.khuyen-mai") + selectedDiscount.getCode());
         }
     }
 
@@ -660,17 +587,17 @@ public class SellingProductController {
      */
     private void handleInvoice() {
         if (detailInvoiceList.isEmpty()) {
-            NotificationUtils.showErrorAlert("Vui lòng thêm ít nhất một sản phẩm.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("selling-product-controller.vui-long-them-it-nhat-mot-san-pham"), AppMessages.text("dialog.title"));
             return;
         }
         if (selectedCustomer == null) {
-            NotificationUtils.showErrorAlert("Vui lòng chọn khách hàng để bán hàng.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("selling-product-controller.vui-long-chon-khach-hang-de-ban-hang"), AppMessages.text("dialog.title"));
             return;
         }
         if (selectedDiscount != null && selectedDetailDiscount != null) {
             if (totalPriceInvoice.compareTo(selectedDetailDiscount.getTotalPriceInvoice()) < 0) {
                 NotificationUtils.showErrorAlert(
-                        "Giá trị đơn hàng không còn đủ để áp dụng khuyến mãi này.", "Thông báo");
+                        AppMessages.text("selling-product-controller.gia-tri-don-hang-khong-con-du-de"), AppMessages.text("dialog.title"));
                 selectedDiscount = null;
                 selectedDetailDiscount = null;
                 txtCodeDiscount.setText("");
@@ -692,16 +619,20 @@ public class SellingProductController {
             applyFilters();
             updateInvoiceId();
             InvoiceDTO selectedInvoice = modalController.getInvoiceDTO();
-            TaskUtil.executePublic(loadingOverlay,
-                    () -> PrintService.getInstance().printInvoiceForm(selectedInvoice.getId()),
-                    result -> {
-                        Stage currentStage = (Stage) btnSubmitInvoice.getScene().getWindow();
-                        if (result.isSuccess()) {
-                            NotificationUtils.showToast(currentStage, result.getMessage());
-                        } else {
-                            NotificationUtils.showErrorAlert(result.getMessage(), "Lỗi");
-                        }
-                    });
+            Stage currentStage = (Stage) btnSubmitInvoice.getScene().getWindow();
+            File targetFile = FileDialogUtils.chooseSavePdf(
+                    currentStage, "Lưu hóa đơn PDF", "HoaDon_" + selectedInvoice.getId() + ".pdf");
+            if (targetFile != null) {
+                TaskUtil.executePublic(loadingOverlay,
+                        () -> PrintService.getInstance().printInvoiceForm(selectedInvoice.getId(), targetFile),
+                        result -> {
+                            if (result.isSuccess()) {
+                                NotificationUtils.showToast(currentStage, result.getMessage());
+                            } else {
+                                NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.text("excel-file-handler.loi"));
+                            }
+                        });
+            }
         }
 
     }

@@ -166,7 +166,7 @@ public class CusForSellingModalController implements ModalController {
         selectedCustomer = tblCustomer.getSelectionModel().getSelectedItem();
 
         if (selectedCustomer == null) {
-            NotificationUtils.showErrorAlert("Vui lòng chọn khách hàng", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("cus-for-selling-modal-controller.vui-long-chon-khach-hang"), AppMessages.DIALOG_TITLE);
             return;
         }
 

@@ -1,6 +1,9 @@
 package com.legoshop.controller;
 
 import com.legoshop.ui.component.PaginationController;
+import com.legoshop.ui.component.RowActionCell;
+import com.legoshop.ui.component.SearchField;
+import com.legoshop.ui.component.StatusBadgeCell;
 
 import com.legoshop.service.*;
 import com.legoshop.dto.DetailInvoiceDTO;
@@ -15,6 +18,7 @@ import com.legoshop.controller.ScreenController;
 import com.legoshop.service.PrintService;
 import com.legoshop.security.SessionManagerService;
 import com.legoshop.util.AppMessages;
+import com.legoshop.ui.dialog.FileDialogUtils;
 import com.legoshop.ui.notification.NotificationUtils;
 import com.legoshop.ui.task.TaskUtil;
 import com.legoshop.ui.UiUtils;
@@ -44,6 +48,8 @@ public class InvoiceController implements ScreenController {
     private TableColumn<InvoiceDisplayDTO, String> tlb_col_totalPrice;
     @FXML
     private TableColumn<InvoiceDisplayDTO, String> tlb_col_status;
+    @FXML
+    private TableColumn<InvoiceDisplayDTO, Void> tlb_col_actions;
     @FXML
     private TableView<DetailInvoiceDTO> tblDetailInvoice;
     @FXML
@@ -80,12 +86,11 @@ public class InvoiceController implements ScreenController {
     @FXML
     private TextField status;
     @FXML
-    private HBox functionBtns;
-    @FXML
     private Button exportPdf;
     @FXML
     private Button advanceSearchBtn, refreshBtn;
     @FXML
+    private SearchField searchField;
     private TextField txtSearch;
     @FXML
     private ComboBox<StatusDTO> cbStatusFilter;
@@ -105,6 +110,7 @@ public class InvoiceController implements ScreenController {
 
     @FXML
     public void initialize() {
+        txtSearch = searchField.getTextField();
         invoiceService = InvoiceService.getInstance();
         statusService = StatusService.getInstance();
 
@@ -143,8 +149,13 @@ public class InvoiceController implements ScreenController {
         tlb_col_totalPrice.setCellValueFactory(
                 cellData -> formatCell(validationUtils.formatCurrency(cellData.getValue().getTotalPrice())));
         tlb_col_status.setCellValueFactory(new PropertyValueFactory<>("statusDescription"));
+        tlb_col_status.setCellFactory(StatusBadgeCell.forStatus());
         tblInvoice.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
-        UiUtils.gI().addTooltipToColumn(tlb_col_createDate, 10);
+        UiUtils.gI().addTooltipToColumn(tlb_col_createDate, 16);
+
+        RowActionCell.Builder<InvoiceDisplayDTO> actions = RowActionCell.<InvoiceDisplayDTO>builder()
+                .onCustom(true, "FILE_PDF_ALT", "Xuất PDF", "row-action-edit", this::handleExportPDF);
+        tlb_col_actions.setCellFactory(actions.build());
     }
 
     private void loadComboBox() {
@@ -209,7 +220,7 @@ public class InvoiceController implements ScreenController {
         refreshBtn.setOnAction(event -> {
             resetFilters();
             Stage currentStage = (Stage) refreshBtn.getScene().getWindow();
-            NotificationUtils.showToast(currentStage, "Làm mới thành công");
+            NotificationUtils.showToast(currentStage, AppMessages.text("general.refresh.success"));
         });
         exportPdf.setOnAction(e -> handleExportPDF());
         advanceSearchBtn.setOnAction(e -> handleAdvanceSearch());
@@ -322,18 +333,31 @@ public class InvoiceController implements ScreenController {
 
     private void handleExportPDF() {
         if (!isSelectedInvoice()) {
-            NotificationUtils.showErrorAlert("Vui lòng chọn hóa đơn.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("invoice-controller.vui-long-chon-hoa-don"), AppMessages.text("dialog.title"));
             return;
         }
+        handleExportPDF(selectedInvoice);
+    }
 
+    private void handleExportPDF(InvoiceDisplayDTO invoice) {
+        if (invoice == null) {
+            NotificationUtils.showErrorAlert(AppMessages.text("invoice-controller.vui-long-chon-hoa-don"), AppMessages.text("dialog.title"));
+            return;
+        }
+        selectedInvoice = invoice;
+        Stage currentStage = (Stage) tblInvoice.getScene().getWindow();
+        java.io.File targetFile = FileDialogUtils.chooseSavePdf(
+                currentStage, "Lưu hóa đơn PDF", "HoaDon_" + invoice.getId() + ".pdf");
+        if (targetFile == null) {
+            return;
+        }
         TaskUtil.executePublic(loadingOverlay,
-                () -> PrintService.getInstance().printInvoiceForm(selectedInvoice.getId()),
+                () -> PrintService.getInstance().printInvoiceForm(invoice.getId(), targetFile),
                 result -> {
-                    Stage currentStage = (Stage) exportPdf.getScene().getWindow();
                     if (result.isSuccess()) {
                         NotificationUtils.showToast(currentStage, result.getMessage());
                     } else {
-                        NotificationUtils.showErrorAlert(result.getMessage(), "Lỗi");
+                        NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.text("excel-file-handler.loi"));
                     }
                 });
     }

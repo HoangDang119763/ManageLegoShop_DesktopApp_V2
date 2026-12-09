@@ -9,6 +9,7 @@ import javafx.animation.ParallelTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import lombok.extern.slf4j.Slf4j;
@@ -18,24 +19,47 @@ public class NavigatePermissionController {
     @FXML
     private Pane pItemPermissionSelling, pItemPermissionHrManage, pItemPermissionAuth;
     @FXML
-    private Button closeBtn;
+    private Button closeBtn, logoutBtn;
+    @FXML
+    private Label lblWelcomeUser;
 
     // Init
     @FXML
     public void initialize() {
+        loadWelcomeHeader();
         hideButtonWithoutPermission();
         setupEventHandlers();
     }
 
+    private void loadWelcomeHeader() {
+        if (lblWelcomeUser == null) {
+            return;
+        }
+        SessionManagerService session = SessionManagerService.getInstance();
+        String name = session != null && session.getLoggedName() != null ? session.getLoggedName() : "";
+        String role = session != null && session.getPositionName() != null ? session.getPositionName() : "";
+        if (!name.isBlank() && !role.isBlank()) {
+            lblWelcomeUser.setText("Xin chào, " + name + " (" + role + ")");
+        } else if (!name.isBlank()) {
+            lblWelcomeUser.setText("Xin chào, " + name);
+        }
+    }
+
     // Exit form
     private void setupEventHandlers() {
+        if (logoutBtn != null) {
+            logoutBtn.setOnAction(e -> {
+                if (!UiUtils.gI().showConfirmAlert(AppMessages.LOGOUT_CONFIRM, AppMessages.DIALOG_TITLE_CONFIRM))
+                    return;
+                SessionManagerService.getInstance().logout();
+                ExitForm();
+            });
+        }
         closeBtn.setOnMouseClicked(e -> {
-            if (!UiUtils.gI().showConfirmAlert(AppMessages.LOGOUT_CONFIRM, AppMessages.DIALOG_TITLE_CONFIRM))
-                return;
-            SessionManagerService.getInstance().logout();
-            ParallelTransition animation = UiUtils.gI().createButtonAnimation(closeBtn);
-            animation.setOnFinished(event -> ExitForm());
-            animation.play();
+            if (UiUtils.gI().showConfirmAlert(AppMessages.text("navigation.exit.confirm"), AppMessages.DIALOG_TITLE_CONFIRM)) {
+                Platform.exit();
+                System.exit(0);
+            }
         });
         pItemPermissionSelling.setOnMouseClicked(e -> openSelling());
         pItemPermissionHrManage.setOnMouseClicked(e -> openHrManage());
@@ -53,8 +77,7 @@ public class NavigatePermissionController {
             NotificationUtils.showErrorAlert(AppMessages.UNAUTHORIZED, AppMessages.DIALOG_TITLE);
             return;
         }
-        UiUtils.gI().openStage("/GUI/SellingProduct.fxml", "Bán hàng");
-        handleClose();
+        openScreen("/GUI/SellingProduct.fxml", "Bán hàng");
     }
 
     @FXML
@@ -63,8 +86,7 @@ public class NavigatePermissionController {
             NotificationUtils.showErrorAlert(AppMessages.UNAUTHORIZED, AppMessages.DIALOG_TITLE);
             return;
         }
-        UiUtils.gI().openStage("/GUI/HrMainUI.fxml", "Nhân viên và tài khoản");
-        handleClose();
+        openScreen("/GUI/HrMainUI.fxml", "Nhân viên và tài khoản");
     }
 
     @FXML
@@ -73,8 +95,15 @@ public class NavigatePermissionController {
             NotificationUtils.showErrorAlert(AppMessages.UNAUTHORIZED, AppMessages.DIALOG_TITLE);
             return;
         }
-        UiUtils.gI().openStage("/GUI/MainUI.fxml", "Lego Store");
-        handleClose();
+        openScreen("/GUI/MainUI.fxml", "Lego Store");
+    }
+
+    private void openScreen(String fxml, String title) {
+        if (UiUtils.gI().openStage1(fxml, title) != null) {
+            handleClose();
+        } else {
+            NotificationUtils.showErrorAlert(AppMessages.text("navigation.open-screen.error"), AppMessages.DIALOG_TITLE);
+        }
     }
 
     private void handleClose() {

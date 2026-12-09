@@ -1,5 +1,7 @@
 package com.legoshop.repository;
 
+import com.legoshop.repository.jdbc.SqlLoader;
+
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 
 import com.legoshop.dto.DetailDiscountDTO;
@@ -70,9 +72,7 @@ public class DiscountRepository extends BaseRepository<DiscountDTO, String> {
         int totalItems = 0;
         int offset = pageIndex * pageSize;
 
-        String sql = "SELECT *, COUNT(*) OVER() as total_count FROM discount " +
-                "ORDER BY code DESC " +
-                "LIMIT ? OFFSET ?";
+        String sql = SqlLoader.sql("discount/get-all-discounts-paged.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -101,10 +101,7 @@ public class DiscountRepository extends BaseRepository<DiscountDTO, String> {
         int totalItems = 0;
         int offset = pageIndex * pageSize;
 
-        String sql = "SELECT *, COUNT(*) OVER() as total_count FROM discount " +
-                "WHERE (? = '' OR code LIKE ? OR name LIKE ?) " +
-                "ORDER BY code DESC " +
-                "LIMIT ? OFFSET ?";
+        String sql = SqlLoader.sql("discount/filter-discounts-paged-for-manage.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -130,7 +127,7 @@ public class DiscountRepository extends BaseRepository<DiscountDTO, String> {
     }
 
     public boolean existsByCode(String code, String excludeCode) {
-        String query = "SELECT 1 FROM discount WHERE UPPER(code) = UPPER(?) AND code != COALESCE(?, '') LIMIT 1";
+        String query = SqlLoader.sql("discount/exists-by-code.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 
@@ -147,7 +144,7 @@ public class DiscountRepository extends BaseRepository<DiscountDTO, String> {
     }
 
     public boolean insert(Connection conn, DiscountDTO obj) throws SQLException {
-        String query = "INSERT INTO discount " + getInsertQuery();
+        String query = (SqlLoader.sql("discount/insert.sql") + " ") + getInsertQuery();
         try (PreparedStatement statement = conn.prepareStatement(query)) {
             setInsertParameters(statement, obj);
             return statement.executeUpdate() > 0;
@@ -155,7 +152,7 @@ public class DiscountRepository extends BaseRepository<DiscountDTO, String> {
     }
 
     public boolean update(Connection conn, DiscountDTO obj) throws SQLException {
-        String query = "UPDATE discount " + getUpdateQuery();
+        String query = (SqlLoader.sql("discount/update.sql") + " ") + getUpdateQuery();
         // Lưu ý: Không dùng try-with-resources cho Connection ở đây
         try (PreparedStatement statement = conn.prepareStatement(query)) {
             setUpdateParameters(statement, obj);
@@ -164,7 +161,7 @@ public class DiscountRepository extends BaseRepository<DiscountDTO, String> {
     }
 
     public boolean delete(Connection conn, String code) throws SQLException {
-        String query = "DELETE FROM discount WHERE code = ?";
+        String query = SqlLoader.sql("discount/delete.sql");
         try (PreparedStatement statement = conn.prepareStatement(query)) {
             statement.setString(1, code);
             return statement.executeUpdate() > 0;
@@ -176,12 +173,7 @@ public class DiscountRepository extends BaseRepository<DiscountDTO, String> {
         LinkedHashMap<String, com.legoshop.dto.DiscountForInvoiceDTO> map = new LinkedHashMap<>();
 
         // Sử dụng đúng tên cột: total_price_invoice và discount_amount
-        String sql = "SELECT d.code, d.name, d.type, dd.total_price_invoice, dd.discount_amount " +
-                "FROM discount d " +
-                "LEFT JOIN detail_discount dd ON d.code = dd.discount_code " +
-                "WHERE (? = '' OR d.code LIKE ? OR d.name LIKE ?) " +
-                "AND (d.startDate <= CURRENT_DATE AND d.endDate >= CURRENT_DATE) " +
-                "ORDER BY d.code ASC, dd.total_price_invoice ASC";
+        String sql = SqlLoader.sql("discount/filter-discounts-by-keyword-for-invoice.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {

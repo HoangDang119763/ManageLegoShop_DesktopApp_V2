@@ -9,12 +9,15 @@ import com.legoshop.dto.BUSResult;
 import com.legoshop.dto.PagedResponse;
 import com.legoshop.enums.*;
 import com.legoshop.util.AppMessages;
+import com.legoshop.repository.jdbc.JdbcBatch;
 import com.legoshop.validation.ValidationUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -64,20 +67,14 @@ public class ProductService extends BaseService<ProductDTO, String> {
 
     @Override
     public ProductDTO getById(String id) {
-        if (id == null || id.isEmpty())
+        try {
+            if (Integer.parseInt(id) <= 0) {
+                return null;
+            }
+        } catch (NumberFormatException invalid) {
             return null;
+        }
         return ProductRepository.getInstance().getById(id);
-    }
-
-    // [STATELESS] --- LOGIC XỬ LÝ ID AN TOÀN ---
-    // Auto-generate next product ID by querying database (no local cache)
-    public String autoId() {
-        return ProductRepository.getInstance().getNextProductId();
-    }
-
-    private String nextProductId(String currentId) {
-        int temp = Integer.parseInt(currentId.substring(2)) + 1;
-        return String.format("SP%05d", temp);
     }
 
     // --- NGHIỆP VỤ CHÍNH ---
@@ -106,7 +103,7 @@ public class ProductService extends BaseService<ProductDTO, String> {
             return new BUSResult(BUSOperationResult.CONFLICT, AppMessages.PRODUCT_ADD_DUPLICATE);
 
         // 3. THIẾT LẬP MẶC ĐỊNH
-        obj.setId(autoId());
+        obj.setId(null);
         // 1. CHUẨN HÓA TRƯỚC (Rất quan trọng)
         obj.setName(validate.normalizeWhiteSpace(obj.getName()));
         obj.setDescription(validate.normalizeWhiteSpace(obj.getDescription()));
@@ -227,36 +224,48 @@ public class ProductService extends BaseService<ProductDTO, String> {
 
         ValidationUtils validate = ValidationUtils.getInstance();
         Set<String> excelNames = new HashSet<>();
-        String nextId = autoId();
 
         // Lấy status mặc định cho hàng mới
         int activeStatusId = StatusService.getInstance()
                 .getByTypeAndStatusName(StatusType.PRODUCT, Status.Product.ACTIVE).getId();
 
-        for (ProductDTO p : listProducts) {
-            // Normalize trước
-            p.setName(validate.normalizeWhiteSpace(p.getName()));
-            if (!isValidProductInputForExcel(p))
+        Set<String> candidateNames = new HashSet<>();
+        for (ProductDTO product : listProducts) {
+            product.setName(validate.normalizeWhiteSpace(product.getName()));
+            if (!isValidProductInputForExcel(product)) {
                 return 3;
-
-            // Xử lý trùng tên trong file hoặc hệ thống
-            if (excelNames.contains(p.getName()) || isExistProductName("", p.getName())) {
-                p.setName(p.getName() + " (" + nextId + ")");
             }
-            excelNames.add(p.getName());
+            candidateNames.add(product.getName().toLowerCase(java.util.Locale.ROOT));
+        }
+        Set<String> existingNames = JdbcBatch.lookupStrings("product/find-existing-names.sql", candidateNames);
+        Map<Integer, Boolean> activeCategories = new HashMap<>();
 
-            if (!CategoryService.getInstance().isCategoryActive(p.getCategoryId()))
+        for (ProductDTO p : listProducts) {
+            String originalName = p.getName();
+            String originalKey = originalName.toLowerCase(java.util.Locale.ROOT);
+            if (existingNames.contains(originalKey) || excelNames.contains(originalKey)) {
+                for (int suffix = 2;; suffix++) {
+                    String candidate = originalName + " (" + suffix + ")";
+                    if (!excelNames.contains(candidate.toLowerCase(java.util.Locale.ROOT))
+                            && !isExistProductName("", candidate)) {
+                        p.setName(candidate);
+                        break;
+                    }
+                }
+            }
+            excelNames.add(p.getName().toLowerCase(java.util.Locale.ROOT));
+
+            if (!activeCategories.computeIfAbsent(p.getCategoryId(), CategoryService.getInstance()::isCategoryActive))
                 return 4;
 
             // Gán các trường bắt buộc
-            p.setId(nextId);
+            p.setId(null);
             p.setStatusId(activeStatusId);
             p.setStockQuantity(0);
             p.setImportPrice(BigDecimal.ZERO);
             // Note: sellingPrice từ Excel nếu có, nếu không excel cung cấp thì UI phải
             // validate
 
-            nextId = nextProductId(nextId);
         }
 
         if (!ProductRepository.getInstance().insertListProductExcel(listProducts))
@@ -351,7 +360,9 @@ public class ProductService extends BaseService<ProductDTO, String> {
         if (obj.getImageUrl() != null && !v.validateVietnameseText255(obj.getImageUrl()))
             return false;
 
-        return v.validateVietnameseText255(obj.getName());
+        return v.validateVietnameseText255(obj.getName())
+                && obj.getSellingPrice() != null
+                && v.validateBigDecimal(obj.getSellingPrice(), 10, 2, false);
     }
 
     public boolean isDuplicateImageUrl(ProductDTO obj) {

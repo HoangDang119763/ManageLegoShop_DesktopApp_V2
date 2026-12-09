@@ -1,5 +1,7 @@
 package com.legoshop.repository;
 
+import com.legoshop.repository.jdbc.SqlLoader;
+
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 
 import com.legoshop.dto.DepartmentDTO;
@@ -69,7 +71,7 @@ public class DepartmentRepository extends BaseRepository<DepartmentDTO, Integer>
 
     public boolean existsByIdAndStatus(int departmentId, int statusId) {
         // SELECT 1 là cách nhanh nhất để check tồn tại
-        String query = "SELECT 1 FROM department WHERE id = ? AND status_id = ? LIMIT 1";
+        String query = SqlLoader.sql("department/exists-by-id-and-status.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(query)) {
@@ -95,7 +97,7 @@ public class DepartmentRepository extends BaseRepository<DepartmentDTO, Integer>
      */
     public ArrayList<DepartmentDTO> getByStatusId(int statusId) {
         ArrayList<DepartmentDTO> list = new ArrayList<>();
-        String query = "SELECT * FROM department WHERE status_id = ? ORDER BY id";
+        String query = SqlLoader.sql("department/get-by-status-id.sql");
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(query)) {
 

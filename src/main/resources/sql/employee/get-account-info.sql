@@ -1,0 +1,1 @@
+SELECT a.id AS account_id, a.username, a.role_id, r.name AS role_name, a.status_id AS account_status_id, st_acc.description AS account_status, a.last_login, e.created_at, e.updated_at FROM employee e LEFT JOIN account a ON e.account_id = a.id LEFT JOIN role r ON a.role_id = r.id LEFT JOIN status st_acc ON a.status_id = st_acc.id WHERE e.id = ? LIMIT 1

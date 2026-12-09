@@ -1,5 +1,7 @@
 package com.legoshop.controller;
 
+import com.legoshop.util.AppMessages;
+
 import com.legoshop.service.DiscountService;
 import com.legoshop.dto.DiscountDTO;
 import com.legoshop.enums.DiscountType;
@@ -58,18 +60,18 @@ public class DiscountAdvanceSearchModalController {
         this.startDate = dpStartDate.getValue();
         this.endDate = dpEndDate.getValue();
         if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
-            NotificationUtils.showErrorAlert("Ngày bắt đầu không được lớn hơn ngày kết thúc.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("discount-advance-search-modal-controller.ngay-bat-dau-khong-duoc-lon-hon-ngay"), AppMessages.text("dialog.title"));
             return;
         }
 
         filteredDiscounts = DiscountService.getInstance().filterDiscountsAdvance(discountName, type, startDate, endDate);
         int numResult = filteredDiscounts.size();
         if (numResult != 0) {
-            NotificationUtils.showErrorAlert("Tìm thấy " + numResult + " kết quả phù hợp.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("discount-advance-search-modal-controller.tim-thay") + numResult + AppMessages.text("discount-advance-search-modal-controller.ket-qua-phu-hop"), AppMessages.text("dialog.title"));
             this.isSaved = true;
             handleClose();
         } else {
-            NotificationUtils.showErrorAlert("Không tìm thấy kết quả phù hợp.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("discount-advance-search-modal-controller.khong-tim-thay-ket-qua-phu-hop"), AppMessages.text("dialog.title"));
         }
     }
 

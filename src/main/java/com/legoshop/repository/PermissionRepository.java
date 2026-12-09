@@ -1,5 +1,7 @@
 package com.legoshop.repository;
 
+import com.legoshop.repository.jdbc.SqlLoader;
+
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 
 import com.legoshop.dto.PermissionDTO;
@@ -43,7 +45,7 @@ public class PermissionRepository extends BaseRepository<PermissionDTO, Integer>
     }
 
     public ArrayList<PermissionDTO> getAllRoleByModuleId(int moduleId) {
-        final String query = "SELECT * FROM permission WHERE module_id = ?";
+        final String query = SqlLoader.sql("permission/get-all-role-by-module-id.sql");
         ArrayList<PermissionDTO> list = new ArrayList<>();
 
         try (Connection connection = connectionFactory.newConnection();
@@ -68,7 +70,7 @@ public class PermissionRepository extends BaseRepository<PermissionDTO, Integer>
      * @return PermissionDTO hoặc null nếu không tìm thấy
      */
     public PermissionDTO getByPermissionKey(String permissionKey) {
-        final String query = "SELECT * FROM permission WHERE permission_key = ? LIMIT 1";
+        final String query = SqlLoader.sql("permission/get-by-permission-key.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 
@@ -91,9 +93,7 @@ public class PermissionRepository extends BaseRepository<PermissionDTO, Integer>
      * @return ArrayList<String> chứa các permission_key
      */
     public ArrayList<String> getPermissionKeysByRoleId(int roleId) {
-        String sql = "SELECT p.permission_key FROM role_permission rp " +
-                "JOIN permission p ON rp.permission_id = p.id " +
-                "WHERE rp.role_id = ?";
+        String sql = SqlLoader.sql("permission/get-permission-keys-by-role-id.sql");
         ArrayList<String> list = new ArrayList<>();
 
         try (Connection connection = connectionFactory.newConnection();
@@ -113,9 +113,7 @@ public class PermissionRepository extends BaseRepository<PermissionDTO, Integer>
 
     public boolean isRoleHavePermission(int roleId, String permissionKey) {
         // Dùng SELECT 1 và rs.next() là cách nhanh nhất để check tồn tại
-        String sql = "SELECT 1 FROM role_permission rp " +
-                "JOIN permission p ON rp.permission_id = p.id " +
-                "WHERE rp.role_id = ? AND p.permission_key = ? LIMIT 1";
+        String sql = SqlLoader.sql("permission/is-role-have-permission.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
 

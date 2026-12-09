@@ -1,5 +1,7 @@
 package com.legoshop.repository;
 
+import com.legoshop.repository.jdbc.SqlLoader;
+
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 
 import com.legoshop.dto.RoleDTO;
@@ -68,7 +70,7 @@ public class RoleRepository extends BaseRepository<RoleDTO, Integer> {
      * Kiểm tra trùng tên chức vụ (Thay thế hoàn toàn cho việc duyệt arrLocal)
      */
     public boolean existsByName(String name, int excludeId) {
-        String query = "SELECT COUNT(*) FROM role WHERE LOWER(name) = LOWER(?) AND id != ?";
+        String query = SqlLoader.sql("role/exists-by-name.sql");
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setString(1, name);
@@ -88,7 +90,7 @@ public class RoleRepository extends BaseRepository<RoleDTO, Integer> {
      * Đã thêm updated_at để Java quản lý thời gian đồng bộ
      */
     public boolean updateBasic(RoleDTO obj) {
-        String query = "UPDATE role SET name = ?, description = ?, updated_at = ? WHERE id = ?";
+        String query = SqlLoader.sql("role/update-basic.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 

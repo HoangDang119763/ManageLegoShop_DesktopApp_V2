@@ -1,5 +1,7 @@
 package com.legoshop.repository;
 
+import com.legoshop.repository.jdbc.SqlLoader;
+
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 
 import com.legoshop.dto.DetailImportDTO;
@@ -50,7 +52,7 @@ public class DetailImportRepository extends BaseRepository<DetailImportDTO, Inte
     @Override
     protected void setInsertParameters(PreparedStatement statement, DetailImportDTO obj) throws SQLException {
         statement.setInt(1, obj.getImportId());
-        statement.setString(2, obj.getProductId());
+        ProductRepository.bindProductId(statement, 2, obj.getProductId());
         statement.setInt(3, obj.getQuantity());
         statement.setBigDecimal(4, obj.getProfitPercent());
         statement.setBigDecimal(5, obj.getPrice());
@@ -64,14 +66,14 @@ public class DetailImportRepository extends BaseRepository<DetailImportDTO, Inte
     }
 
     public boolean insertAllDetailImportByImportId(int importId, ArrayList<DetailImportDTO> list) {
-        final String query = "INSERT INTO detail_import (import_id, product_id, quantity, profit_percent, price, total_price, is_pushed) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        final String query = SqlLoader.sql("detail-import/insert-all-detail-import-by-import-id.sql");
 
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 
             for (DetailImportDTO detail : list) {
                 statement.setInt(1, importId);
-                statement.setString(2, detail.getProductId());
+                ProductRepository.bindProductId(statement, 2, detail.getProductId());
                 statement.setInt(3, detail.getQuantity());
                 statement.setBigDecimal(4, detail.getProfitPercent());
                 statement.setBigDecimal(5, detail.getPrice());
@@ -102,14 +104,12 @@ public class DetailImportRepository extends BaseRepository<DetailImportDTO, Inte
      */
     public boolean insertAllDetailImportByImportId(Connection connection, int importId,
             ArrayList<DetailImportDTO> list) {
-        final String query = "INSERT INTO detail_import (import_id, product_id, quantity, profit_percent, price, total_price, is_pushed) "
-                +
-                "VALUES (?, ?, ?, ?, ?, ?, FALSE)";
+        final String query = SqlLoader.sql("detail-import/insert-all-detail-import-by-import-id-2.sql");
 
         try (PreparedStatement statement = connection.prepareStatement(query)) {
             for (DetailImportDTO detail : list) {
                 statement.setInt(1, importId);
-                statement.setString(2, detail.getProductId());
+                ProductRepository.bindProductId(statement, 2, detail.getProductId());
                 statement.setInt(3, detail.getQuantity());
                 statement.setBigDecimal(4, detail.getProfitPercent());
                 statement.setBigDecimal(5, detail.getPrice());
@@ -130,7 +130,7 @@ public class DetailImportRepository extends BaseRepository<DetailImportDTO, Inte
     }
 
     public boolean deleteAllDetailImportByImportId(int importId) {
-        final String query = "DELETE FROM detail_import WHERE import_id = ?";
+        final String query = SqlLoader.sql("detail-import/delete-all-detail-import-by-import-id.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 
@@ -143,7 +143,7 @@ public class DetailImportRepository extends BaseRepository<DetailImportDTO, Inte
     }
 
     public ArrayList<DetailImportDTO> getAllDetailImportByImportId(int importId) {
-        final String query = "SELECT * FROM detail_import WHERE import_id = ?";
+        final String query = SqlLoader.sql("detail-import/get-all-detail-import-by-import-id.sql");
         ArrayList<DetailImportDTO> list = new ArrayList<>();
 
         try (Connection connection = connectionFactory.newConnection();
@@ -170,13 +170,13 @@ public class DetailImportRepository extends BaseRepository<DetailImportDTO, Inte
             return true;
         }
 
-        String sql = "UPDATE detail_import SET is_pushed = ? WHERE import_id = ? AND product_id = ?";
+        String sql = SqlLoader.sql("detail-import/batch-update-is-pushed.sql");
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             for (com.legoshop.dto.DetailPushedInfoDTO info : pushedList) {
                 ps.setBoolean(1, info.getIsPushed());
                 ps.setInt(2, importId);
-                ps.setString(3, info.getProductId());
+                ProductRepository.bindProductId(ps, 3, info.getProductId());
                 ps.addBatch();
             }
 
@@ -202,12 +202,12 @@ public class DetailImportRepository extends BaseRepository<DetailImportDTO, Inte
             return true;
         }
 
-        String sql = "UPDATE detail_import SET is_pushed = ? WHERE product_id = ? AND is_pushed = ?";
+        String sql = SqlLoader.sql("detail-import/batch-update-is-pushed-2.sql");
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             for (com.legoshop.dto.DetailPushedInfoDTO info : pushedList) {
                 ps.setBoolean(1, info.getIsPushed());
-                ps.setString(2, info.getProductId());
+                ProductRepository.bindProductId(ps, 2, info.getProductId());
                 ps.setBoolean(3, false); // Only update records that are currently not pushed
                 ps.addBatch();
             }
@@ -230,10 +230,10 @@ public class DetailImportRepository extends BaseRepository<DetailImportDTO, Inte
      * Lấy chi tiết nhập cũ nhất chưa đẩy giá cho một sản phẩm
      */
     public DetailImportDTO getOldestUnpushedDetailImport(Connection conn, String productId) {
-        String sql = "SELECT * FROM detail_import WHERE product_id = ? AND is_pushed = FALSE ORDER BY import_id ASC LIMIT 1";
+        String sql = SqlLoader.sql("detail-import/get-oldest-unpushed-detail-import.sql");
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, productId);
+            ProductRepository.bindProductId(ps, 1, productId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     return mapResultSetToObject(rs);
@@ -250,10 +250,10 @@ public class DetailImportRepository extends BaseRepository<DetailImportDTO, Inte
      * Lấy ID phiếu nhập chứa sản phẩm này
      */
     public Integer getImportIdByProductId(Connection conn, String productId) {
-        String sql = "SELECT import_id FROM detail_import WHERE product_id = ? ORDER BY import_id DESC LIMIT 1";
+        String sql = SqlLoader.sql("detail-import/get-import-id-by-product-id.sql");
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, productId);
+            ProductRepository.bindProductId(ps, 1, productId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     return rs.getInt("import_id");
@@ -270,7 +270,7 @@ public class DetailImportRepository extends BaseRepository<DetailImportDTO, Inte
      * Kiểm tra xem tất cả chi tiết của một phiếu nhập có đều được đẩy giá không
      */
     public boolean areAllDetailsPushed(Connection conn, int importId) {
-        String sql = "SELECT COUNT(*) as total, SUM(CASE WHEN is_pushed = TRUE THEN 1 ELSE 0 END) as pushed FROM detail_import WHERE import_id = ?";
+        String sql = SqlLoader.sql("detail-import/are-all-details-pushed.sql");
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, importId);
@@ -305,15 +305,12 @@ public class DetailImportRepository extends BaseRepository<DetailImportDTO, Inte
         }
 
         // Sử dụng Window Function để lấy dòng đầu tiên của mỗi nhóm product_id
-        String sql = "SELECT * FROM (" +
-                "  SELECT *, ROW_NUMBER() OVER (PARTITION BY product_id ORDER BY import_id ASC) as rn " +
-                "  FROM detail_import " +
-                "  WHERE product_id IN (" + placeholders + ") AND is_pushed = FALSE" +
+        String sql = SqlLoader.sql("detail-import/get-oldest-unpushed-detail-imports-by-product-ids.sql") + placeholders + ") AND is_pushed = FALSE" +
                 ") as t WHERE t.rn = 1";
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             for (int i = 0; i < productIds.size(); i++) {
-                ps.setString(i + 1, productIds.get(i));
+                ProductRepository.bindProductId(ps, i + 1, productIds.get(i));
             }
 
             try (ResultSet rs = ps.executeQuery()) {
@@ -349,16 +346,13 @@ public class DetailImportRepository extends BaseRepository<DetailImportDTO, Inte
         }
 
         // JOIN với bảng import để chỉ lấy những phiếu đang ở trạng thái khác COMPLETED
-        String sql = "SELECT DISTINCT di.product_id, di.import_id " +
-                "FROM detail_import di " +
-                "JOIN import i ON di.import_id = i.id " +
-                "WHERE di.product_id IN (" + placeholders + ") " +
+        String sql = SqlLoader.sql("detail-import/get-incomplete-import-ids-by-product-ids.sql") + placeholders + ") " +
                 "AND i.status_id != ?"; // Chỉ quan tâm các phiếu chưa hoàn thành
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             int i = 0;
             for (; i < productIds.size(); i++) {
-                ps.setString(i + 1, productIds.get(i));
+                ProductRepository.bindProductId(ps, i + 1, productIds.get(i));
             }
             // Set tham số cuối cùng là statusId
             ps.setInt(i + 1, completedStatusId);
@@ -381,7 +375,7 @@ public class DetailImportRepository extends BaseRepository<DetailImportDTO, Inte
      * Lấy tất cả chi tiết nhập theo ID phiếu nhập sử dụng connection được cung cấp
      */
     public ArrayList<DetailImportDTO> getAllDetailImportByImportId(Connection conn, int importId) {
-        final String query = "SELECT * FROM detail_import WHERE import_id = ?";
+        final String query = SqlLoader.sql("detail-import/get-all-detail-import-by-import-id.sql");
         ArrayList<DetailImportDTO> list = new ArrayList<>();
 
         try (PreparedStatement statement = conn.prepareStatement(query)) {
@@ -403,7 +397,7 @@ public class DetailImportRepository extends BaseRepository<DetailImportDTO, Inte
      * Xóa tất cả chi tiết nhập theo ID phiếu nhập sử dụng connection được cung cấp
      */
     public boolean deleteByImportId(Connection conn, int importId) {
-        final String query = "DELETE FROM detail_import WHERE import_id = ?";
+        final String query = SqlLoader.sql("detail-import/delete-all-detail-import-by-import-id.sql");
         try (PreparedStatement statement = conn.prepareStatement(query)) {
             statement.setInt(1, importId);
             return statement.executeUpdate() > 0;

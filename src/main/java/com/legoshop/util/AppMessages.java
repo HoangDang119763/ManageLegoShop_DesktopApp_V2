@@ -6,131 +6,141 @@ package com.legoshop.util;
  * Mục đích: Tránh hardcode string ở nhiều nơi, dễ bảo trì và sửa chữa.
  * Tất cả messages được tổ chức theo từng module/chức năng để dễ quản lý.
  */
-public class AppMessages {
+public final class AppMessages {
+    private static final java.util.ResourceBundle BUNDLE =
+            java.util.ResourceBundle.getBundle("i18n.messages", java.util.Locale.ROOT);
+
+    private AppMessages() {
+    }
+
+    public static String text(String key) {
+        return BUNDLE.getString(key);
+    }
+
     // ==================== MODULE THÔNG TIN CÁ NHÂN NHÂN VIÊN (EMPLOYEE INFO)
     // ====================
-    public static final String EMPLOYEE_NOT_FOUND = "Không tìm thấy thông tin nhân viên";
-    public static final String EMPLOYEE_DETAIL_LOAD_ERROR = "Không thể tải thông tin chi tiết nhân viên";
-    public static final String EMPLOYEE_PERSONAL_UPDATE_SUCCESS = "Cập nhật thông tin cá nhân thành công!";
-    public static final String EMPLOYEE_PERSONAL_UPDATE_ERROR = "Có lỗi khi cập nhật thông tin cá nhân. Vui lòng thử lại.";
-    public static final String EMPLOYEE_JOB_UPDATE_SUCCESS = "Cập nhật thông tin công việc thành công!";
-    public static final String EMPLOYEE_ACCOUNT_UPDATE_STATUS_SUCCESS = "Cập nhật trạng thái tài khoản thành công!";
-    public static final String EMPLOYEE_ACCOUNT_RESET_PASSWORD_SUCCESS = "Đặt lại mật khẩu thành công!";
-    public static final String EMPLOYEE_PERSONAL_INFO_LOAD_SUCCESS = "Tải thông tin hồ sơ nhân viên thành công.";
-    public static final String EMPLOYEE_ACCOUNT_INFO_LOAD_SUCCESS = "Tải thông tin tài khoản hệ thống thành công.";
-    public static final String EMPLOYEE_JOB_INFO_LOAD_SUCCESS = "Tải thông tin lương và công tác thành công.";
+    public static final String EMPLOYEE_NOT_FOUND = text("employee.not.found");
+    public static final String EMPLOYEE_DETAIL_LOAD_ERROR = text("employee.detail.load.error");
+    public static final String EMPLOYEE_PERSONAL_UPDATE_SUCCESS = text("employee.personal.update.success");
+    public static final String EMPLOYEE_PERSONAL_UPDATE_ERROR = text("employee.personal.update.error");
+    public static final String EMPLOYEE_JOB_UPDATE_SUCCESS = text("employee.job.update.success");
+    public static final String EMPLOYEE_ACCOUNT_UPDATE_STATUS_SUCCESS = text("employee.account.update.status.success");
+    public static final String EMPLOYEE_ACCOUNT_RESET_PASSWORD_SUCCESS = text("employee.account.reset.password.success");
+    public static final String EMPLOYEE_PERSONAL_INFO_LOAD_SUCCESS = text("employee.personal.info.load.success");
+    public static final String EMPLOYEE_ACCOUNT_INFO_LOAD_SUCCESS = text("employee.account.info.load.success");
+    public static final String EMPLOYEE_JOB_INFO_LOAD_SUCCESS = text("employee.job.info.load.success");
     // ==================== MODULE BÁN HÀNG - CHI TIẾT HÓA ĐƠN ====================
     /**
      * Các thông báo liên quan đến quá trình bán hàng và quản lý hóa đơn
      */
-    public static final String INVOICE_DETAIL_QUANTITY_EMPTY = "Số lượng không được để trống.";
-    public static final String INVOICE_DETAIL_QUANTITY_MIN = "Số lượng phải lớn hơn hoặc bằng 1.";
-    public static final String INVOICE_DETAIL_QUANTITY_EXCEED = "Vượt quá số lượng tồn kho!";
-    public static final String INVOICE_DETAIL_QUANTITY_INVALID = "Số lượng phải là số nguyên hợp lệ.";
-    public static final String INVOICE_DETAIL_LOAD_SUCCESS = "Tải chi tiết hóa đơn thành công";
+    public static final String INVOICE_DETAIL_QUANTITY_EMPTY = text("invoice.detail.quantity.empty");
+    public static final String INVOICE_DETAIL_QUANTITY_MIN = text("invoice.detail.quantity.min");
+    public static final String INVOICE_DETAIL_QUANTITY_EXCEED = text("invoice.detail.quantity.exceed");
+    public static final String INVOICE_DETAIL_QUANTITY_INVALID = text("invoice.detail.quantity.invalid");
+    public static final String INVOICE_DETAIL_LOAD_SUCCESS = text("invoice.detail.load.success");
     // ==================== MODULE NHẬP HÀNG ====================
     /**
      * Các thông báo liên quan đến quá trình nhập hàng và quản lý hóa đơn nhập
      */
-    public static final String IMPORT_SUPPLIER_REQUIRED = "Vui lòng chọn nhà cung cấp";
-    public static final String IMPORT_SUPPLIER_ADD_SUCCESS = "Thêm nhà cung cấp thành công";
-    public static final String IMPORT_DETAIL_LOAD_SUCCESS = "Tải chi tiết phiếu nhập thành công";
+    public static final String IMPORT_SUPPLIER_REQUIRED = text("import.supplier.required");
+    public static final String IMPORT_SUPPLIER_ADD_SUCCESS = text("import.supplier.add.success");
+    public static final String IMPORT_DETAIL_LOAD_SUCCESS = text("import.detail.load.success");
     // ==================== MODULE NHÂN VIÊN (EMPLOYEE) ====================
     /**
      * Các thông báo liên quan đến quản lý thông tin nhân viên
      */
-    public static final String EMPLOYEE_REFRESH_SUCCESS = "Làm mới thành công";
-    public static final String EMPLOYEE_ADD_SUCCESS = "Thêm nhân viên thành công";
-    public static final String EMPLOYEE_DELETE_SUCCESS = "Xóa nhân viên thành công!";
-    public static final String EMPLOYEE_NO_SELECTION = "Vui lòng chọn một nhân viên!";
-    public static final String EMPLOYEE_UPDATE_SUCCESS = "Sửa nhân viên thành công";
-    public static final String EMPLOYEE_CANNOT_DELETE_SYSTEM = "Không thể xóa nhân viên hệ thống";
-    public static final String EMPLOYEE_CANNOT_DELETE_SELF = "Không thể xóa thông tin nhân viên của chính mình";
-    public static final String EMPLOYEE_CANNOT_UPDATE_SYSTEM = "Không thể cập nhật nhân viên hệ thống";
-    public static final String EMPLOYEE_CANNOT_UPDATE_SELF = "Không thể cập nhật thông tin nhân viên của chính mình ở UI này";
-    public static final String EMPLOYEE_ADD_DEPARTMENT_INVALID = "Phòng ban không còn được sử dụng";
-    public static final String EMPLOYEE_ERROR_DELETE_SAME_AUTHORITY = "Bạn không thể xóa nhân viên có cùng thẩm quyền quản trị.";
-    public static final String EMPLOYEE_ERROR_UPDATE_SAME_AUTHORITY = "Bạn không thể cập nhật nhân viên có cùng thẩm quyền quản trị.";
-    public static final String EMPLOYEE_DELETE_CONFIRM = "Bạn chắc muốn xóa nhân viên này?";
+    public static final String EMPLOYEE_REFRESH_SUCCESS = text("employee.refresh.success");
+    public static final String EMPLOYEE_ADD_SUCCESS = text("employee.add.success");
+    public static final String EMPLOYEE_DELETE_SUCCESS = text("employee.delete.success");
+    public static final String EMPLOYEE_NO_SELECTION = text("employee.no.selection");
+    public static final String EMPLOYEE_UPDATE_SUCCESS = text("employee.update.success");
+    public static final String EMPLOYEE_CANNOT_DELETE_SYSTEM = text("employee.cannot.delete.system");
+    public static final String EMPLOYEE_CANNOT_DELETE_SELF = text("employee.cannot.delete.self");
+    public static final String EMPLOYEE_CANNOT_UPDATE_SYSTEM = text("employee.cannot.update.system");
+    public static final String EMPLOYEE_CANNOT_UPDATE_SELF = text("employee.cannot.update.self");
+    public static final String EMPLOYEE_ADD_DEPARTMENT_INVALID = text("employee.add.department.invalid");
+    public static final String EMPLOYEE_ERROR_DELETE_SAME_AUTHORITY = text("employee.error.delete.same.authority");
+    public static final String EMPLOYEE_ERROR_UPDATE_SAME_AUTHORITY = text("employee.error.update.same.authority");
+    public static final String EMPLOYEE_DELETE_CONFIRM = text("employee.delete.confirm");
     // ==================== MODULE KHÁCH HÀNG (CUSTOMER) ====================
     /**
      * Các thông báo liên quan đến quản lý thông tin khách hàng
      */
-    public static final String CUSTOMER_ADD_SUCCESS = "Thêm khách hàng thành công";
-    public static final String CUSTOMER_ADD_DUPLICATE = "Đã có khách hàng trong cơ sở dữ liệu";
-    public static final String CUSTOMER_DELETE_SUCCESS = "Xóa khách hàng thành công!";
-    public static final String CUSTOMER_CANNOT_DELETE_SYSTEM = "Không thể xóa khách hàng vãng lai.";
-    public static final String CUSTOMER_DELETE_CONFIRM = "Bạn chắc muốn xóa khách hàng này?";
-    public static final String CUSTOMER_NO_SELECTION = "Vui lòng chọn một khách hàng để xóa!";
-    public static final String CUSTOMER_UPDATE_DUPLICATE = "Đã có khách hàng trong cơ sở dữ liệu";
-    public static final String CUSTOMER_UPDATE_SUCCESS = "Sửa khách hàng thành công";
+    public static final String CUSTOMER_ADD_SUCCESS = text("customer.add.success");
+    public static final String CUSTOMER_ADD_DUPLICATE = text("customer.add.duplicate");
+    public static final String CUSTOMER_DELETE_SUCCESS = text("customer.delete.success");
+    public static final String CUSTOMER_CANNOT_DELETE_SYSTEM = text("customer.cannot.delete.system");
+    public static final String CUSTOMER_DELETE_CONFIRM = text("customer.delete.confirm");
+    public static final String CUSTOMER_NO_SELECTION = text("customer.no.selection");
+    public static final String CUSTOMER_UPDATE_DUPLICATE = text("customer.update.duplicate");
+    public static final String CUSTOMER_UPDATE_SUCCESS = text("customer.update.success");
 
     // ==================== MODULE SẢN PHẨM (PRODUCT) ====================
     /**
      * Các thông báo liên quan đến quản lý sản phẩm và kho hàng
      */
-    public static final String PRODUCT_ADD_CATEGORY_INVALID = "Thể loại không còn được sử dụng";
-    public static final String PRODUCT_ADD_SUCCESS = "Thêm sản phẩm thành công";
-    public static final String PRODUCT_ADD_DUPLICATE = "Tên sản phẩm đã tồn tại trong hệ thống.";
-    public static final String PRODUCT_NO_SELECTION = "Vui lòng chọn sản phẩm";
-    public static final String PRODUCT_DELETE_WITH_STOCK = "Sản phẩm còn tồn kho, không thể ngừng kinh doanh hoặc xóa!";
-    public static final String PRODUCT_DELETE_CONFIRM = "Bạn chắc muốn xóa sản phẩm này?";
-    public static final String PRODUCT_DELETE_SUCCESS = "Xóa sản phẩm thành công!";
-    public static final String PRODUCT_UPDATE_SUCCESS = "Sửa sản phẩm thành công";
-    public static final String PRODUCT_UPDATE_DUPLICATE = "Tên sản phẩm đã tồn tại trong hệ thống.";
-    public static final String PRODUCT_IMAGE_RESET_SUCCESS = "Xóa ảnh sản phẩm thành công.";
-    public static final String PRODUCT_IMAGE_RESET_CONFIRM = "Bạn có chắc chắn muốn xóa ảnh không?";
+    public static final String PRODUCT_ADD_CATEGORY_INVALID = text("product.add.category.invalid");
+    public static final String PRODUCT_ADD_SUCCESS = text("product.add.success");
+    public static final String PRODUCT_ADD_DUPLICATE = text("product.add.duplicate");
+    public static final String PRODUCT_NO_SELECTION = text("product.no.selection");
+    public static final String PRODUCT_DELETE_WITH_STOCK = text("product.delete.with.stock");
+    public static final String PRODUCT_DELETE_CONFIRM = text("product.delete.confirm");
+    public static final String PRODUCT_DELETE_SUCCESS = text("product.delete.success");
+    public static final String PRODUCT_UPDATE_SUCCESS = text("product.update.success");
+    public static final String PRODUCT_UPDATE_DUPLICATE = text("product.update.duplicate");
+    public static final String PRODUCT_IMAGE_RESET_SUCCESS = text("product.image.reset.success");
+    public static final String PRODUCT_IMAGE_RESET_CONFIRM = text("product.image.reset.confirm");
 
     // ==================== MODULE NHÀ CUNG CẤP (SUPPLIER) ====================
     /**
      * Các thông báo liên quan đến quản lý nhà cung cấp
      */
-    public static final String SUPPLIER_NO_SELECTION = "Vui lòng chọn nhà cung cấp.";
-    public static final String SUPPLIER_DELETE_CONFIRM = "Bạn có chắc chắn muốn xóa nhà cung cấp này không?";
-    public static final String SUPPLIER_ADD_SUCCESS = "Thêm nhà cung cấp thành công";
-    public static final String SUPPLIER_ADD_DUPLICATE = "Đã có nhà cung cấp trong cơ sở dữ liệu";
-    public static final String SUPPLIER_UPDATE_DUPLICATE = "Đã có nhà cung cấp trong cơ sở dữ liệu";
-    public static final String SUPPLIER_UPDATE_SUCCESS = "Sửa nhà cung cấp thành công";
+    public static final String SUPPLIER_NO_SELECTION = text("supplier.no.selection");
+    public static final String SUPPLIER_DELETE_CONFIRM = text("supplier.delete.confirm");
+    public static final String SUPPLIER_ADD_SUCCESS = text("supplier.add.success");
+    public static final String SUPPLIER_ADD_DUPLICATE = text("supplier.add.duplicate");
+    public static final String SUPPLIER_UPDATE_DUPLICATE = text("supplier.update.duplicate");
+    public static final String SUPPLIER_UPDATE_SUCCESS = text("supplier.update.success");
     // ==================== MODULE LOẠI SẢN PHẨM (CATEGORY) ====================
     /**
      * Các thông báo liên quan đến quản lý danh mục/loại sản phẩm
      */
-    public static final String CATEGORY_ADD_DUPLICATE = "Tên thể loại đã tồn tại trong hệ thống.";
-    public static final String CATEGORY_ADD_SUCCESS = "Thêm thể loại thành công";
-    public static final String CATEGORY_CANNOT_DELETE_SYSTEM = "Không thể xóa thể loại gốc";
-    public static final String CATEGORY_DELETE_SUCCESS = "Xóa thể loại thành công";
-    public static final String CATEGORY_UPDATE_SUCCESS = "Cập nhật thể loại thành công";
-    public static final String CATEGORY_CANNOT_UPDATE_SYSTEM = "Không thể sửa thể loại gốc!";
-    public static final String CATEGORY_UPDATE_DUPLICATE = "Tên thể loại đã tồn tại trong hệ thống.";
-    public static final String CATEGORY_DELETE_CONFIRM = "Bạn có chắc chắn muốn xóa thể loại này không?";
-    public static final String CATEGORY_NO_SELECTION = "Vui lòng chọn thể loại.";
-    public static final String CATEGORY_DELETED_WARNING = "Thể loại này đã ngưng dùng, không nên chọn cho sản phẩm";
+    public static final String CATEGORY_ADD_DUPLICATE = text("category.add.duplicate");
+    public static final String CATEGORY_ADD_SUCCESS = text("category.add.success");
+    public static final String CATEGORY_CANNOT_DELETE_SYSTEM = text("category.cannot.delete.system");
+    public static final String CATEGORY_DELETE_SUCCESS = text("category.delete.success");
+    public static final String CATEGORY_UPDATE_SUCCESS = text("category.update.success");
+    public static final String CATEGORY_CANNOT_UPDATE_SYSTEM = text("category.cannot.update.system");
+    public static final String CATEGORY_UPDATE_DUPLICATE = text("category.update.duplicate");
+    public static final String CATEGORY_DELETE_CONFIRM = text("category.delete.confirm");
+    public static final String CATEGORY_NO_SELECTION = text("category.no.selection");
+    public static final String CATEGORY_DELETED_WARNING = text("category.deleted.warning");
 
     // ==================== MODULE PHÒNG BAN (DEPARTMENT) ====================
     /**
      * Các thông báo liên quan đến quản lý phòng ban
      */
-    public static final String DEPARTMENT_DELETED_WARNING = "Phòng ban này đã ngưng dùng, không nên chọn cho nhân viên";
+    public static final String DEPARTMENT_DELETED_WARNING = text("department.deleted.warning");
 
     // ==================== MODULE CHIẾT KHẤU (DISCOUNT) ====================
     /**
      * Các thông báo liên quan đến quản lý chiết khấu và khuyến mãi
      */
     // Placeholder cho các messages về discount
-    public static final String DISCOUNT_ADD_DUPLICATE = "Đã có khuyến mãi trong cơ sở dữ liệu";
-    public static final String DISCOUNT_DETAIL_LOAD_SUCCESS = "Tải chi tiết khuyến mãi thành công";
-    public static final String DISCOUNT_ADD_SUCCESS = "Tạo khuyến mãi thành công!";
-    public static final String DISCOUNT_UPDATE_SUCCESS = "Cập nhật khuyến mãi thành công!";
-    public static final String DISCOUNT_DELETE_SUCCESS = "Xóa khuyến mãi thành công";
-    public static final String DISCOUNT_IN_USED = "Khuyến mãi đã được sử dụng, không thể xóa!";
-    public static final String DISCOUNT_LOCK_START_DATE = "Ngày bắt đầu không được sửa vì khuyến mãi đã được sử dụng!";
-    public static final String DISCOUNT_ADD_DETAIL_SUCCESS = "Thêm chi tiết khuyến mãi thành công.";
-    public static final String DISCOUNT_UPDATE_DETAIL_SUCCESS = "Sửa chi tiết khuyến mãi thành công.";
-    public static final String DISCOUNT_DELETE_DETAIL_SUCCESS = "Xóa chi tiết khuyến mãi thành công.";
-    public static final String DISCOUNT_LOCK_OUTDATE = "Khuyến mãi đã hết hạn, không thể sửa.";
-    public static final String DISCOUNT_NO_SELECTION = "Vui lòng chọn khuyến mãi.";
-    public static final String DISCOUNT_DETAIL_NO_SELECTION = "Vui lòng chọn chi tiết khuyến mãi.";
-    public static final String DISCOUNT_DELETE_CONFIRM = "Bạn có chắc chắn muốn xóa khuyến mãi này không?";
+    public static final String DISCOUNT_ADD_DUPLICATE = text("discount.add.duplicate");
+    public static final String DISCOUNT_DETAIL_LOAD_SUCCESS = text("discount.detail.load.success");
+    public static final String DISCOUNT_ADD_SUCCESS = text("discount.add.success");
+    public static final String DISCOUNT_UPDATE_SUCCESS = text("discount.update.success");
+    public static final String DISCOUNT_DELETE_SUCCESS = text("discount.delete.success");
+    public static final String DISCOUNT_IN_USED = text("discount.in.used");
+    public static final String DISCOUNT_LOCK_START_DATE = text("discount.lock.start.date");
+    public static final String DISCOUNT_ADD_DETAIL_SUCCESS = text("discount.add.detail.success");
+    public static final String DISCOUNT_UPDATE_DETAIL_SUCCESS = text("discount.update.detail.success");
+    public static final String DISCOUNT_DELETE_DETAIL_SUCCESS = text("discount.delete.detail.success");
+    public static final String DISCOUNT_LOCK_OUTDATE = text("discount.lock.outdate");
+    public static final String DISCOUNT_NO_SELECTION = text("discount.no.selection");
+    public static final String DISCOUNT_DETAIL_NO_SELECTION = text("discount.detail.no.selection");
+    public static final String DISCOUNT_DELETE_CONFIRM = text("discount.delete.confirm");
     // ==================== MODULE PHÂN QUYỀN (ROLE & PERMISSION)
     // ====================
     /**
@@ -142,22 +152,22 @@ public class AppMessages {
     /**
      * Các thông báo liên quan đến quản lý tài khoản người dùng
      */
-    public static final String ACCOUNT_PASSWORD_CHANGE_SUCCESS = "Đổi mật khẩu thành công!";
-    public static final String ACCOUNT_DELETE_SUCCESS = "Xóa tài khoản thành công!";
-    public static final String ACCOUNT_UPDATE_SUCCESS = "Cập nhật tài khoản thành công!";
-    public static final String ACCOUNT_RESET_PASSWORD_SUCCESS = "Reset mật khẩu thành công! Mật khẩu mới là: 123456";
-    public static final String ACCOUNT_OLD_PASSWORD_WRONG = "Mật khẩu cũ không đúng. Vui lòng thử lại.";
-    public static final String ACCOUNT_CANNOT_DELETE_SYSTEM = "Không thể xóa tài khoản gốc hệ thống";
-    public static final String ACCOUNT_CANNOT_DELETE_SELF = "Không thể xóa tài khoản của chính mình";
-    public static final String ACCOUNT_USERNAME_DUPLICATE = "Tài khoản đã tồn tại. Vui lòng chọn tên khác.";
-    public static final String ACCOUNT_ADD_SUCCESS = "Thêm tài khoản thành công!";
-    public static final String ACCOUNT_NOT_FOUND = "Tài khoản không tồn tại.";
-    public static final String LOGIN_SUCCESS = "Đăng nhập thành công!";
-    public static final String LOGIN_EMPTY_CREDENTIALS = "Vui lòng điền tài khoản và mật khẩu";
-    public static final String LOGIN_INVALID_CREDENTIALS = "Tài khoản hoặc mật khẩu không chính xác!";
-    public static final String LOGIN_ACCOUNT_LOCKED = "Tài khoản của bạn hiện đang bị khóa!";
-    public static final String LOGOUT_CONFIRM = "Bạn chắc muốn đăng xuất?";
-    public static final String LOGOUT_SUCCESS = "Đăng xuất thành công";
+    public static final String ACCOUNT_PASSWORD_CHANGE_SUCCESS = text("account.password.change.success");
+    public static final String ACCOUNT_DELETE_SUCCESS = text("account.delete.success");
+    public static final String ACCOUNT_UPDATE_SUCCESS = text("account.update.success");
+    public static final String ACCOUNT_RESET_PASSWORD_SUCCESS = text("account.reset.password.success");
+    public static final String ACCOUNT_OLD_PASSWORD_WRONG = text("account.old.password.wrong");
+    public static final String ACCOUNT_CANNOT_DELETE_SYSTEM = text("account.cannot.delete.system");
+    public static final String ACCOUNT_CANNOT_DELETE_SELF = text("account.cannot.delete.self");
+    public static final String ACCOUNT_USERNAME_DUPLICATE = text("account.username.duplicate");
+    public static final String ACCOUNT_ADD_SUCCESS = text("account.add.success");
+    public static final String ACCOUNT_NOT_FOUND = text("account.not.found");
+    public static final String LOGIN_SUCCESS = text("login.success");
+    public static final String LOGIN_EMPTY_CREDENTIALS = text("login.empty.credentials");
+    public static final String LOGIN_INVALID_CREDENTIALS = text("login.invalid.credentials");
+    public static final String LOGIN_ACCOUNT_LOCKED = text("login.account.locked");
+    public static final String LOGOUT_CONFIRM = text("logout.confirm");
+    public static final String LOGOUT_SUCCESS = text("logout.success");
     // Placeholder cho các messages về account
 
     // ==================== MODULE THỐNG KÊ (STATISTIC) ====================
@@ -167,23 +177,23 @@ public class AppMessages {
     // Placeholder cho các messages về thống kê
 
     // ==================== MODULE TRẠNG THÁI (STATUS) ====================
-    public static final String STATUS_IDForType_INVALID = "Status ID không hợp lệ.";
+    public static final String STATUS_IDForType_INVALID = text("status.idfortype.invalid");
 
     // ==================== CÁC THÔNG BÁO CHUNG (GENERAL) ====================
     /**
      * Các thông báo chung dùng cho nhiều module
      */
-    public static final String DIALOG_TITLE = "Thông báo";
-    public static final String DIALOG_TITLE_CONFIRM = "Thông báo xác nhận";
-    public static final String GENERAL_REFRESH_SUCCESS = "Làm mới thành công";
-    public static final String DB_ERROR = "Lỗi kết nối cơ sở dữ liệu. Vui lòng thử lại sau.";
-    public static final String UNKNOWN_ERROR = "Lỗi không xác định. Vui lòng thử lại.";
-    public static final String OPERATION_SUCCESS = "Thao tác thành công!";
-    public static final String INVALID_DATA = "Dữ liệu đầu vào không hợp lệ";
-    public static final String INVALID_PARAMS = "Tham số không hợp lệ";
-    public static final String NOT_FOUND = "Không tìm thấy dữ liệu yêu cầu";
-    public static final String UNAUTHORIZED = "Bạn không có quyền để thực hiện thao tác này.";
-    public static final String DATA_ALREADY_DELETED = "Dữ liệu này đã ở trạng thái Inactive (xóa hoặc ngừng hoạt động)";
-    public static final String FORCE_RELOGIN = "Phiên đã hết hạn, bị thay thế bởi lần đăng nhập khác hoặc bị thu hồi.";
-    public static final String REQUEST_RELOGIN = "Vui lòng đăng nhập lại.";
+    public static final String DIALOG_TITLE = text("dialog.title");
+    public static final String DIALOG_TITLE_CONFIRM = text("dialog.title.confirm");
+    public static final String GENERAL_REFRESH_SUCCESS = text("general.refresh.success");
+    public static final String DB_ERROR = text("db.error");
+    public static final String UNKNOWN_ERROR = text("unknown.error");
+    public static final String OPERATION_SUCCESS = text("operation.success");
+    public static final String INVALID_DATA = text("invalid.data");
+    public static final String INVALID_PARAMS = text("invalid.params");
+    public static final String NOT_FOUND = text("not.found");
+    public static final String UNAUTHORIZED = text("unauthorized");
+    public static final String DATA_ALREADY_DELETED = text("data.already.deleted");
+    public static final String FORCE_RELOGIN = text("force.relogin");
+    public static final String REQUEST_RELOGIN = text("request.relogin");
 }

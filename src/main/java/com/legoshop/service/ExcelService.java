@@ -1,6 +1,9 @@
 package com.legoshop.service;
 
-import com.legoshop.service.CategoryService;
+import com.legoshop.util.AppMessages;
+
+import com.legoshop.repository.EmployeeRepository;
+import com.legoshop.repository.ProductRepository;
 import com.legoshop.service.EmployeeService;
 import com.legoshop.service.ProductService;
 import com.legoshop.dto.BUSResult;
@@ -37,6 +40,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.sql.SQLException;
+import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 
 import static java.time.LocalDate.now;
 
@@ -60,72 +69,100 @@ public class ExcelService {
      * @param rowMapper function để map object sang Row
      * @param <T>       kiểu dữ liệu generic
      */
-    public <T> void exportGeneric(
-            String fileName,
-            List<String> headers,
-            List<T> data,
+    public <T> void exportGeneric(String fileName, List<String> headers, List<T> data,
             BiConsumer<Row, T> rowMapper) throws IOException {
-        Workbook workbook = new XSSFWorkbook();
-        Sheet sheet = workbook.createSheet("Source");
+        exportRows(fileName, headers, data::forEach, rowMapper, true);
+        openExport(fileName);
+    }
 
-        // Tạo header row với style
-        Row headerRow = sheet.createRow(0);
-        CellStyle headerStyle = workbook.createCellStyle();
-        Font headerFont = workbook.createFont();
-        headerFont.setBold(true);
-        headerFont.setColor(IndexedColors.WHITE.getIndex());
-        headerStyle.setFont(headerFont);
-        headerStyle.setFillForegroundColor(IndexedColors.DARK_BLUE.getIndex());
-        headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+    @FunctionalInterface
+    interface ExportRows<T> {
+        void read(Consumer<T> sink) throws SQLException;
+    }
 
-        for (int i = 0; i < headers.size(); i++) {
-            Cell cell = headerRow.createCell(i);
-            cell.setCellValue(headers.get(i));
-            cell.setCellStyle(headerStyle);
+    <T> int exportRows(String fileName, List<String> headers, ExportRows<T> rows,
+            BiConsumer<Row, T> rowMapper, boolean allowEmpty) throws IOException {
+        Path destination = Path.of(fileName).toAbsolutePath();
+        Path temporary = Files.createTempFile(destination.getParent(), "lego-export-", ".xlsx");
+        var workbook = new SXSSFWorkbook(250);
+        workbook.setCompressTempFiles(true);
+        try (workbook) {
+            var sheet = workbook.createSheet("Source");
+            sheet.trackAllColumnsForAutoSizing();
+            Row header = sheet.createRow(0);
+            CellStyle style = workbook.createCellStyle();
+            Font font = workbook.createFont();
+            font.setBold(true);
+            font.setColor(IndexedColors.WHITE.getIndex());
+            style.setFont(font);
+            style.setFillForegroundColor(IndexedColors.DARK_BLUE.getIndex());
+            style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+            for (int column = 0; column < headers.size(); column++) {
+                Cell cell = header.createCell(column);
+                cell.setCellValue(headers.get(column));
+                cell.setCellStyle(style);
+            }
+
+            int[] nextRow = {1};
+            rows.read(item -> rowMapper.accept(sheet.createRow(nextRow[0]++), item));
+            if (nextRow[0] == 1 && !allowEmpty) {
+                return 0;
+            }
+            for (int column = 0; column < headers.size(); column++) {
+                sheet.autoSizeColumn(column);
+            }
+            try (var output = Files.newOutputStream(temporary)) {
+                workbook.write(output);
+            }
+            Files.move(temporary, destination, StandardCopyOption.REPLACE_EXISTING);
+            return nextRow[0] - 1;
+        } catch (SQLException error) {
+            throw new IOException("Could not read export rows", error);
+        } finally {
+            workbook.dispose();
+            Files.deleteIfExists(temporary);
         }
+    }
 
-        // Tạo data rows
-        int rowIndex = 1;
-        for (T item : data) {
-            Row dataRow = sheet.createRow(rowIndex++);
-            rowMapper.accept(dataRow, item);
+    private static void openExport(String fileName) throws IOException {
+        if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+            Desktop.getDesktop().open(new File(fileName));
         }
-
-        // Auto-size all columns
-        for (int i = 0; i < headers.size(); i++) {
-            sheet.autoSizeColumn(i);
-        }
-
-        fileHandler.saveAndOpenFile(fileName, workbook, false);
     }
 
     /**
      * Export danh sách nhân viên - trả về BUSResult
      */
     public BUSResult exportEmployeeToFileExcel() {
+        return exportEmployeeToFileExcel(null);
+    }
+
+    public BUSResult exportEmployeeToFileExcel(File targetFile) {
         try {
-            List<EmployeeExcelDTO> employees = EmployeeService.getInstance().getAllEmployeesForExcel();
-
-            if (employees.isEmpty()) {
-                return new BUSResult(BUSOperationResult.FAIL, "Không có nhân viên nào để export");
-            }
-
             List<String> headers = Arrays.asList(
                     "ID", "Họ tên", "Giới tính", "Vị trí", "Phòng ban", "Tên tài khoản", "Trạng thái");
 
-            String folderName = "excel";
-            File folder = new File(folderName);
-            if (!folder.exists()) {
-                folder.mkdirs();
+            String fileName;
+            if (targetFile != null) {
+                File parent = targetFile.getParentFile();
+                if (parent != null && !parent.exists()) {
+                    parent.mkdirs();
+                }
+                fileName = targetFile.getAbsolutePath();
+            } else {
+                String folderName = "excel";
+                File folder = new File(folderName);
+                if (!folder.exists()) {
+                    folder.mkdirs();
+                }
+                String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm-ss"));
+                fileName = folderName + File.separator + "employee_" + timestamp + ".xlsx";
             }
 
-            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm-ss"));
-            String fileName = folderName + File.separator + "employee_" + timestamp + ".xlsx";
-
-            exportGeneric(
+            int count = this.<EmployeeExcelDTO>exportRows(
                     fileName,
                     headers,
-                    employees,
+                    EmployeeRepository.getInstance()::streamForExcel,
                     (row, emp) -> {
                         row.createCell(0).setCellValue(emp.getId());
                         row.createCell(1).setCellValue(emp.getFullName());
@@ -134,21 +171,19 @@ public class ExcelService {
                         row.createCell(4).setCellValue(emp.getDepartmentName());
                         row.createCell(5).setCellValue(emp.getUsername());
                         row.createCell(6).setCellValue(emp.getStatusDescription());
-                    });
-
-            // Mở file
-            File excelFile = new File(fileName);
-            if (excelFile.exists() && Desktop.isDesktopSupported()) {
-                Desktop.getDesktop().open(excelFile);
+                    }, false);
+            if (count == 0) {
+                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-service.khong-co-nhan-vien-nao-de-export"));
             }
+            openExport(fileName);
 
-            return new BUSResult(BUSOperationResult.SUCCESS, "Xuất file Excel thành công!");
+            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("excel-file-handler.xuat-file-excel-thanh-cong"));
         } catch (IOException e) {
             System.err.println("Lỗi export Excel: " + e.getMessage());
-            return new BUSResult(BUSOperationResult.FAIL, "Lỗi khi xuất file Excel: " + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-service.loi-khi-xuat-file-excel") + e.getMessage());
         } catch (Exception e) {
             System.err.println("Lỗi export Excel: " + e.getMessage());
-            return new BUSResult(BUSOperationResult.DB_ERROR, "Lỗi không xác định: " + e.getMessage());
+            return new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.text("excel-service.loi-khong-xac-dinh") + e.getMessage());
         }
     }
 
@@ -157,29 +192,35 @@ public class ExcelService {
      * Columns: Mã SP, Tên Sản Phẩm, Kho, Giá bán, Trạng thái
      */
     public BUSResult exportProductListToExcel() {
+        return exportProductListToExcel(null);
+    }
+
+    public BUSResult exportProductListToExcel(File targetFile) {
         try {
-            List<ProductDisplayDTO> products = ProductService.getInstance().getAllForDisplay();
-
-            if (products.isEmpty()) {
-                return new BUSResult(BUSOperationResult.FAIL, "Không có sản phẩm nào để export");
-            }
-
             List<String> headers = Arrays.asList(
                     "Mã SP", "Tên Sản Phẩm", "Kho", "Giá bán", "Trạng thái");
 
-            String folderName = "excel";
-            File folder = new File(folderName);
-            if (!folder.exists()) {
-                folder.mkdirs();
+            String fileName;
+            if (targetFile != null) {
+                File parent = targetFile.getParentFile();
+                if (parent != null && !parent.exists()) {
+                    parent.mkdirs();
+                }
+                fileName = targetFile.getAbsolutePath();
+            } else {
+                String folderName = "excel";
+                File folder = new File(folderName);
+                if (!folder.exists()) {
+                    folder.mkdirs();
+                }
+                String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm-ss"));
+                fileName = folderName + File.separator + "product_list_" + timestamp + ".xlsx";
             }
 
-            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm-ss"));
-            String fileName = folderName + File.separator + "product_list_" + timestamp + ".xlsx";
-
-            exportGeneric(
+            int count = this.<ProductDisplayDTO>exportRows(
                     fileName,
                     headers,
-                    products,
+                    ProductRepository.getInstance()::streamForDisplay,
                     (row, prod) -> {
                         row.createCell(0).setCellValue(prod.getId());
                         row.createCell(1).setCellValue(prod.getName());
@@ -187,48 +228,33 @@ public class ExcelService {
                         row.createCell(3).setCellValue(
                                 prod.getSellingPrice() != null ? prod.getSellingPrice().doubleValue() : 0);
                         row.createCell(4).setCellValue(prod.getStatusDescription());
-                    });
-
-            // Mở file
-            File excelFile = new File(fileName);
-            if (excelFile.exists() && Desktop.isDesktopSupported()) {
-                Desktop.getDesktop().open(excelFile);
+                    }, false);
+            if (count == 0) {
+                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-service.khong-co-san-pham-nao-de-export"));
             }
+            openExport(fileName);
 
-            return new BUSResult(BUSOperationResult.SUCCESS, "Xuất file Excel thành công!");
+            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("excel-file-handler.xuat-file-excel-thanh-cong"));
         } catch (IOException e) {
             System.err.println("Lỗi export Excel: " + e.getMessage());
-            return new BUSResult(BUSOperationResult.FAIL, "Lỗi khi xuất file Excel: " + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-service.loi-khi-xuat-file-excel") + e.getMessage());
         } catch (Exception e) {
             System.err.println("Lỗi export Excel: " + e.getMessage());
-            return new BUSResult(BUSOperationResult.DB_ERROR, "Lỗi không xác định: " + e.getMessage());
+            return new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.text("excel-service.loi-khong-xac-dinh") + e.getMessage());
         }
     }
 
     public void exportProductToFileExcel() throws IOException {
-        List<ProductDTO> products = ProductService.getInstance().getAll();
-        CategoryService categoryService = CategoryService.getInstance();
-
-        List<String> headers = Arrays.asList(
-                "ID", "Name", "Description", "Category Name", "Status");
-
-        exportGeneric(
-                "products.xlsx",
-                headers,
-                products,
-                (row, prod) -> {
-                    String categoryName = "";
-                    if (prod.getCategoryId() > 0) {
-                        categoryName = categoryService.getById(prod.getCategoryId()) != null
-                                ? categoryService.getById(prod.getCategoryId()).getName()
-                                : "";
-                    }
-                    row.createCell(0).setCellValue(prod.getId());
-                    row.createCell(1).setCellValue(prod.getName());
-                    row.createCell(2).setCellValue(prod.getDescription());
-                    row.createCell(3).setCellValue(categoryName);
-                    row.createCell(4).setCellValue(prod.getStatusId());
-                });
+        this.<ProductDisplayDTO>exportRows("products.xlsx",
+                List.of("ID", "Name", "Description", "Category Name", "Status"),
+                ProductRepository.getInstance()::streamForDisplay, (row, product) -> {
+                    row.createCell(0).setCellValue(product.getId());
+                    row.createCell(1).setCellValue(product.getName());
+                    row.createCell(2).setCellValue(product.getDescription());
+                    row.createCell(3).setCellValue(product.getCategoryName());
+                    row.createCell(4).setCellValue(product.getStatusId());
+                }, true);
+        openExport("products.xlsx");
     }
 
     private boolean isRowEmpty(Row row) {
@@ -698,7 +724,7 @@ public class ExcelService {
 
                     // Create TempDetailImportDTO
                     com.legoshop.dto.TempDetailImportDTO detail = new com.legoshop.dto.TempDetailImportDTO();
-                    detail.setProductId(productId);
+                    detail.setProductId(product.getId());
                     detail.setName(product.getName());
                     detail.setQuantity(quantity);
                     detail.setImportPrice(importPrice);
@@ -735,7 +761,7 @@ public class ExcelService {
             case STRING:
                 return cell.getStringCellValue();
             case NUMERIC:
-                return String.valueOf((int) cell.getNumericCellValue());
+                return BigDecimal.valueOf(cell.getNumericCellValue()).stripTrailingZeros().toPlainString();
             default:
                 return "";
         }

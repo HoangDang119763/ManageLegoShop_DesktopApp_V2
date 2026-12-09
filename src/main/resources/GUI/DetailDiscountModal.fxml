@@ -7,102 +7,60 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.ColumnConstraints?>
-<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.shape.Line?>
-<?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="380.0" prefWidth="400.0" styleClass="white-bg" stylesheets="@../css/base.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.legoshop.controller.DetailDiscountModalController">
+<AnchorPane prefHeight="350.0" prefWidth="430.0" stylesheets="@../css/base.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.legoshop.controller.DetailDiscountModalController">
     <children>
-        <BorderPane style="-fx-border-color: #30bac4; -fx-border-width: 2px;" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+        <BorderPane styleClass="modal-shell" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
             <top>
-                <VBox alignment="TOP_CENTER" BorderPane.alignment="CENTER">
+                <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="modal-header">
                     <children>
-                        <AnchorPane prefHeight="50.0">
-                            <children>
-                                <Label fx:id="modalName" alignment="CENTER" prefHeight="35.0" text="MỨC KHUYẾN MÃI" textFill="#30bac4" AnchorPane.leftAnchor="40.0" AnchorPane.rightAnchor="40.0" AnchorPane.topAnchor="10.0">
-                                    <font><Font name="Arial Bold" size="18.0" /></font>
-                                </Label>
-                                <Button fx:id="closeBtn" minWidth="35.0" mnemonicParsing="false" prefHeight="25.0" prefWidth="40.0" styleClass="close" AnchorPane.rightAnchor="5.0" AnchorPane.topAnchor="5.0">
-                                    <graphic>
-                                        <FontAwesomeIcon fill="#7f8c8d" glyphName="CLOSE" size="1.2em" styleClass="close-icon" />
-                                    </graphic>
-                                </Button>
-                            </children>
-                        </AnchorPane>
-                        <Line endX="350.0" stroke="#eee" strokeWidth="1.2" />
+                        <FontAwesomeIcon fill="#0D7377" glyphName="GIFT" size="1.2em" />
+                        <Label fx:id="modalName" styleClass="modal-title" text="Mức khuyến mãi" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="closeBtn" focusTraversable="false" mnemonicParsing="false" styleClass="modal-close-btn">
+                            <graphic>
+                                <FontAwesomeIcon glyphName="CLOSE" size="1.15em" styleClass="modal-close-icon" />
+                            </graphic>
+                        </Button>
                     </children>
-                </VBox>
+                </HBox>
             </top>
 
             <center>
                 <VBox spacing="12.0" BorderPane.alignment="CENTER">
-                    <padding><Insets left="30.0" right="30.0" top="15.0" /></padding>
+                    <padding>
+                        <Insets bottom="16.0" left="22.0" right="22.0" top="18.0" />
+                    </padding>
                     <children>
-                        <GridPane vgap="10.0">
-                            <columnConstraints>
-                                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" />
-                            </columnConstraints>
-                            <children>
-                                <VBox spacing="3.0">
-                                    <children>
-                                        <Label styleClass="label-s" text="Kiểu khuyến mãi" textFill="#30bac4">
-                                            <font><Font name="Arial Bold" size="12.0" /></font>
-                                        </Label>
-                                        <TextField fx:id="txtTypeDiscount" editable="false" prefHeight="30.0" styleClass="textfield-1, readonly" />
-                                    </children>
-                                </VBox>
-                                <VBox spacing="3.0" GridPane.rowIndex="1">
-                                    <children>
-                                        <Label styleClass="label-s" text="Giá trị đơn hàng tối thiểu *" textFill="#30bac4">
-                                            <font><Font name="Arial Bold" size="12.0" /></font>
-                                        </Label>
-                                        <TextField fx:id="txtTotalPriceInvoice" prefHeight="30.0" promptText="VD: 50.000" styleClass="textfield-1" />
-                                    </children>
-                                </VBox>
-                                <VBox spacing="3.0" GridPane.rowIndex="2">
-                                    <children>
-                                        <Label styleClass="label-s" text="Mức giảm giá *" textFill="#30bac4">
-                                            <font><Font name="Arial Bold" size="12.0" /></font>
-                                        </Label>
-                                        <TextField fx:id="txtDiscountAmount" prefHeight="30.0" promptText="VD: 10(%) hoặc 50.000" styleClass="textfield-1" />
-                                    </children>
-                                </VBox>
-                            </children>
-                            <rowConstraints>
-                                <RowConstraints />
-                                <RowConstraints />
-                                <RowConstraints />
-                            </rowConstraints>
-                        </GridPane>
-
-                        <HBox alignment="CENTER_LEFT" spacing="10.0">
-                            <children>
-                                <AnchorPane HBox.hgrow="ALWAYS" />
-                                <FontAwesomeIcon fill="#30bac4" glyphName="GIFT" opacity="0.15" size="3em" />
-                            </children>
-                        </HBox>
+                        <VBox spacing="5.0">
+                            <Label styleClass="form-label" text="Kiểu khuyến mãi" />
+                            <TextField fx:id="txtTypeDiscount" editable="false" styleClass="app-input, app-input-readonly" />
+                        </VBox>
+                        <VBox spacing="5.0">
+                            <Label styleClass="form-label" text="Giá trị đơn hàng tối thiểu *" />
+                            <TextField fx:id="txtTotalPriceInvoice" promptText="VD: 50000" styleClass="app-input" />
+                        </VBox>
+                        <VBox spacing="5.0">
+                            <Label styleClass="form-label" text="Mức giảm giá *" />
+                            <TextField fx:id="txtDiscountAmount" promptText="VD: 10 (%) hoặc 50000" styleClass="app-input" />
+                        </VBox>
                     </children>
                 </VBox>
             </center>
 
             <bottom>
-                <AnchorPane prefHeight="65.0" BorderPane.alignment="CENTER">
+                <HBox alignment="CENTER_RIGHT" spacing="10.0" styleClass="modal-footer">
                     <children>
-                        <Line endX="350.0" layoutX="25.0" stroke="#eee" strokeWidth="1.2" AnchorPane.topAnchor="0.0" />
-                        <HBox alignment="CENTER_RIGHT" spacing="15.0" AnchorPane.bottomAnchor="15.0" AnchorPane.rightAnchor="10.0">
-                            <children>
-                                <Button fx:id="saveBtn" mnemonicParsing="false" prefHeight="35.0" prefWidth="180.0" styleClass="action-btn" text="LƯU THÔNG TIN">
-                                    <graphic><FontAwesomeIcon fill="WHITE" glyphName="SAVE" size="1.1em" /></graphic>
-                                    <font><Font name="System Bold" size="12.0" /></font>
-                                </Button>
-                            </children>
-                        </HBox>
+                        <Button fx:id="saveBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="Lưu mức giảm">
+                            <graphic>
+                                <FontAwesomeIcon glyphName="SAVE" size="1.05em" styleClass="btn-icon" />
+                            </graphic>
+                        </Button>
                     </children>
-                </AnchorPane>
+                </HBox>
             </bottom>
         </BorderPane>
         <fx:include fx:id="loadingOverlay" source="LoadingOverlay.fxml" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />

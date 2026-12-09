@@ -397,21 +397,21 @@ public class InvoiceService extends BaseService<InvoiceDTO, Integer> {
             // Return appropriate error message
             String errCode = e.getMessage();
             if ("INVOICE_MASTER_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, "Lỗi khi tạo phiếu bán.");
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.loi-khi-tao-phieu-ban"));
             } else if ("DETAIL_INVOICE_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, "Lỗi khi tạo chi tiết phiếu bán.");
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.loi-khi-tao-chi-tiet-phieu-ban"));
             } else if ("INSUFFICIENT_STOCK".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, "Số lượng sản phẩm không đủ để bán.");
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.so-luong-san-pham-khong-du-de-ban"));
             } else if ("UPDATE_STOCK_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, "Lỗi khi cập nhật tồn kho sản phẩm.");
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.loi-khi-cap-nhat-ton-kho-san-pham"));
             } else if ("UPDATE_PRICE_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, "Lỗi khi cập nhật giá bán mới.");
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.loi-khi-cap-nhat-gia-ban-moi"));
             } else if ("UPDATE_PUSHED_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, "Lỗi khi cập nhật trạng thái đẩy giá.");
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.loi-khi-cap-nhat-trang-thai-day-gia"));
             } else if ("SET_STOCK_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, "Lỗi khi cập nhật tồn kho từ lô đẩy.");
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.loi-khi-cap-nhat-ton-kho-tu-lo"));
             } else if ("UPDATE_IMPORT_STATUS_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, "Lỗi khi cập nhật trạng thái phiếu nhập.");
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.loi-khi-cap-nhat-trang-thai-phieu-nhap"));
             } else {
                 finalResult = new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.DB_ERROR + ": " + errCode);
             }

@@ -1,250 +1,261 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.legoshop.ui.component.PageHeader?>
 <?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon?>
-<?import java.lang.String?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
-<?import javafx.scene.control.TableColumn?>
-<?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.shape.Line?>
-<?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="650.0" prefWidth="1074.0" styleClass="white-bg" stylesheets="@../css/base.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.legoshop.controller.EmployeeInfoController">
+<AnchorPane prefHeight="672.0" prefWidth="1088.0" styleClass="app-canvas" stylesheets="@../css/base.css" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.legoshop.controller.EmployeeInfoController">
     <children>
-        <BorderPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-            <center>
-                <TabPane fx:id="tabPaneInfo" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
+        <VBox spacing="12.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+            <padding>
+                <Insets bottom="14.0" left="18.0" right="18.0" top="14.0" />
+            </padding>
+            <children>
+                <PageHeader subtitle="Xem thông tin công tác, cập nhật hồ sơ cá nhân và đổi mật khẩu tài khoản" title="Hồ sơ cá nhân" />
+
+                <TabPane fx:id="tabPaneInfo" styleClass="app-tab-pane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
                     <tabs>
                         <Tab fx:id="tabPersonalInfo" text="Hồ sơ nhân viên">
                             <content>
-                                <VBox alignment="TOP_CENTER" prefHeight="623.2" prefWidth="1074.4">
-                                    <padding><Insets bottom="15.0" left="20.0" right="20.0" top="10.0" /></padding>
+                                <VBox fx:id="vboxPersonalInfo" spacing="16.0" styleClass="app-card">
+                                    <padding>
+                                        <Insets bottom="18.0" left="20.0" right="20.0" top="18.0" />
+                                    </padding>
                                     <children>
-                                        <VBox fx:id="vboxPersonalInfo" spacing="10.0" styleClass="white-bg, shadow" VBox.vgrow="ALWAYS">
-                                            <padding><Insets bottom="10.0" left="15.0" right="30.0" top="10.0" /></padding>
+                                        <HBox alignment="CENTER_LEFT" spacing="10.0">
                                             <children>
-                                                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                                <FontAwesomeIcon fill="#0D7377" glyphName="USER" size="1.3em" />
+                                                <Label styleClass="section-title" text="Thông tin công tác" />
+                                                <Region HBox.hgrow="ALWAYS" />
+                                                <HBox alignment="CENTER_RIGHT" spacing="16.0">
                                                     <children>
-                                                        <FontAwesomeIcon fill="#1f7d84" glyphName="USER_SECRET" size="1.8em" />
-                                                        <Label minWidth="190.0" styleClass="label-header" text="HỒ SƠ NHÂN VIÊN" textFill="#1f7d84">
-                                                            <font><Font name="System Bold" size="20.0" /></font>
-                                                        </Label>
-                                                        <Region prefHeight="39.0" prefWidth="550.0" HBox.hgrow="ALWAYS" />
-                                                        <VBox alignment="CENTER_RIGHT" spacing="1.0">
-                                                            <children>
-                                                                <HBox alignment="CENTER_RIGHT" spacing="5.0">
-                                                                    <Label minWidth="75.0" styleClass="label-metadata" text="Ngày tạo:" />
-                                                                    <Label fx:id="lblCreatedAt" minWidth="155.0" styleClass="label-metadata-date" text="--/--/----" textFill="#7f8c8d" />
-                                                                </HBox>
-                                                                <HBox alignment="CENTER_RIGHT" minWidth="200.0" spacing="5.0">
-                                                                    <Label minWidth="75.0" styleClass="label-metadata" text="Cập nhật:" />
-                                                                    <Label fx:id="lblUpdatedAt" minWidth="155.0" styleClass="label-metadata-date" text="--/--/----" textFill="#7f8c8d" />
-                                                                </HBox>
-                                                            </children>
-                                                        </VBox>
+                                                        <HBox alignment="CENTER_LEFT" spacing="5.0">
+                                                            <Label styleClass="metadata-label" text="Ngày tạo:" />
+                                                            <Label fx:id="lblCreatedAt" styleClass="page-subtitle" text="--/--/----" />
+                                                        </HBox>
+                                                        <HBox alignment="CENTER_LEFT" spacing="5.0">
+                                                            <Label styleClass="metadata-label" text="Cập nhật:" />
+                                                            <Label fx:id="lblUpdatedAt" styleClass="page-subtitle" text="--/--/----" />
+                                                        </HBox>
                                                     </children>
                                                 </HBox>
-                                                <Line endX="980.0" stroke="#eee" strokeWidth="2.0">
-                                       <VBox.margin>
-                                          <Insets top="-4.0" />
-                                       </VBox.margin></Line>
+                                            </children>
+                                        </HBox>
 
-                                                <HBox alignment="TOP_LEFT" spacing="40.0">
+                                        <Separator />
+
+                                        <HBox alignment="CENTER_LEFT" spacing="24.0">
+                                            <children>
+                                                <VBox alignment="CENTER" spacing="6.0">
                                                     <children>
-                                                        <VBox alignment="TOP_CENTER" minWidth="140.0" prefHeight="140.0" prefWidth="166.0" spacing="5.0">
+                                                        <StackPane maxHeight="136.0" maxWidth="136.0" minHeight="136.0" minWidth="136.0" styleClass="avatar-frame">
                                                             <children>
-                                                                <Label styleClass="label-a" text="Avatar"><graphic><FontAwesomeIcon fill="#1f7d84" glyphName="CAMERA" /></graphic></Label>
-                                                                <AnchorPane minHeight="140.0" prefHeight="140.0" style="-fx-border-color: #30bac4; -fx-border-radius: 5; -fx-border-width: 2; -fx-background-radius: 10; -fx-background-color: #f8f9fa;">
-                                                                    <children>
-                                                                        <ImageView fx:id="imgAvatar" fitHeight="135.0" fitWidth="162.0" layoutX="4.8" layoutY="4.8" pickOnBounds="true" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-                                                                            <image><Image url="@../images/default/default.png" /></image>
-                                                                        </ImageView>
-                                                                    </children>
-                                                                </AnchorPane>
+                                                                <ImageView fx:id="imgAvatar" fitHeight="120.0" fitWidth="120.0" pickOnBounds="true" preserveRatio="true">
+                                                                    <image>
+                                                                        <Image url="@../images/default/default.png" />
+                                                                    </image>
+                                                                </ImageView>
                                                             </children>
-                                                        </VBox>
-
-                                                        <GridPane hgap="25.0" vgap="12.0" HBox.hgrow="ALWAYS">
-                                                            <columnConstraints>
-                                                                <ColumnConstraints halignment="RIGHT" minWidth="100.0" />
-                                                                <ColumnConstraints hgrow="ALWAYS" prefWidth="240.0" />
-                                                                <ColumnConstraints halignment="RIGHT" minWidth="100.0" />
-                                                                <ColumnConstraints hgrow="ALWAYS" prefWidth="240.0" />
-                                                            </columnConstraints>
-                                                            <children>
-                                                                <Label styleClass="label-a" text="Mã nhân viên:" />
-                                                                <TextField fx:id="lblEmployeeId" editable="false" prefHeight="35.0" styleClass="textfield-1, readonly" GridPane.columnIndex="1" />
-                                                                <Label styleClass="label-a" text="Giới tính:" GridPane.columnIndex="2" />
-                                                                <TextField fx:id="lblGender" editable="false" prefHeight="35.0" styleClass="textfield-1, readonly" GridPane.columnIndex="3" />
-                                                                <Label styleClass="label-a" text="Phòng ban:" GridPane.rowIndex="1" />
-                                                                <TextField fx:id="lblDepartmentName" editable="false" prefHeight="35.0" styleClass="textfield-1, readonly" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                                                                <Label styleClass="label-a" text="Vai trò:" GridPane.columnIndex="2" GridPane.rowIndex="2" />
-                                                                <TextField fx:id="lblRoleName" editable="false" prefHeight="35.0" styleClass="textfield-1, readonly" GridPane.columnIndex="3" GridPane.rowIndex="2" />
-                                                                <Label styleClass="label-a" text="Trạng thái:" GridPane.rowIndex="2" />
-                                                                <TextField fx:id="lblStatus" editable="false" prefHeight="35.0" styleClass="textfield-1, readonly" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                                                <TextField fx:id="lblPositionName" editable="false" prefHeight="35.0" styleClass="textfield-1, readonly" GridPane.columnIndex="3" GridPane.rowIndex="1" />
-                                                <Label styleClass="label-a" text="Vị trí:" GridPane.columnIndex="2" GridPane.rowIndex="1" />
-                                                            </children>
-                                             <rowConstraints>
-                                                <RowConstraints />
-                                                <RowConstraints />
-                                                <RowConstraints />
-                                             </rowConstraints>
-                                                        </GridPane>
+                                                        </StackPane>
+                                                        <Label styleClass="metadata-label" text="Ảnh đại diện" />
                                                     </children>
-                                                </HBox>
+                                                </VBox>
 
-                                                <HBox alignment="CENTER_LEFT" spacing="10.0">
-                                                    <children>
-                                                        <FontAwesomeIcon fill="#1f7d84" glyphName="PENCIL_SQUARE_ALT" size="1.4em" />
-                                                        <Label text="Thông tin liên hệ &amp; Cá nhân" textFill="#1f7d84"><font><Font name="System Bold" size="15.0" /></font></Label>
-                                                    </children>
-                                                </HBox>
-                                                <Line endX="980.0" stroke="#f4f4f4" strokeWidth="1.5" />
-
-                                                <GridPane hgap="25.0" vgap="15.0">
+                                                <GridPane hgap="18.0" vgap="12.0" HBox.hgrow="ALWAYS">
                                                     <columnConstraints>
-                                                        <ColumnConstraints hgrow="SOMETIMES" percentWidth="33.33" />
-                                                        <ColumnConstraints hgrow="SOMETIMES" percentWidth="33.33" />
-                                                        <ColumnConstraints hgrow="SOMETIMES" percentWidth="33.33" />
+                                                        <ColumnConstraints hgrow="ALWAYS" percentWidth="33.33" />
+                                                        <ColumnConstraints hgrow="ALWAYS" percentWidth="33.33" />
+                                                        <ColumnConstraints hgrow="ALWAYS" percentWidth="33.33" />
                                                     </columnConstraints>
+                                                    <rowConstraints>
+                                                        <RowConstraints />
+                                                        <RowConstraints />
+                                                    </rowConstraints>
                                                     <children>
                                                         <VBox spacing="4.0">
-                                                            <Label styleClass="label-s" text="Họ đệm*" textFill="#30bac4" />
-                                                            <TextField fx:id="lblFirstName" prefHeight="35.0" styleClass="textfield-1" />
+                                                            <Label styleClass="form-label" text="Mã nhân viên" />
+                                                            <TextField fx:id="lblEmployeeId" editable="false" styleClass="app-input, app-input-readonly" />
                                                         </VBox>
-
                                                         <VBox spacing="4.0" GridPane.columnIndex="1">
-                                                            <Label styleClass="label-s" text="Tên*" textFill="#30bac4" />
-                                                            <TextField fx:id="lblLastName" prefHeight="35.0" styleClass="textfield-1" />
+                                                            <Label styleClass="form-label" text="Phòng ban" />
+                                                            <TextField fx:id="lblDepartmentName" editable="false" styleClass="app-input, app-input-readonly" />
                                                         </VBox>
-
                                                         <VBox spacing="4.0" GridPane.columnIndex="2">
-                                                            <Label styleClass="label-s" text="Số điện thoại*" textFill="#30bac4" />
-                                                            <TextField fx:id="lblPhone" prefHeight="35.0" styleClass="textfield-1" />
+                                                            <Label styleClass="form-label" text="Vị trí" />
+                                                            <TextField fx:id="lblPositionName" editable="false" styleClass="app-input, app-input-readonly" />
                                                         </VBox>
 
                                                         <VBox spacing="4.0" GridPane.rowIndex="1">
-                                                            <Label styleClass="label-s" text="Email liên hệ*" textFill="#30bac4" />
-                                                            <TextField fx:id="lblEmail" prefHeight="35.0" styleClass="textfield-1" />
+                                                            <Label styleClass="form-label" text="Giới tính" />
+                                                            <TextField fx:id="lblGender" editable="false" styleClass="app-input, app-input-readonly" />
                                                         </VBox>
-
                                                         <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                                                            <Label styleClass="label-s" text="Ngày sinh*" textFill="#30bac4" />
-                                                            <DatePicker fx:id="dpDateOfBirth" maxWidth="Infinity" prefHeight="35.0" />
+                                                            <Label styleClass="form-label" text="Vai trò hệ thống" />
+                                                            <TextField fx:id="lblRoleName" editable="false" styleClass="app-input, app-input-readonly" />
                                                         </VBox>
-
-                                                        <VBox alignment="BOTTOM_CENTER" spacing="4.0" GridPane.columnIndex="2" GridPane.rowIndex="1">
-                                                            <children>
-                                                                <Button fx:id="btnUpdateInfo" maxWidth="Infinity" prefHeight="35.0" styleClass="action-btn" text="CẬP NHẬT HỒ SƠ">
-                                                                    <graphic>
-                                                                        <FontAwesomeIcon fill="WHITE" glyphName="SAVE" size="1.1em" />
-                                                                    </graphic>
-                                                                    <font>
-                                                                        <Font name="System Bold" size="12.0" />
-                                                                    </font>
-                                                                </Button>
-                                                            </children>
+                                                        <VBox spacing="4.0" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                                                            <Label styleClass="form-label" text="Trạng thái" />
+                                                            <TextField fx:id="lblStatus" editable="false" styleClass="app-input, app-input-readonly" />
                                                         </VBox>
                                                     </children>
-                                       <rowConstraints>
-                                          <RowConstraints />
-                                          <RowConstraints />
-                                       </rowConstraints>
                                                 </GridPane>
-
-                                                <HBox alignment="CENTER_LEFT" spacing="10.0">
-                                                    <children>
-                                                        <FontAwesomeIcon fill="#1f7d84" glyphName="HEARTBEAT" size="1.4em" />
-                                                        <Label text="Quyền lợi &amp; Trợ cấp" textFill="#1f7d84"><font><Font name="System Bold" size="15.0" /></font></Label>
-                                                    </children>
-                                                </HBox>
-                                                <Line endX="980.0" stroke="#eee" strokeWidth="1.5" />
-
                                             </children>
-                                        </VBox>
+                                        </HBox>
+
+                                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                            <VBox.margin>
+                                                <Insets top="4.0" />
+                                            </VBox.margin>
+                                            <children>
+                                                <FontAwesomeIcon fill="#0D7377" glyphName="PENCIL_SQUARE_ALT" size="1.3em" />
+                                                <Label styleClass="section-title" text="Thông tin liên hệ &amp; cá nhân" />
+                                            </children>
+                                        </HBox>
+
+                                        <Separator />
+
+                                        <GridPane hgap="18.0" vgap="14.0">
+                                            <columnConstraints>
+                                                <ColumnConstraints hgrow="ALWAYS" percentWidth="33.33" />
+                                                <ColumnConstraints hgrow="ALWAYS" percentWidth="33.33" />
+                                                <ColumnConstraints hgrow="ALWAYS" percentWidth="33.33" />
+                                            </columnConstraints>
+                                            <rowConstraints>
+                                                <RowConstraints />
+                                                <RowConstraints />
+                                            </rowConstraints>
+                                            <children>
+                                                <VBox spacing="4.0">
+                                                    <Label styleClass="form-label" text="Họ đệm *" />
+                                                    <TextField fx:id="lblFirstName" styleClass="app-input" />
+                                                </VBox>
+
+                                                <VBox spacing="4.0" GridPane.columnIndex="1">
+                                                    <Label styleClass="form-label" text="Tên *" />
+                                                    <TextField fx:id="lblLastName" styleClass="app-input" />
+                                                </VBox>
+
+                                                <VBox spacing="4.0" GridPane.columnIndex="2">
+                                                    <Label styleClass="form-label" text="Số điện thoại *" />
+                                                    <TextField fx:id="lblPhone" styleClass="app-input" />
+                                                </VBox>
+
+                                                <VBox spacing="4.0" GridPane.rowIndex="1">
+                                                    <Label styleClass="form-label" text="Email liên hệ *" />
+                                                    <TextField fx:id="lblEmail" styleClass="app-input" />
+                                                </VBox>
+
+                                                <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                                    <Label styleClass="form-label" text="Ngày sinh *" />
+                                                    <DatePicker fx:id="dpDateOfBirth" maxWidth="1.7976931348623157E308" styleClass="app-date-picker" />
+                                                </VBox>
+
+                                                <VBox alignment="BOTTOM_RIGHT" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                                                    <children>
+                                                        <Button fx:id="btnUpdateInfo" maxWidth="1.7976931348623157E308" minHeight="36.0" prefHeight="36.0" styleClass="btn, btn-primary" text="Cập nhật hồ sơ">
+                                                            <graphic>
+                                                                <FontAwesomeIcon glyphName="SAVE" size="1.05em" styleClass="btn-icon" />
+                                                            </graphic>
+                                                        </Button>
+                                                    </children>
+                                                </VBox>
+                                            </children>
+                                        </GridPane>
                                     </children>
                                 </VBox>
                             </content>
                         </Tab>
 
-
-
                         <Tab fx:id="tabAccountSecurity" text="Bảo mật tài khoản">
                             <content>
-                                <VBox alignment="TOP_CENTER">
-                                    <padding><Insets bottom="16.0" left="20.0" right="20.0" top="10.0" /></padding>
+                                <VBox alignment="TOP_CENTER" spacing="16.0" styleClass="app-card">
+                                    <padding>
+                                        <Insets bottom="22.0" left="24.0" right="24.0" top="20.0" />
+                                    </padding>
                                     <children>
-                                        <VBox alignment="TOP_CENTER" prefHeight="597.6" spacing="12.0" styleClass="white-bg, shadow" VBox.vgrow="ALWAYS">
-                                            <padding><Insets bottom="15.0" left="15.0" right="30.0" top="15.0" /></padding>
+                                        <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" spacing="10.0">
                                             <children>
-                                                <HBox alignment="CENTER_LEFT" spacing="10.0">
-                                                    <children><FontAwesomeIcon fill="#1f7d84" glyphName="SHIELD" size="1.8em" /><Label styleClass="label-header" text="BẢO MẬT" textFill="#1f7d84"><font><Font name="System Bold" size="20.0" /></font></Label></children>
-                                                </HBox>
-                                                <Line endX="980.0" stroke="#eee" strokeWidth="2.0" />
-                                                <VBox maxWidth="400.0" spacing="12.0">
+                                                <FontAwesomeIcon fill="#0D7377" glyphName="SHIELD" size="1.3em" />
+                                                <Label styleClass="section-title" text="Đổi mật khẩu tài khoản" />
+                                                <Region HBox.hgrow="ALWAYS" />
+                                                <HBox alignment="CENTER_RIGHT" spacing="6.0">
                                                     <children>
-                                                        <Label styleClass="label-a" text="Tên tài khoản:" /><TextField fx:id="lblUsername" editable="false" prefHeight="35.0" styleClass="textfield-1, readonly" />
-                                                        <Label styleClass="label-a" text="Mật khẩu cũ:" /><PasswordField fx:id="txtOldPassword" prefHeight="35.0" promptText="●●●●●●●●" styleClass="textfield-1" />
-                                                        <Label styleClass="label-a" text="Mật khẩu mới:" /><PasswordField fx:id="txtNewPassword" prefHeight="35.0" promptText="●●●●●●●●" styleClass="textfield-1" />
-                                                        <Label styleClass="label-a" text="Xác nhận lại:" /><PasswordField fx:id="txtConfirmPassword" prefHeight="35.0" promptText="●●●●●●●●" styleClass="textfield-1" />
+                                                        <Label styleClass="metadata-label" text="Đăng nhập cuối:" />
+                                                        <Label fx:id="lblLastLogin" styleClass="page-subtitle" text="--/--/---- --:--:--" />
                                                     </children>
-                                                    <VBox.margin><Insets top="10.0" /></VBox.margin>
-                                                </VBox>
-                                    <VBox alignment="CENTER_RIGHT" maxWidth="400.0" minWidth="400.0" prefHeight="42.0" prefWidth="400.0" spacing="5.0">
-                                       <children>
-                                          <Label text="Đăng nhập cuối lúc:" textFill="#7f8c8d" />
-                                          <Label fx:id="lblLastLogin" text="--/--/---- --:--:--" textFill="#2c3e50">
-                                             <font>
-                                                <Font name="System Bold" size="13.0" />
-                                             </font>
-                                          </Label>
-                                       </children>
-                                       <VBox.margin>
-                                          <Insets />
-                                       </VBox.margin>
-                                    </VBox>
-                                                <HBox alignment="CENTER" spacing="50.0">
-                                                    <children>
-                                                        <Button fx:id="btnClear" prefHeight="40.0" prefWidth="150.0" styleClass="action-btn" text="LÀM MỚI" />
-                                                        <Button fx:id="btnChangePassword" prefHeight="40.0" prefWidth="200.0" styleClass="action-btn" text="ĐỔI MẬT KHẨU" />
-                                                    </children>
-                                                    <VBox.margin><Insets bottom="10.0" /></VBox.margin>
                                                 </HBox>
                                             </children>
-                                 <VBox.margin>
-                                    <Insets bottom="-2.0" />
-                                 </VBox.margin>
+                                        </HBox>
+
+                                        <Separator />
+
+                                        <VBox maxWidth="420.0" prefWidth="420.0" spacing="12.0">
+                                            <VBox.margin>
+                                                <Insets top="8.0" />
+                                            </VBox.margin>
+                                            <children>
+                                                <VBox spacing="4.0">
+                                                    <Label styleClass="form-label" text="Tên tài khoản" />
+                                                    <TextField fx:id="lblUsername" editable="false" styleClass="app-input, app-input-readonly" />
+                                                </VBox>
+                                                <VBox spacing="4.0">
+                                                    <Label styleClass="form-label" text="Mật khẩu hiện tại *" />
+                                                    <PasswordField fx:id="txtOldPassword" promptText="Nhập mật khẩu hiện tại" styleClass="app-input" />
+                                                </VBox>
+                                                <VBox spacing="4.0">
+                                                    <Label styleClass="form-label" text="Mật khẩu mới *" />
+                                                    <PasswordField fx:id="txtNewPassword" promptText="Nhập mật khẩu mới" styleClass="app-input" />
+                                                </VBox>
+                                                <VBox spacing="4.0">
+                                                    <Label styleClass="form-label" text="Xác nhận mật khẩu mới *" />
+                                                    <PasswordField fx:id="txtConfirmPassword" promptText="Nhập lại mật khẩu mới" styleClass="app-input" />
+                                                </VBox>
+
+                                                <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                                                    <VBox.margin>
+                                                        <Insets top="8.0" />
+                                                    </VBox.margin>
+                                                    <children>
+                                                        <Button fx:id="btnClear" minHeight="36.0" prefHeight="36.0" prefWidth="120.0" styleClass="btn, btn-neutral" text="Làm mới">
+                                                            <graphic>
+                                                                <FontAwesomeIcon glyphName="REFRESH" size="1.05em" styleClass="btn-icon" />
+                                                            </graphic>
+                                                        </Button>
+                                                        <Button fx:id="btnChangePassword" minHeight="36.0" prefHeight="36.0" prefWidth="170.0" styleClass="btn, btn-primary" text="Đổi mật khẩu">
+                                                            <graphic>
+                                                                <FontAwesomeIcon glyphName="LOCK" size="1.05em" styleClass="btn-icon" />
+                                                            </graphic>
+                                                        </Button>
+                                                    </children>
+                                                </HBox>
+                                            </children>
                                         </VBox>
                                     </children>
                                 </VBox>
                             </content>
                         </Tab>
                     </tabs>
-               <padding>
-                  <Insets top="5.0" />
-               </padding>
                 </TabPane>
-            </center>
-        </BorderPane>
+            </children>
+        </VBox>
         <fx:include fx:id="loadingOverlay" source="LoadingOverlay.fxml" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
     </children>
-
 </AnchorPane>

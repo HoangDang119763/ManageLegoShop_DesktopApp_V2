@@ -1,5 +1,7 @@
 package com.legoshop.repository;
 
+import com.legoshop.repository.jdbc.SqlLoader;
+
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 
 import com.legoshop.dto.InvoiceDTO;
@@ -94,19 +96,7 @@ public class InvoiceRepository extends BaseRepository<InvoiceDTO, Integer> {
 
         // JOIN với status, employee, customer tables để lấy description, employeeName,
         // customerName
-        String sql = "SELECT " +
-                "i.id, i.created_at, i.employee_id, i.customer_id, i.discount_code, i.discount_amount, i.total_price, i.status_id, "
-                +
-                "s.description as status_description, " +
-                "CONCAT(e.first_name, ' ', e.last_name) as employee_name, " +
-                "CONCAT(c.first_name, ' ', c.last_name) as customer_name, " +
-                "COUNT(*) OVER() as total_count " +
-                "FROM invoice i " +
-                "LEFT JOIN status s ON i.status_id = s.id " +
-                "LEFT JOIN employee e ON i.employee_id = e.id " +
-                "LEFT JOIN customer c ON i.customer_id = c.id " +
-                "ORDER BY i.id DESC " +
-                "LIMIT ? OFFSET ?";
+        String sql = SqlLoader.sql("invoice/get-all-invoices-paged-for-manage.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -138,21 +128,7 @@ public class InvoiceRepository extends BaseRepository<InvoiceDTO, Integer> {
 
         // JOIN với status, employee, customer tables để lấy description, employeeName,
         // customerName
-        String sql = "SELECT " +
-                "i.id, i.created_at, i.employee_id, i.customer_id, i.discount_code, i.discount_amount, i.total_price, i.status_id, "
-                +
-                "s.description as status_description, " +
-                "CONCAT(e.first_name, ' ', e.last_name) as employee_name, " +
-                "CONCAT(c.first_name, ' ', c.last_name) as customer_name, " +
-                "COUNT(*) OVER() as total_count " +
-                "FROM invoice i " +
-                "LEFT JOIN status s ON i.status_id = s.id " +
-                "LEFT JOIN employee e ON i.employee_id = e.id " +
-                "LEFT JOIN customer c ON i.customer_id = c.id " +
-                "WHERE (? = -1 OR i.id = ?) " +
-                "  AND (? = -1 OR i.status_id = ?) " +
-                "ORDER BY i.id DESC " +
-                "LIMIT ? OFFSET ?";
+        String sql = SqlLoader.sql("invoice/filter-invoices-paged-for-manage.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -200,7 +176,7 @@ public class InvoiceRepository extends BaseRepository<InvoiceDTO, Integer> {
 
     public boolean existsByCustomerId(int customerId) {
         // Sử dụng SELECT 1 và EXISTS để tối ưu tốc độ tối đa
-        String sql = "SELECT 1 FROM invoice WHERE customer_id = ? LIMIT 1";
+        String sql = SqlLoader.sql("invoice/exists-by-customer-id.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -218,7 +194,7 @@ public class InvoiceRepository extends BaseRepository<InvoiceDTO, Integer> {
 
     public boolean existsByEmployeeId(int employeeId) {
         // Sử dụng SELECT 1 và EXISTS để tối ưu tốc độ tối đa
-        String sql = "SELECT 1 FROM invoice WHERE employee_id = ? LIMIT 1";
+        String sql = SqlLoader.sql("invoice/exists-by-employee-id.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -239,7 +215,7 @@ public class InvoiceRepository extends BaseRepository<InvoiceDTO, Integer> {
             return false;
 
         // Kiểm tra xem mã KM này đã từng xuất hiện trong hóa đơn nào chưa
-        String sql = "SELECT 1 FROM invoice WHERE UPPER(discount_code) = ? LIMIT 1";
+        String sql = SqlLoader.sql("invoice/exists-by-discount-code.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -259,9 +235,7 @@ public class InvoiceRepository extends BaseRepository<InvoiceDTO, Integer> {
         // SQL: Chèn các thông tin cơ bản của hóa đơn bán hàng
         // Giả định bảng invoice có các cột: customer_id, employee_id, total_price,
         // discount_code, discount_amount
-        String sql = "INSERT INTO invoice (customer_id, employee_id, total_price, discount_code, discount_amount, status_id) "
-                +
-                "VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = SqlLoader.sql("invoice/insert.sql");
 
         try (PreparedStatement statement = connection.prepareStatement(sql, new String[] { "id" })) {
 
@@ -309,15 +283,7 @@ public class InvoiceRepository extends BaseRepository<InvoiceDTO, Integer> {
      * Chỉ lấy được nếu invoice có trạng thái là Completed
      */
     public InvoicePDFDTO getInvoiceForPDF(int invoiceId) {
-        String query = "SELECT i.id, i.created_at, " +
-                "CONCAT(e.first_name, ' ', e.last_name) as employee_name, " +
-                "CONCAT(c.first_name, ' ', c.last_name) as customer_name, " +
-                "i.discount_code, i.discount_amount, i.total_price, i.status_id, s.id as status_enum_id " +
-                "FROM invoice i " +
-                "JOIN employee e ON i.employee_id = e.id " +
-                "JOIN customer c ON i.customer_id = c.id " +
-                "JOIN status s ON i.status_id = s.id " +
-                "WHERE i.id = ?";
+        String query = SqlLoader.sql("invoice/get-invoice-for-pdf.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement pstmt = conn.prepareStatement(query)) {
@@ -354,10 +320,7 @@ public class InvoiceRepository extends BaseRepository<InvoiceDTO, Integer> {
      * Lấy chi tiết hóa đơn (sản phẩm) để in PDF
      */
     private ArrayList<DetailInvoicePDFDTO> getInvoiceDetailsForPDF(int invoiceId) {
-        String query = "SELECT di.product_id, p.name, di.quantity, di.price, di.total_price " +
-                "FROM detail_invoice di " +
-                "JOIN product p ON di.product_id = p.id " +
-                "WHERE di.invoice_id = ?";
+        String query = SqlLoader.sql("invoice/get-invoice-details-for-pdf.sql");
 
         ArrayList<DetailInvoicePDFDTO> details = new ArrayList<>();
 

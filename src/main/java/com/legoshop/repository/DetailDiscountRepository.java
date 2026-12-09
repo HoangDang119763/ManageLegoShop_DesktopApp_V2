@@ -1,5 +1,7 @@
 package com.legoshop.repository;
 
+import com.legoshop.repository.jdbc.SqlLoader;
+
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 
 import com.legoshop.dto.DetailDiscountDTO;
@@ -61,7 +63,7 @@ public class DetailDiscountRepository extends BaseRepository<DetailDiscountDTO, 
     }
 
     public boolean insertAllDetailDiscount(Connection conn, List<DetailDiscountDTO> list) {
-        final String query = "INSERT INTO detail_discount (discount_code, total_price_invoice, discount_amount) VALUES (?, ?, ?)";
+        final String query = SqlLoader.sql("detail-discount/insert-all-detail-discount.sql");
 
         // Kiểm tra đầu vào sớm
         if (list == null || list.isEmpty()) return true;
@@ -86,7 +88,7 @@ public class DetailDiscountRepository extends BaseRepository<DetailDiscountDTO, 
     }
 
     public boolean deleteByDiscountCode(Connection conn, String discountCode) throws SQLException {
-        String query = "DELETE FROM detail_discount WHERE discount_code = ?";
+        String query = SqlLoader.sql("detail-discount/delete-by-discount-code.sql");
         try (PreparedStatement statement = conn.prepareStatement(query)) {
             statement.setString(1, discountCode);
             return statement.executeUpdate() >= 0; // Trả về true kể cả khi không có dòng nào để xóa
@@ -94,7 +96,7 @@ public class DetailDiscountRepository extends BaseRepository<DetailDiscountDTO, 
     }
 
     public ArrayList<DetailDiscountDTO> getAllDetailDiscountByDiscountCode(String discountCode) {
-        final String query = "SELECT * FROM detail_discount WHERE discount_code = ?";
+        final String query = SqlLoader.sql("detail-discount/get-all-detail-discount-by-discount-code.sql");
         ArrayList<DetailDiscountDTO> list = new ArrayList<>();
 
         try (Connection connection = connectionFactory.newConnection();

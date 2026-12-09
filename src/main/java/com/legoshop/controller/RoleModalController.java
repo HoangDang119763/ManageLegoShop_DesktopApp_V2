@@ -1,5 +1,7 @@
 package com.legoshop.controller;
 
+import com.legoshop.util.AppMessages;
+
 import com.legoshop.service.RoleService;
 import com.legoshop.dto.BUSResult;
 import com.legoshop.dto.RoleDTO;
@@ -21,7 +23,7 @@ public class RoleModalController {
     @FXML
     private TextField txtDescription;
     @FXML
-    private Button saveBtn, closeBtn;
+    private Button saveBtn, closeBtn, headerCloseBtn;
     @Getter
     private boolean isSaved;
     private int typeModal; // 0: add, 1: edit
@@ -35,6 +37,9 @@ public class RoleModalController {
     private void setupListeners() {
         saveBtn.setOnAction(e -> handleSave());
         closeBtn.setOnAction(e -> handleClose());
+        if (headerCloseBtn != null) {
+            headerCloseBtn.setOnAction(e -> handleClose());
+        }
     }
 
     public void setTypeModal(int type) {
@@ -73,21 +78,21 @@ public class RoleModalController {
         ValidationUtils validator = ValidationUtils.getInstance();
 
         if (roleName.isEmpty()) {
-            NotificationUtils.showErrorAlert("Tên vai trò không được để trống.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("role-modal-controller.ten-vai-tro-khong-duoc-de-trong"), AppMessages.text("dialog.title"));
             txtRoleName.requestFocus();
             isValid = false;
         } else if (!validator.validateVietnameseText50(roleName)) {
             NotificationUtils.showErrorAlert(
-                    "Tên vai trò không hợp lệ (tối đa 50 ký tự, không chứa ký tự đặc biệt).",
-                    "Thông báo");
+                    AppMessages.text("role-modal-controller.ten-vai-tro-khong-hop-le-toi-da"),
+                    AppMessages.text("dialog.title"));
             txtRoleName.requestFocus();
             isValid = false;
         }
 
         if (isValid && !description.isEmpty() && !validator.validateVietnameseText255(description)) {
             NotificationUtils.showErrorAlert(
-                    "Mô tả không hợp lệ (tối đa 255 ký tự, không chứa ký tự đặc biệt).",
-                    "Thông báo");
+                    AppMessages.text("role-modal-controller.mo-ta-khong-hop-le-toi-da-255"),
+                    AppMessages.text("dialog.title"));
             txtDescription.requestFocus();
             isValid = false;
         }
@@ -117,7 +122,7 @@ public class RoleModalController {
             isSaved = true;
             handleClose();
         } else {
-            NotificationUtils.showErrorAlert(result.getMessage(), "Thông báo");
+            NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.text("dialog.title"));
         }
     }
 

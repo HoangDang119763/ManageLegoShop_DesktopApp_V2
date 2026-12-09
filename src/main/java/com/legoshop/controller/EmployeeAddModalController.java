@@ -22,6 +22,7 @@ import com.legoshop.util.AppMessages;
 import com.legoshop.ui.notification.NotificationUtils;
 import com.legoshop.ui.task.TaskUtil;
 import com.legoshop.ui.UiUtils;
+import com.legoshop.ui.component.SearchableDropdown;
 import com.legoshop.validation.ValidationUtils;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -165,6 +166,7 @@ public class EmployeeAddModalController implements ModalController {
         if (!positions.isEmpty()) {
             cbPosition.getSelectionModel().selectFirst();
         }
+        SearchableDropdown.attach(cbPosition, PositionDTO::getName);
 
         // Load Roles for Account
         ArrayList<RoleDTO> roles = RoleService.getInstance().getAll();
@@ -172,6 +174,7 @@ public class EmployeeAddModalController implements ModalController {
             roles.removeIf(role -> role.getId() == 1); // Nếu không phải admin thì không cho chọn role admin
         cbRole.setItems(FXCollections.observableArrayList(roles));
         cbRole.getSelectionModel().selectFirst();
+        SearchableDropdown.attach(cbRole, RoleDTO::getName);
 
         // Load Status
         ArrayList<StatusDTO> statuses = StatusService.getInstance().getAllByType(StatusType.EMPLOYEE);
@@ -206,6 +209,7 @@ public class EmployeeAddModalController implements ModalController {
         if (!departments.isEmpty()) {
             cbDepartment.getSelectionModel().selectFirst();
         }
+        SearchableDropdown.attach(cbDepartment, DepartmentDTO::getName);
     }
 
     /**
@@ -268,7 +272,7 @@ public class EmployeeAddModalController implements ModalController {
             try {
                 finalAvatarUrl = ImageService.gI().saveEmployeeAvatar(txtEmployeeId.getText().trim(), avatarUrl);
             } catch (IOException ex) {
-                NotificationUtils.showErrorAlert("Lỗi lưu ảnh: " + ex.getMessage(), AppMessages.DIALOG_TITLE);
+                NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.loi-luu-anh") + ex.getMessage(), AppMessages.DIALOG_TITLE);
                 return;
             }
         }
@@ -320,12 +324,12 @@ public class EmployeeAddModalController implements ModalController {
         // 1. Kiểm tra Họ đệm (Bắt buộc)
         String firstName = txtFirstName.getText().trim();
         if (firstName.isEmpty()) {
-            NotificationUtils.showErrorAlert("Họ đệm không được để trống.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.ho-dem-khong-duoc-de-trong"), AppMessages.text("dialog.title"));
             clearAndFocus(txtFirstName);
             return false;
         }
         if (!validator.validateVietnameseText100(firstName)) {
-            NotificationUtils.showErrorAlert("Họ đệm không hợp lệ (tối đa 100 ký tự).", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.ho-dem-khong-hop-le-toi-da-100"), AppMessages.text("dialog.title"));
             clearAndFocus(txtFirstName);
             return false;
         }
@@ -333,12 +337,12 @@ public class EmployeeAddModalController implements ModalController {
         // 2. Kiểm tra Tên (Bắt buộc)
         String lastName = txtLastName.getText().trim();
         if (lastName.isEmpty()) {
-            NotificationUtils.showErrorAlert("Tên không được để trống.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.ten-khong-duoc-de-trong"), AppMessages.text("dialog.title"));
             clearAndFocus(txtLastName);
             return false;
         }
         if (!validator.validateVietnameseText100(lastName)) {
-            NotificationUtils.showErrorAlert("Tên không hợp lệ (tối đa 100 ký tự).", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("customer-modal-controller.ten-khong-hop-le-toi-da-100-ky"), AppMessages.text("dialog.title"));
             clearAndFocus(txtLastName);
             return false;
         }
@@ -346,12 +350,12 @@ public class EmployeeAddModalController implements ModalController {
         // 3. Kiểm tra Số điện thoại (Bắt buộc theo UI của bạn có dấu *)
         String phone = txtPhone.getText().trim();
         if (phone.isEmpty()) {
-            NotificationUtils.showErrorAlert("Số điện thoại không được để trống.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("customer-modal-controller.so-dien-thoai-khong-duoc-de-trong"), AppMessages.text("dialog.title"));
             clearAndFocus(txtPhone);
             return false;
         }
         if (!validator.validateVietnamesePhoneNumber(phone)) {
-            NotificationUtils.showErrorAlert("Số điện thoại không hợp lệ (10-11 chữ số).", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.so-dien-thoai-khong-hop-le-10-11"), AppMessages.text("dialog.title"));
             clearAndFocus(txtPhone);
             return false;
         }
@@ -359,12 +363,12 @@ public class EmployeeAddModalController implements ModalController {
         // 4. Kiểm tra Email (BẮT BUỘC ĐIỀN)
         String email = txtEmail.getText().trim();
         if (email.isEmpty()) {
-            NotificationUtils.showErrorAlert("Email không được để trống.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.email-khong-duoc-de-trong"), AppMessages.text("dialog.title"));
             clearAndFocus(txtEmail);
             return false;
         }
         if (!validator.validateEmail(email)) {
-            NotificationUtils.showErrorAlert("Định dạng email không hợp lệ.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.dinh-dang-email-khong-hop-le"), AppMessages.text("dialog.title"));
             clearAndFocus(txtEmail);
             return false;
         }
@@ -372,27 +376,27 @@ public class EmployeeAddModalController implements ModalController {
         // 5. Kiểm tra Ngày sinh (BẮT BUỘC CHỌN)
         LocalDate dob = dpDateOfBirth.getValue();
         if (dob == null) {
-            NotificationUtils.showErrorAlert("Vui lòng chọn ngày sinh.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.vui-long-chon-ngay-sinh"), AppMessages.text("dialog.title"));
             dpDateOfBirth.requestFocus();
             return false;
         }
         // Validate logic nghiệp vụ (Ví dụ: phải đủ 18 tuổi hoặc chỉ cần trước ngày hiện
         // tại)
         if (!validator.validateDateOfBirth(dob)) {
-            NotificationUtils.showErrorAlert("Ngày sinh không hợp lệ (phải đủ 18 tuổi và trước ngày hiện tại).",
-                    "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.ngay-sinh-khong-hop-le-phai-du-18"),
+                    AppMessages.text("dialog.title"));
             return false;
         }
 
         // 8. Kiểm tra Username (Bắt buộc)
         String username = txtUsername.getText().trim();
         if (username.isEmpty()) {
-            NotificationUtils.showErrorAlert("Tên đăng nhập không được để trống.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.ten-dang-nhap-khong-duoc-de-trong"), AppMessages.text("dialog.title"));
             clearAndFocus(txtUsername);
             return false;
         } else if (!validator.validateUsername(username, 4, 50)) {
-            NotificationUtils.showErrorAlert("Tên đăng nhập không hợp lệ (4-50 ký tự, không chứa khoảng trắng).",
-                    "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.ten-dang-nhap-khong-hop-le-4-50"),
+                    AppMessages.text("dialog.title"));
             clearAndFocus(txtUsername);
             return false;
         }
@@ -440,7 +444,7 @@ public class EmployeeAddModalController implements ModalController {
      * Reset ảnh đại diện về mặc định
      */
     private void handleResetAvatar() {
-        if (!UiUtils.gI().showConfirmAlert("Bạn có chắc muốn reset ảnh đại diện?", AppMessages.DIALOG_TITLE_CONFIRM)) {
+        if (!UiUtils.gI().showConfirmAlert(AppMessages.text("employee-add-modal-controller.ban-co-chac-muon-reset-anh-dai-dien"), AppMessages.DIALOG_TITLE_CONFIRM)) {
             return;
         }
 
@@ -457,7 +461,7 @@ public class EmployeeAddModalController implements ModalController {
             // Force fill ImageView bằng cách reload properties
             imgAvatar.setPreserveRatio(false);
             avatarUrl = null;
-            NotificationUtils.showInfoAlert("Ảnh đại diện đã được reset", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showInfoAlert(AppMessages.text("employee-add-modal-controller.anh-dai-dien-da-duoc-reset"), AppMessages.DIALOG_TITLE);
         }
     }
 

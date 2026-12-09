@@ -29,6 +29,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.StackPane;
 import javafx.stage.FileChooser;
 
 import java.io.File;
@@ -62,6 +63,8 @@ public class StatisticController implements ScreenController {
     private Button btnRefresh;
     @FXML
     private Button btnExport;
+    @FXML
+    private StackPane loadingOverlay;
 
     // ── Tab 1: Tổng quan ──────────────────────────────────
     @FXML
@@ -240,6 +243,7 @@ public class StatisticController implements ScreenController {
     public void loadTable() {
         // Tab 2: Doanh thu
         tblRevenue.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        tblRevenue.setPlaceholder(new Label("Chưa có dữ liệu — chọn khoảng thời gian và nhấn Lọc dữ liệu"));
         colRevPeriod.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getPeriod()));
         colRevAmount.setCellValueFactory(c -> new SimpleStringProperty(fmt(c.getValue().getRevenue())));
         colRevCount.setCellValueFactory(c -> new SimpleStringProperty(
@@ -247,12 +251,14 @@ public class StatisticController implements ScreenController {
 
         // Tab 3: Chi
         tblCost.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        tblCost.setPlaceholder(new Label("Chưa có dữ liệu — chọn khoảng thời gian và nhấn Lọc dữ liệu"));
         colCostPeriod.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getPeriod()));
         colCostImport.setCellValueFactory(c -> new SimpleStringProperty(fmt(c.getValue().getImportCost())));
         colCostTotal.setCellValueFactory(c -> new SimpleStringProperty(fmt(c.getValue().getTotalCost())));
 
         // Tab 4: Lợi nhuận
         tblProfit.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        tblProfit.setPlaceholder(new Label("Chưa có dữ liệu — chọn khoảng thời gian và nhấn Lọc dữ liệu"));
         colProfitPeriod.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getPeriod()));
         colProfitRevenue.setCellValueFactory(c -> new SimpleStringProperty(fmt(c.getValue().getRevenue())));
         colProfitCost.setCellValueFactory(c -> new SimpleStringProperty(fmt(c.getValue().getTotalCost())));
@@ -269,6 +275,7 @@ public class StatisticController implements ScreenController {
 
         // Tab 5: Doanh số
         tblSales.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        tblSales.setPlaceholder(new Label("Chưa có dữ liệu — chọn khoảng thời gian và nhấn Lọc dữ liệu"));
         colSalesProduct.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getProductName()));
         colSalesCategory.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCategoryName()));
         colSalesQuantity.setCellValueFactory(c -> new SimpleStringProperty(
@@ -299,12 +306,12 @@ public class StatisticController implements ScreenController {
 
             saveCurrentFilters();
 
-            TaskUtil.executeSecure(null, PermissionKey.STATISTICS_VIEW,
+            TaskUtil.executeSecure(loadingOverlay, PermissionKey.STATISTICS_VIEW,
                     () -> new BUSResult(BUSOperationResult.SUCCESS, AppMessages.OPERATION_SUCCESS,
                             StatisticService.getInstance().getAllStatistic(from, to, viewBy)),
                     result -> renderAll(result.getData()));
         } catch (IllegalArgumentException ex) {
-            NotificationUtils.showErrorAlert(ex.getMessage(), "Lỗi nhập liệu");
+            NotificationUtils.showErrorAlert(ex.getMessage(), AppMessages.text("statistic-controller.loi-nhap-lieu"));
         }
     }
 
@@ -566,7 +573,7 @@ public class StatisticController implements ScreenController {
 
     private void handleExportReport() {
         if (lastLoadedStatistic == null || lastLoadedStatistic.getProductRevenues().isEmpty()) {
-            NotificationUtils.showErrorAlert("Chưa có dữ liệu để xuất. Vui lòng lọc thống kê trước.", "Thông báo");
+            NotificationUtils.showErrorAlert(AppMessages.text("statistic-controller.chua-co-du-lieu-de-xuat-vui-long"), AppMessages.text("dialog.title"));
             return;
         }
 
@@ -590,9 +597,9 @@ public class StatisticController implements ScreenController {
                     to,
                     viewBy.name(),
                     selectedFile);
-            NotificationUtils.showInfoAlert("Xuất báo cáo sản phẩm thành công.", "Thông báo");
+            NotificationUtils.showInfoAlert(AppMessages.text("statistic-controller.xuat-bao-cao-san-pham-thanh-cong"), AppMessages.text("dialog.title"));
         } catch (Exception ex) {
-            NotificationUtils.showErrorAlert("Xuất báo cáo thất bại: " + ex.getMessage(), "Lỗi");
+            NotificationUtils.showErrorAlert(AppMessages.text("statistic-controller.xuat-bao-cao-that-bai") + ex.getMessage(), AppMessages.text("excel-file-handler.loi"));
         }
     }
 

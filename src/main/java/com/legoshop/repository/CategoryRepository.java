@@ -1,5 +1,7 @@
 package com.legoshop.repository;
 
+import com.legoshop.repository.jdbc.SqlLoader;
+
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 import com.legoshop.repository.jdbc.PagedJdbcQuery;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -74,7 +76,7 @@ public class CategoryRepository extends BaseRepository<CategoryDTO, Integer> {
     }
 
     public boolean updateStatus(int id, int newStatusId) {
-        String query = "UPDATE category SET status_id = ? WHERE id = ?";
+        String query = SqlLoader.sql("category/update-status.sql");
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
 
@@ -91,7 +93,7 @@ public class CategoryRepository extends BaseRepository<CategoryDTO, Integer> {
     public int getMaxId() {
         try {
             Integer value = LegacyConnectionBridge.getInstance().namedJdbc().queryForObject(
-                    "SELECT MAX(id) FROM category", Map.of(), Integer.class);
+                    SqlLoader.sql("category/get-max-id.sql"), Map.of(), Integer.class);
             return value == null ? 0 : value;
         } catch (DataAccessException e) {
             System.err.println("Error getting max category ID: " + e.getMessage());
@@ -109,7 +111,7 @@ public class CategoryRepository extends BaseRepository<CategoryDTO, Integer> {
     public boolean existsByName(String name, int excludeId) {
         try {
             Boolean found = LegacyConnectionBridge.getInstance().namedJdbc().queryForObject(
-                    "SELECT EXISTS(SELECT 1 FROM category WHERE LOWER(name) = LOWER(:name) AND id != :excludeId)",
+                    SqlLoader.sql("category/exists-by-name.sql"),
                     Map.of("name", name == null ? "" : name.trim(), "excludeId", excludeId), Boolean.class);
             return Boolean.TRUE.equals(found);
         } catch (DataAccessException e) {
@@ -120,7 +122,7 @@ public class CategoryRepository extends BaseRepository<CategoryDTO, Integer> {
 
     public ArrayList<CategoryDTO> getFiltered(String keyword, int status, int page, int pageSize) {
         ArrayList<CategoryDTO> list = new ArrayList<>();
-        StringBuilder sql = new StringBuilder("SELECT * FROM category WHERE 1=1");
+        StringBuilder sql = new StringBuilder(SqlLoader.sql("category/get-filtered.sql"));
         ArrayList<Object> params = new ArrayList<>();
 
         // 1. Lọc theo trạng thái
@@ -166,7 +168,7 @@ public class CategoryRepository extends BaseRepository<CategoryDTO, Integer> {
     public boolean existsByIdAndStatus(int id, int activeStatusId) {
         try {
             Boolean found = LegacyConnectionBridge.getInstance().namedJdbc().queryForObject(
-                    "SELECT EXISTS(SELECT 1 FROM category WHERE id = :id AND status_id = :statusId)",
+                    SqlLoader.sql("category/exists-by-id-and-status.sql"),
                     Map.of("id", id, "statusId", activeStatusId), Boolean.class);
             return Boolean.TRUE.equals(found);
         } catch (DataAccessException e) {
@@ -180,15 +182,7 @@ public class CategoryRepository extends BaseRepository<CategoryDTO, Integer> {
      */
     public PagedResponse<CategoryDisplayDTO> filterCategoriesPagedDisplay(
             String keyword, int statusId, int pageIndex, int pageSize) {
-        String sql = """
-                SELECT c.id, c.name, c.status_id, s.description AS status_description,
-                       c.created_at, c.updated_at, COUNT(*) OVER() AS total_count
-                FROM category c
-                LEFT JOIN status s ON c.status_id = s.id
-                WHERE (:statusId = -1 OR c.status_id = :statusId)
-                  AND (CAST(c.id AS TEXT) LIKE :pattern OR LOWER(c.name) LIKE :pattern)
-                ORDER BY c.id
-                """;
+        String sql = SqlLoader.sql("category/filter-categories-paged-display.sql");
         String term = keyword == null ? "" : keyword.trim().toLowerCase(java.util.Locale.ROOT);
         var filters = new MapSqlParameterSource("statusId", statusId)
                 .addValue("pattern", "%" + term + "%");

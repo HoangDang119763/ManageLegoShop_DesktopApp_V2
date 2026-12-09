@@ -16,6 +16,7 @@ import com.legoshop.util.AppMessages;
 import com.legoshop.ui.notification.NotificationUtils;
 import com.legoshop.ui.task.TaskUtil;
 import com.legoshop.ui.UiUtils;
+import com.legoshop.ui.component.SearchableDropdown;
 import com.legoshop.validation.ValidationUtils;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -101,6 +102,7 @@ public class ProductModalController implements ModalController {
 
         ArrayList<CategoryDTO> categoryOptions = categoryService.getAll();
         cbSelectCategory.setItems(FXCollections.observableArrayList(categoryOptions));
+        SearchableDropdown.attach(cbSelectCategory, CategoryDTO::getName);
 
         // 2. Định dạng hiển thị (Chữ xám, in nghiêng cho Inactive)
         int inactiveCateId = statusService
@@ -151,7 +153,7 @@ public class ProductModalController implements ModalController {
         typeModal = type;
         if (typeModal == 0) {
             modalName.setText("Thêm sản phẩm");
-            txtProductId.setText(productService.autoId());
+            txtProductId.clear();
             UiUtils.gI().setReadOnlyItem(txtSellingPrice);
             UiUtils.gI().setVisibleItem(metaData);
             // CHẠY LOGIC CHO ADD
@@ -355,12 +357,12 @@ public class ProductModalController implements ModalController {
 
         // Check product name
         if (name.isEmpty()) {
-            NotificationUtils.showErrorAlert("Tên sản phẩm không được để trống.", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("product-modal-controller.ten-san-pham-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
             focus(txtProductName);
             isValid = false;
         } else if (!validator.validateVietnameseText255(name)) {
             NotificationUtils.showErrorAlert(
-                    "Tên sản phẩm không hợp lệ (Tối đa 50 ký tự, chỉ chữ và số, \"_\", \"-\", \"/\").",
+                    AppMessages.text("product-modal-controller.ten-san-pham-khong-hop-le-toi-da"),
                     AppMessages.DIALOG_TITLE);
             focus(txtProductName);
             isValid = false;
@@ -369,7 +371,7 @@ public class ProductModalController implements ModalController {
         // Check description
         if (isValid && !description.isEmpty() && !validator.validateVietnameseText65k4(description)) {
             NotificationUtils.showErrorAlert(
-                    "Mô tả không hợp lệ (Tối đa 65.400 ký tự, chỉ chữ và số, \"_\", \"-\", \"/\").",
+                    AppMessages.text("product-modal-controller.mo-ta-khong-hop-le-toi-da-65"),
                     AppMessages.DIALOG_TITLE);
             focus(txtDescription);
             isValid = false;
@@ -378,7 +380,7 @@ public class ProductModalController implements ModalController {
         // Check selling price
         String sellingPrice = txtSellingPrice.getText().trim();
         if (isValid && sellingPrice.isEmpty()) {
-            NotificationUtils.showErrorAlert("Giá bán không được để trống.", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("product-modal-controller.gia-ban-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
             focus(txtSellingPrice);
             isValid = false;
         } else if (isValid) {
@@ -386,13 +388,13 @@ public class ProductModalController implements ModalController {
                 BigDecimal sellingPriceValue = new BigDecimal(sellingPrice);
                 if (!validator.validateBigDecimal(sellingPriceValue, 10, 2, false)) {
                     NotificationUtils.showErrorAlert(
-                            "Giá bạn không hợp lệ (tối đa 10 chữ số, 2 số thập phân, không âm hoặc bằng 0).",
+                            AppMessages.text("product-modal-controller.gia-ban-khong-hop-le-toi-da-10"),
                             AppMessages.DIALOG_TITLE);
                     focus(txtSellingPrice);
                     isValid = false;
                 }
             } catch (NumberFormatException e) {
-                NotificationUtils.showErrorAlert("Giá bạn phải là số.", AppMessages.DIALOG_TITLE);
+                NotificationUtils.showErrorAlert(AppMessages.text("product-modal-controller.gia-ban-phai-la-so"), AppMessages.DIALOG_TITLE);
                 focus(txtSellingPrice);
                 isValid = false;
             }
@@ -414,12 +416,12 @@ public class ProductModalController implements ModalController {
         // luôn
         String newImgUrl = null;
         if (imageUrl != null && !imageUrl.trim().isEmpty()) {
-            newImgUrl = ImageService.gI().saveProductImage(txtProductId.getText().trim(), imageUrl);
+            newImgUrl = ImageService.gI().saveProductImage(java.util.UUID.randomUUID().toString(), imageUrl);
         }
 
         // 3. Tạo DTO
         ProductDTO temp = new ProductDTO(
-                txtProductId.getText().trim(),
+                null,
                 txtProductName.getText().trim(),
                 0,
                 new BigDecimal(txtSellingPrice.getText().trim()),

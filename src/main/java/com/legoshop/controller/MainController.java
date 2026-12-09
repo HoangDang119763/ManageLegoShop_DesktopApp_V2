@@ -3,6 +3,7 @@ package com.legoshop.controller;
 import com.legoshop.security.SessionManagerService;
 import com.legoshop.util.AppMessages;
 import com.legoshop.ui.UiUtils;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -23,7 +24,7 @@ import java.util.*;
 public class MainController {
     private static final Logger log = LoggerFactory.getLogger(MainController.class);
     @FXML
-    private Button closeBtn, minimizeBtn, logoutBtn;
+    private Button closeBtn, minimizeBtn, logoutBtn, backBtn;
     @FXML
     private Pane mainContent;
     @FXML
@@ -71,11 +72,14 @@ public class MainController {
             }
         });
 
-        closeBtn.setOnMouseClicked(e -> handleClose());
+        if (backBtn != null) {
+            backBtn.setOnAction(e -> handleBack());
+        }
+        closeBtn.setOnMouseClicked(e -> handleExitApp());
         minimizeBtn.setOnMouseClicked(e -> ((Stage) ((Node) e.getSource()).getScene().getWindow()).setIconified(true));
     }
 
-    private void handleClose() {
+    private void handleBack() {
         UiUtils.gI().openStage(
                 "/GUI/NavigatePermission.fxml",
                 "Danh sách chức năng");
@@ -83,7 +87,13 @@ public class MainController {
             Stage stage = (Stage) closeBtn.getScene().getWindow();
             stage.close();
         }
+    }
 
+    private void handleExitApp() {
+        if (UiUtils.gI().showConfirmAlert(AppMessages.text("navigation.exit.confirm"), AppMessages.DIALOG_TITLE_CONFIRM)) {
+            Platform.exit();
+            System.exit(0);
+        }
     }
 
     record ModuleMetadata(int id, String name, String icon) {

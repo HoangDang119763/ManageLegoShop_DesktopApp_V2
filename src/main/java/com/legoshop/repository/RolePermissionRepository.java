@@ -1,5 +1,7 @@
 package com.legoshop.repository;
 
+import com.legoshop.repository.jdbc.SqlLoader;
+
 import com.legoshop.repository.jdbc.LegacyConnectionBridge;
 
 import com.legoshop.dto.RolePermissionDTO;
@@ -43,7 +45,7 @@ public class RolePermissionRepository extends BaseRepository<RolePermissionDTO, 
      * Để tước quyền, ta dùng DELETE theo RoleID và PermissionID.
      */
     public boolean deleteAllByRoleId(int roleId) {
-        String query = "DELETE FROM role_permission WHERE role_id = ?";
+        String query = SqlLoader.sql("role-permission/delete-all-by-role-id.sql");
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setInt(1, roleId);
@@ -56,7 +58,7 @@ public class RolePermissionRepository extends BaseRepository<RolePermissionDTO, 
     }
 
     public boolean revokePermission(int roleId, int permissionId) {
-        String query = "DELETE FROM role_permission WHERE role_id = ? AND permission_id = ?";
+        String query = SqlLoader.sql("role-permission/revoke-permission.sql");
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setInt(1, roleId);
@@ -69,7 +71,7 @@ public class RolePermissionRepository extends BaseRepository<RolePermissionDTO, 
     }
 
     public boolean exists(int roleId, int permissionId) {
-        String query = "SELECT 1 FROM role_permission WHERE role_id = ? AND permission_id = ?";
+        String query = SqlLoader.sql("role-permission/exists.sql");
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setInt(1, roleId);
@@ -83,7 +85,7 @@ public class RolePermissionRepository extends BaseRepository<RolePermissionDTO, 
     }
 
     public boolean insertListRolePermission(int roleId, ArrayList<Integer> permissionIds) {
-        String query = "INSERT INTO role_permission (role_id, permission_id) VALUES (?, ?)";
+        String query = SqlLoader.sql("role-permission/insert-list-role-permission.sql");
         try (Connection connection = connectionFactory.newConnection()) {
             connection.setAutoCommit(false);
             try (PreparedStatement statement = connection.prepareStatement(query)) {
@@ -106,7 +108,7 @@ public class RolePermissionRepository extends BaseRepository<RolePermissionDTO, 
     }
 
     public ArrayList<RolePermissionDTO> getAllRolePermissionByRoleId(int roleID) {
-        String query = "SELECT * FROM role_permission WHERE role_id = ?";
+        String query = SqlLoader.sql("role-permission/get-all-role-permission-by-role-id.sql");
         ArrayList<RolePermissionDTO> list = new ArrayList<>();
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement statement = connection.prepareStatement(query)) {
@@ -123,7 +125,7 @@ public class RolePermissionRepository extends BaseRepository<RolePermissionDTO, 
     }
 
     public int countByRoleId(int roleId) {
-        String query = "SELECT COUNT(*) AS total FROM role_permission WHERE role_id = ?";
+        String query = SqlLoader.sql("role-permission/count-by-role-id.sql");
         try (Connection connection = connectionFactory.newConnection();
              PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setInt(1, roleId);
@@ -141,10 +143,7 @@ public class RolePermissionRepository extends BaseRepository<RolePermissionDTO, 
     public Set<Integer> getAllowedModuleIdsByRoleId(int roleId) {
         Set<Integer> moduleIds = new HashSet<>();
         // SQL: Lấy tất cả module_id duy nhất mà roleId này có quyền
-        String sql = "SELECT DISTINCT p.module_id " +
-                "FROM role_permission rp " +
-                "JOIN permission p ON rp.permission_id = p.id " +
-                "WHERE rp.role_id = ?";
+        String sql = SqlLoader.sql("role-permission/get-allowed-module-ids-by-role-id.sql");
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {

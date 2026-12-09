@@ -135,7 +135,7 @@ public class CustomerController implements ScreenController {
 
         RowActionCell.Builder<CustomerDisplayDTO> actions = RowActionCell.<CustomerDisplayDTO>builder()
                 .onEdit(canEditCustomer, this::handleEdit)
-                .onDelete(canDeleteCustomer, this::handleDelete);
+                .onDelete(canDeleteCustomer, row -> row.getId() != 1, this::handleDelete);
         tlb_col_actions.setCellFactory(actions.build());
         tlb_col_actions.setVisible(actions.hasActions());
     }

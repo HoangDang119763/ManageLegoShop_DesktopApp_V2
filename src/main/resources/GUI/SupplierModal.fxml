@@ -11,115 +11,91 @@
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.shape.Line?>
-<?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="400.0" prefWidth="720.0" styleClass="white-bg" stylesheets="@../css/base.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.legoshop.controller.SupplierModalController">
+<AnchorPane prefHeight="450.0" prefWidth="640.0" stylesheets="@../css/base.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.legoshop.controller.SupplierModalController">
     <children>
-        <BorderPane style="-fx-border-color: #30bac4; -fx-border-width: 2px;" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-
+        <BorderPane styleClass="modal-shell" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
             <top>
-                <VBox alignment="TOP_CENTER">
+                <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="modal-header">
                     <children>
-                        <AnchorPane prefHeight="55.0">
-                            <children>
-                                <Label fx:id="modalName" alignment="CENTER" prefHeight="40.0" text="THÔNG TIN NHÀ CUNG CẤP" textFill="#30bac4" AnchorPane.leftAnchor="50.0" AnchorPane.rightAnchor="50.0" AnchorPane.topAnchor="12.0">
-                                    <font><Font name="Arial Bold" size="22.0" /></font>
-                                </Label>
-                                <Button fx:id="closeBtn" minWidth="40.0" mnemonicParsing="false" prefWidth="40.0" styleClass="close" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="10.0">
-                                    <graphic><FontAwesomeIcon fill="#7f8c8d" glyphName="CLOSE" size="1.4em" styleClass="close-icon" /></graphic>
-                                </Button>
-                            </children>
-                        </AnchorPane>
-                        <Line endX="660.0" stroke="#eee" strokeWidth="2.0" />
+                        <FontAwesomeIcon fill="#0D7377" glyphName="TRUCK" size="1.25em" />
+                        <Label fx:id="modalName" styleClass="modal-title" text="Thông tin nhà cung cấp" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="closeBtn" focusTraversable="false" mnemonicParsing="false" styleClass="modal-close-btn">
+                            <graphic>
+                                <FontAwesomeIcon glyphName="CLOSE" size="1.15em" styleClass="modal-close-icon" />
+                            </graphic>
+                        </Button>
                     </children>
-                </VBox>
+                </HBox>
             </top>
 
             <center>
-                <HBox spacing="25.0" BorderPane.alignment="CENTER">
-                    <padding><Insets left="25.0" right="25.0" top="15.0" /></padding>
+                <VBox spacing="14.0" BorderPane.alignment="CENTER">
+                    <padding>
+                        <Insets bottom="16.0" left="22.0" right="22.0" top="18.0" />
+                    </padding>
                     <children>
-                        <GridPane hgap="20.0" vgap="12.0" HBox.hgrow="ALWAYS">
+                        <GridPane hgap="16.0" vgap="12.0">
                             <columnConstraints>
-                                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="50.0" />
-                                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="50.0" />
+                                <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" />
+                                <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" />
                             </columnConstraints>
                             <rowConstraints>
-                                <RowConstraints minHeight="10.0" prefHeight="50.0" />
-                                <RowConstraints minHeight="10.0" prefHeight="50.0" />
-                                <RowConstraints minHeight="10.0" prefHeight="50.0" />
-                                <RowConstraints minHeight="10.0" prefHeight="50.0" />
+                                <RowConstraints />
+                                <RowConstraints />
+                                <RowConstraints />
+                                <RowConstraints />
                             </rowConstraints>
                             <children>
-                                <VBox spacing="4.0">
-                                    <children>
-                                        <Label styleClass="label-s" text="Mã nhà cung cấp" textFill="#30bac4"><font><Font name="Arial Bold" size="13.0" /></font></Label>
-                                        <TextField fx:id="txtSupplierId" editable="false" prefHeight="32.0" styleClass="textfield-1, readonly" />
-                                    </children>
+                                <VBox spacing="5.0">
+                                    <Label styleClass="form-label" text="Mã nhà cung cấp" />
+                                    <TextField fx:id="txtSupplierId" editable="false" styleClass="app-input, app-input-readonly" />
                                 </VBox>
-                                <VBox spacing="4.0" GridPane.columnIndex="1">
-                                    <children>
-                                        <Label styleClass="label-s" text="Trạng thái" textFill="#30bac4"><font><Font name="Arial Bold" size="13.0" /></font></Label>
-                                        <ComboBox fx:id="cbSelectStatus" prefHeight="32.0" prefWidth="400.0" promptText="Chọn trạng thái" />
-                                    </children>
+                                <VBox spacing="5.0" GridPane.columnIndex="1">
+                                    <Label styleClass="form-label" text="Trạng thái" />
+                                    <ComboBox fx:id="cbSelectStatus" maxWidth="1.7976931348623157E308" promptText="Chọn trạng thái" styleClass="app-combo" />
                                 </VBox>
-                                <VBox spacing="4.0" GridPane.columnSpan="2" GridPane.rowIndex="1">
-                                    <children>
-                                        <Label styleClass="label-s" text="Tên công ty*" textFill="#30bac4"><font><Font name="Arial Bold" size="13.0" /></font></Label>
-                                        <TextField fx:id="txtCompanyName" prefHeight="32.0" promptText="Nhập tên đầy đủ của nhà cung cấp" styleClass="textfield-1" />
-                                    </children>
+
+                                <VBox spacing="5.0" GridPane.columnSpan="2" GridPane.rowIndex="1">
+                                    <Label styleClass="form-label" text="Tên công ty *" />
+                                    <TextField fx:id="txtCompanyName" promptText="Nhập tên đầy đủ của nhà cung cấp" styleClass="app-input" />
                                 </VBox>
-                                <VBox spacing="4.0" GridPane.rowIndex="2">
-                                    <children>
-                                        <Label styleClass="label-s" text="Số điện thoại*" textFill="#30bac4"><font><Font name="Arial Bold" size="13.0" /></font></Label>
-                                        <TextField fx:id="txtPhone" prefHeight="32.0" promptText="Số liên hệ" styleClass="textfield-1" />
-                                    </children>
+
+                                <VBox spacing="5.0" GridPane.rowIndex="2">
+                                    <Label styleClass="form-label" text="Số điện thoại *" />
+                                    <TextField fx:id="txtPhone" promptText="Số liên hệ" styleClass="app-input" />
                                 </VBox>
-                                <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
-                                    <children>
-                                        <Label styleClass="label-s" text="Email" textFill="#30bac4"><font><Font name="Arial Bold" size="13.0" /></font></Label>
-                                        <TextField fx:id="txtEmail" prefHeight="32.0" promptText="Địa chỉ email" styleClass="textfield-1" />
-                                    </children>
+                                <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                                    <Label styleClass="form-label" text="Email" />
+                                    <TextField fx:id="txtEmail" promptText="Địa chỉ email" styleClass="app-input" />
                                 </VBox>
-                                <VBox spacing="4.0" GridPane.columnSpan="2" GridPane.rowIndex="3">
-                                    <children>
-                                        <Label styleClass="label-s" text="Địa chỉ*" textFill="#30bac4"><font><Font name="Arial Bold" size="13.0" /></font></Label>
-                                        <TextField fx:id="txtAddress" prefHeight="32.0" promptText="Nhập địa chỉ trụ sở" styleClass="textfield-1" />
-                                    </children>
+
+                                <VBox spacing="5.0" GridPane.columnSpan="2" GridPane.rowIndex="3">
+                                    <Label styleClass="form-label" text="Địa chỉ *" />
+                                    <TextField fx:id="txtAddress" promptText="Nhập địa chỉ trụ sở" styleClass="app-input" />
                                 </VBox>
                             </children>
                         </GridPane>
-
-                        <VBox alignment="CENTER" prefWidth="140.0" spacing="10.0">
-                            <children>
-                                <FontAwesomeIcon fill="#30bac4" glyphName="TRUCK" opacity="0.1" size="7.0em" />
-                            </children>
-                            <padding><Insets top="20.0" /></padding>
-                        </VBox>
                     </children>
-                </HBox>
+                </VBox>
             </center>
 
             <bottom>
-                <AnchorPane prefHeight="70.0" BorderPane.alignment="CENTER">
+                <HBox alignment="CENTER_RIGHT" spacing="10.0" styleClass="modal-footer">
                     <children>
-                        <Line endX="660.0" layoutX="25.0" stroke="#eee" strokeWidth="2.0" AnchorPane.topAnchor="0.0" />
-                        <HBox alignment="CENTER_RIGHT" prefHeight="50.0" spacing="20.0" AnchorPane.bottomAnchor="12.0" AnchorPane.rightAnchor="30.0">
-                            <children>
-                                <Button fx:id="saveBtn" mnemonicParsing="false" prefHeight="42.0" prefWidth="180.0" styleClass="action-btn" text="LƯU DỮ LIỆU">
-                                    <graphic><FontAwesomeIcon fill="WHITE" glyphName="SAVE" size="1.2em" /></graphic>
-                                    <font><Font name="System Bold" size="13.0" /></font>
-                                </Button>
-                            </children>
-                        </HBox>
+                        <Button fx:id="saveBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="Lưu dữ liệu">
+                            <graphic>
+                                <FontAwesomeIcon glyphName="SAVE" size="1.05em" styleClass="btn-icon" />
+                            </graphic>
+                        </Button>
                     </children>
-                </AnchorPane>
+                </HBox>
             </bottom>
         </BorderPane>
         <fx:include fx:id="loadingOverlay" source="LoadingOverlay.fxml" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
-
     </children>
 </AnchorPane>

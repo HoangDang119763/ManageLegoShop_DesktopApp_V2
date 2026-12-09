@@ -15,9 +15,9 @@ spring:
       max-lifetime: 1800000
       data-source-properties:
         escapeSyntaxCallMode: callIfNoReturn
-  flyway:
-    enabled: true
 app:
+  excel:
+    import-batch-size: ${IMPORT_BATCH_SIZE:250}
   session:
     ttl-minutes: ${SESSION_TTL_MINUTES:30}
     check-interval-seconds: ${SESSION_CHECK_INTERVAL_SECONDS:5}

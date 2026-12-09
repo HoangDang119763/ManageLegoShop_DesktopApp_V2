@@ -143,7 +143,7 @@ public class CategoryModalController implements ModalController {
 
         // 1. Kiểm tra trống
         if (name.isEmpty()) {
-            NotificationUtils.showErrorAlert("Tên thể loại không được để trống.", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("category-modal-controller.ten-the-loai-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
             clearAndFocus(txtCategoryName);
             return false;
         }
@@ -151,7 +151,7 @@ public class CategoryModalController implements ModalController {
         // 2. Kiểm tra độ dài và định dạng (Sử dụng trực tiếp chuỗi mô tả lỗi)
         if (!validator.validateVietnameseText100(name)) {
             NotificationUtils.showErrorAlert(
-                    "Tên thể loại không hợp lệ (tối đa 100 ký tự và không chứa ký tự đặc biệt).",
+                    AppMessages.text("category-modal-controller.ten-the-loai-khong-hop-le-toi-da"),
                     AppMessages.DIALOG_TITLE);
             clearAndFocus(txtCategoryName);
             return false;

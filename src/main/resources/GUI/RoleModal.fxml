@@ -1,87 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="300.0" prefWidth="450.0" styleClass="white-bg" stylesheets="@../css/base.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.legoshop.controller.RoleModalController">
+<AnchorPane prefHeight="310.0" prefWidth="480.0" stylesheets="@../css/base.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.legoshop.controller.RoleModalController">
     <children>
-        <BorderPane prefHeight="425.0" prefWidth="600.0" style="-fx-border-color: #30bac4; -fx-border-width: 2px;" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+        <BorderPane styleClass="modal-shell" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
             <top>
-                <AnchorPane prefHeight="60.0" prefWidth="550.0" BorderPane.alignment="CENTER">
+                <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="modal-header">
                     <children>
-                        <Label fx:id="modalName" alignment="CENTER" layoutX="122.0" layoutY="18.0" prefHeight="23.0" prefWidth="202.0" textFill="#30bac4">
-                            <font>
-                                <Font name="Arial Bold" size="20.0" />
-                            </font>
-                        </Label>
+                        <FontAwesomeIcon fill="#0D7377" glyphName="SHIELD" size="1.25em" />
+                        <Label fx:id="modalName" styleClass="modal-title" text="Thông tin vai trò" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="headerCloseBtn" focusTraversable="false" mnemonicParsing="false" styleClass="modal-close-btn">
+                            <graphic>
+                                <FontAwesomeIcon glyphName="CLOSE" size="1.15em" styleClass="modal-close-icon" />
+                            </graphic>
+                        </Button>
                     </children>
-                </AnchorPane>
+                </HBox>
             </top>
+
             <center>
-                <AnchorPane prefHeight="362.0" prefWidth="589.0" BorderPane.alignment="CENTER">
-               <children>
-                  <VBox prefHeight="200.0" prefWidth="421.6" stylesheets="@../css/base.css" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-                     <children>
-                        <HBox alignment="CENTER" prefHeight="61.0" prefWidth="422.0" spacing="10.0">
-                           <children>
-                              <Label prefHeight="22.0" prefWidth="140.0" text="Tên vai trò" textFill="#30bac4">
-                                 <font>
-                                    <Font name="Arial Bold" size="18.0" />
-                                 </font>
-                              </Label>
-                              <Label text=":" textFill="#30bac4">
-                                 <font>
-                                    <Font size="20.0" />
-                                 </font>
-                              </Label>
-                              <TextField fx:id="txtRoleName" promptText="Tên vai trò" styleClass="textfield-1">
-                                 <font>
-                                    <Font size="16.0" />
-                                 </font>
-                              </TextField>
-                           </children>
-                        </HBox>
-                        <HBox alignment="CENTER" layoutX="10.0" layoutY="10.0" prefHeight="61.0" prefWidth="422.0" spacing="10.0">
-                           <children>
-                              <Label prefHeight="22.0" prefWidth="140.0" text="Mô tả" textFill="#30bac4">
-                                 <font>
-                                    <Font name="Arial Bold" size="18.0" />
-                                 </font>
-                              </Label>
-                              <Label text=":" textFill="#30bac4">
-                                 <font>
-                                    <Font size="20.0" />
-                                 </font>
-                              </Label>
-                              <TextField fx:id="txtDescription" promptText="Mô tả" styleClass="textfield-1">
-                                 <font>
-                                    <Font size="16.0" />
-                                 </font>
-                              </TextField>
-                           </children>
-                        </HBox>
-                     </children>
-                  </VBox>
-               </children>
-                </AnchorPane>
-            </center>
-            <bottom>
-                <AnchorPane prefHeight="60.0" prefWidth="600.0" BorderPane.alignment="CENTER">
+                <VBox spacing="14.0" BorderPane.alignment="CENTER">
+                    <padding>
+                        <Insets bottom="16.0" left="22.0" right="22.0" top="18.0" />
+                    </padding>
                     <children>
-                        <HBox alignment="CENTER" layoutX="80.0" prefHeight="60.0" prefWidth="286.0" spacing="60.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="80.0" AnchorPane.rightAnchor="80.79999999999995" AnchorPane.topAnchor="0.0">
-                            <children>
-                                <Button fx:id="closeBtn" mnemonicParsing="false" prefHeight="26.0" prefWidth="140.0" styleClass="action-btn" stylesheets="@../css/base.css" text="Thoát" />
-                                <Button fx:id="saveBtn" mnemonicParsing="false" prefHeight="26.0" prefWidth="140.0" styleClass="action-btn" stylesheets="@../css/base.css" text="Lưu" />
-                            </children>
-                        </HBox>
+                        <VBox spacing="5.0">
+                            <Label styleClass="form-label" text="Tên vai trò *" />
+                            <TextField fx:id="txtRoleName" promptText="Nhập tên vai trò..." styleClass="app-input" />
+                        </VBox>
+                        <VBox spacing="5.0">
+                            <Label styleClass="form-label" text="Mô tả" />
+                            <TextField fx:id="txtDescription" promptText="Mô tả phạm vi quyền hạn..." styleClass="app-input" />
+                        </VBox>
                     </children>
-                </AnchorPane>
+                </VBox>
+            </center>
+
+            <bottom>
+                <HBox alignment="CENTER_RIGHT" spacing="10.0" styleClass="modal-footer">
+                    <children>
+                        <Button fx:id="closeBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Đóng" />
+                        <Button fx:id="saveBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="Lưu vai trò">
+                            <graphic>
+                                <FontAwesomeIcon glyphName="SAVE" size="1.05em" styleClass="btn-icon" />
+                            </graphic>
+                        </Button>
+                    </children>
+                </HBox>
             </bottom>
         </BorderPane>
     </children>

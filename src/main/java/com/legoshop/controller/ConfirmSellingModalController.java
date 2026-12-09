@@ -72,7 +72,7 @@ public class ConfirmSellingModalController implements ModalController {
 
     // Buttons
     @FXML
-    private Button btnBack;
+    private Button btnBack, headerCloseBtn;
     @FXML
     private Button btnFinalSubmit;
 
@@ -145,6 +145,9 @@ public class ConfirmSellingModalController implements ModalController {
      */
     private void setupListeners() {
         btnBack.setOnAction(e -> handleBack());
+        if (headerCloseBtn != null) {
+            headerCloseBtn.setOnAction(e -> handleBack());
+        }
         btnFinalSubmit.setOnAction(e -> handleFinalSubmit());
     }
 
@@ -242,7 +245,7 @@ public class ConfirmSellingModalController implements ModalController {
         // Validation
         if (selectedCustomer == null || tempDetailInvoiceList == null
                 || tempDetailInvoiceList.isEmpty()) {
-            NotificationUtils.showErrorAlert("Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.", AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("confirm-selling-modal-controller.du-lieu-khong-hop-le-vui-long-kiem"), AppMessages.DIALOG_TITLE);
             return;
         }
 

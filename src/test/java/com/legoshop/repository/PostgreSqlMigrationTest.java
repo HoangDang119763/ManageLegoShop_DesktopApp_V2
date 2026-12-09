@@ -32,6 +32,44 @@ class PostgreSqlMigrationTest {
     private ConnectionFactory connectionFactory;
 
     @Test
+    void productImportRollsBackAnEarlierChunkWhenTheLastChunkFails() {
+        var products = ProductRepository.getInstance();
+        var sample = products.getAll().getFirst();
+        String name = "batch-test-" + UUID.randomUUID();
+        var rows = new java.util.ArrayList<ProductDTO>();
+        for (int index = 0; index < com.legoshop.repository.jdbc.JdbcBatch.importSize(); index++) {
+            rows.add(new ProductDTO(null, name + index, 0, BigDecimal.ZERO, BigDecimal.ZERO,
+                    sample.getStatusId(), null, null, sample.getCategoryId()));
+        }
+        rows.add(new ProductDTO(null, null, 0, BigDecimal.ZERO, BigDecimal.ZERO,
+                sample.getStatusId(), null, null, sample.getCategoryId()));
+        assertFalse(products.insertListProductExcel(rows));
+        assertFalse(products.isProductNameExists(null, name + 0));
+    }
+
+    @Test
+    void searchesNumericProductIdsInSellingAndImport() {
+        var products = ProductRepository.getInstance();
+        var product = products.getById("1");
+        assertNotNull(product);
+        assertTrue(products.filterProductsPagedForSelling("1", -1, "", product.getStatusId(), 0, 50)
+                .getItems().stream().anyMatch(row -> row.getId().equals("1")));
+        assertTrue(products.filterProductsPagedForImport("1", -1, "", 8, 0, 50)
+                .getItems().stream().anyMatch(row -> row.getId().equals("1")));
+    }
+
+    @Test
+    void previewsNextIdsForSellingAndImportWithoutAdvancingSequences() {
+        int invoiceId = InvoiceService.getInstance().nextId();
+        int importId = ImportService.getInstance().nextId();
+
+        assertTrue(invoiceId > 1, "Seeded invoices should have a next ID");
+        assertTrue(importId > 1, "Seeded receipts should have a next ID");
+        assertEquals(invoiceId, InvoiceService.getInstance().nextId());
+        assertEquals(importId, ImportService.getInstance().nextId());
+    }
+
+    @Test
     void concurrentLoginsLeaveExactlyOneActiveToken() throws Exception {
         var account = AccountRepository.getInstance().getByUsername("admin");
         UUID first = UUID.randomUUID();
@@ -207,7 +245,7 @@ class PostgreSqlMigrationTest {
 
         var receipt = new ImportDTO(0, null, sampleImport.getEmployeeId(),
                 sampleImport.getSupplierId(), BigDecimal.ONE, sampleImport.getStatusId());
-        var invalidLine = new DetailImportDTO(0, "NONEXISTENT-TEST-PRODUCT", 1,
+        var invalidLine = new DetailImportDTO(0, "2147483647", 1,
                 BigDecimal.ZERO, BigDecimal.ONE, BigDecimal.ONE, false);
         assertFalse(ImportService.getInstance().insertFullImport(receipt, List.of(invalidLine)).isSuccess());
         assertTrue(receipt.getId() > 0, "The import must reach the failed detail write after inserting its header");
@@ -221,9 +259,11 @@ class PostgreSqlMigrationTest {
         var sampleProduct = products.getAll().getFirst();
         var sampleInvoice = InvoiceRepository.getInstance().getAll().getFirst();
         var sampleImport = ImportRepository.getInstance().getAll().getFirst();
-        String id = "TEST-" + UUID.randomUUID();
-        assertTrue(products.insert(new ProductDTO(id, id, 0, BigDecimal.ZERO, BigDecimal.ZERO,
-                sampleProduct.getStatusId(), null, null, sampleProduct.getCategoryId())));
+        var created = new ProductDTO(null, "TEST-" + UUID.randomUUID(), 0, BigDecimal.ZERO, BigDecimal.ZERO,
+                sampleProduct.getStatusId(), null, null, sampleProduct.getCategoryId());
+        assertTrue(products.insert(created));
+        String id = created.getId();
+        assertTrue(Integer.parseInt(id) > Integer.parseInt(sampleProduct.getId()));
 
         var receipt = new ImportDTO(0, null, sampleImport.getEmployeeId(),
                 sampleImport.getSupplierId(), BigDecimal.valueOf(20), sampleImport.getStatusId());

@@ -1,5 +1,7 @@
 package com.legoshop.service;
 
+import com.legoshop.util.AppMessages;
+
 import com.legoshop.ui.notification.NotificationUtils;
 import org.apache.poi.ss.usermodel.Workbook;
 
@@ -58,8 +60,8 @@ public class ExcelFileHandler {
         if (file.exists() && isFileLocked(file)) {
             System.err.println("File đang được mở. Vui lòng đóng file trước khi xuất.");
             NotificationUtils.showErrorAlert(
-                    "File đang được mở. Vui lòng đóng file trước khi xuất.",
-                    "Thông báo");
+                    AppMessages.text("excel-file-handler.file-dang-duoc-mo-vui-long-dong-file"),
+                    AppMessages.text("dialog.title"));
             try {
                 workbook.close();
             } catch (IOException ignored) {
@@ -70,7 +72,7 @@ public class ExcelFileHandler {
         try (FileOutputStream fos = new FileOutputStream(file)) {
             workbook.write(fos);
         } catch (IOException e) {
-            NotificationUtils.showErrorAlert("Không thể lưu file: " + e.getMessage(), "Lỗi");
+            NotificationUtils.showErrorAlert(AppMessages.text("excel-file-handler.khong-the-luu-file") + e.getMessage(), AppMessages.text("excel-file-handler.loi"));
         } finally {
             try {
                 workbook.close();
@@ -82,7 +84,7 @@ public class ExcelFileHandler {
         if (file.exists()) {
             try {
                 if (showSuccess) {
-                    NotificationUtils.showInfoAlert("Xuất file Excel thành công!", "Thông báo");
+                    NotificationUtils.showInfoAlert(AppMessages.text("excel-file-handler.xuat-file-excel-thanh-cong"), AppMessages.text("dialog.title"));
                 }
                 Desktop.getDesktop().open(file);
             } catch (IOException e) {

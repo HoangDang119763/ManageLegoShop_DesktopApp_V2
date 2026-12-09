@@ -46,25 +46,7 @@ public class StatisticRepository {
     }
 
     public List<StatisticDTO.ProductRevenue> getProductRevenue(LocalDate start, LocalDate end) {
-        final String query = """
-                SELECT
-                       p.id,
-                       p.name AS product_name,
-                       c.name AS category_name,
-                       COALESCE(SUM(CASE WHEN i.id IS NOT NULL THEN di.quantity ELSE 0 END), 0) AS total_quantity
-                   FROM
-                       product p
-                   JOIN
-                       category c ON p.category_id = c.id
-                   LEFT JOIN
-                       detail_invoice di ON di.product_id = p.id
-                   LEFT JOIN
-                       invoice i ON di.invoice_id = i.id AND i.created_at >= ? AND i.created_at < CAST(? AS date) + INTERVAL '1 day'
-                   GROUP BY
-                       p.id, p.name, c.name
-                   ORDER BY
-                       total_quantity DESC;
-                """;
+        final String query = SqlLoader.sql("statistics/get-product-revenue.sql");
 
         List<StatisticDTO.ProductRevenue> list = new ArrayList<>();
         try (Connection connection = connectionFactory.newConnection();
@@ -115,17 +97,7 @@ public class StatisticRepository {
                 break;
         }
 
-        final String query = """
-                SELECT
-                    %s AS period_label,
-                    COALESCE(SUM(i.total_price - i.discount_amount), 0) AS revenue,
-                    COUNT(*) AS invoice_count
-                FROM invoice i
-                WHERE i.created_at >= ? AND i.created_at < CAST(? AS date) + INTERVAL '1 day'
-                  AND i.status_id = ?
-                GROUP BY %s
-                ORDER BY %s;
-                """.formatted(periodExpression, orderByExpression, orderByExpression);
+        final String query = SqlLoader.sql("statistics/get-revenue-timeline.sql").formatted(periodExpression, orderByExpression, orderByExpression);
 
         List<RevenuePoint> list = new ArrayList<>();
 
@@ -160,15 +132,7 @@ public class StatisticRepository {
             case YEAR  -> periodExpr = "TO_CHAR(i.created_at, 'YYYY')";
             default    -> periodExpr = "DATE(i.created_at)";
         }
-        String query = """
-                SELECT %s AS period_label,
-                       COALESCE(SUM(i.total_price), 0) AS cost,
-                       COUNT(*) AS import_count
-                FROM import i
-                WHERE i.created_at >= ? AND i.created_at < CAST(? AS date) + INTERVAL '1 day'
-                GROUP BY %s
-                ORDER BY %s
-                """.formatted(periodExpr, periodExpr, periodExpr);
+        String query = SqlLoader.sql("statistics/get-import-cost-timeline.sql").formatted(periodExpr, periodExpr, periodExpr);
 
         List<StatisticDTO.ImportCostPoint> list = new ArrayList<>();
         try (Connection conn = connectionFactory.newConnection();
@@ -190,16 +154,7 @@ public class StatisticRepository {
     }
 
     public List<StatisticDTO.SupplierCostItem> getImportCostBySupplier(LocalDate from, LocalDate to) {
-        String query = """
-                SELECT COALESCE(s.name, 'Không rõ') AS supplier_name,
-                       COALESCE(SUM(i.total_price), 0) AS cost
-                FROM import i
-                LEFT JOIN supplier s ON s.id = i.supplier_id
-                WHERE i.created_at >= ? AND i.created_at < CAST(? AS date) + INTERVAL '1 day'
-                GROUP BY i.supplier_id, s.name
-                ORDER BY cost DESC
-                LIMIT 10
-                """;
+        String query = SqlLoader.sql("statistics/get-import-cost-by-supplier.sql");
         List<StatisticDTO.SupplierCostItem> list = new ArrayList<>();
         try (Connection conn = connectionFactory.newConnection();
              PreparedStatement ps = conn.prepareStatement(query)) {
@@ -223,19 +178,7 @@ public class StatisticRepository {
      * Doanh thu theo danh mục sản phẩm (Module 4)
      */
     public List<CategoryRevenue> getCategoryRevenue(LocalDate from, LocalDate to, int completedStatusId) {
-        final String query = """
-                SELECT
-                    c.name AS category_name,
-                    COALESCE(SUM(di.total_price), 0) AS revenue
-                FROM invoice i
-                JOIN detail_invoice di ON di.invoice_id = i.id
-                JOIN product p ON p.id = di.product_id
-                JOIN category c ON c.id = p.category_id
-                WHERE i.created_at >= ? AND i.created_at < CAST(? AS date) + INTERVAL '1 day'
-                  AND i.status_id = ?
-                GROUP BY c.id, c.name
-                ORDER BY revenue DESC;
-                """;
+        final String query = SqlLoader.sql("statistics/get-category-revenue.sql");
 
         List<CategoryRevenue> list = new ArrayList<>();
 

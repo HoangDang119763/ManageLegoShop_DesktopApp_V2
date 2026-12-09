@@ -29,14 +29,19 @@
                   </ImageView>
                   <Label styleClass="app-brand-title" text="Lego Store Management System" />
                   <Region HBox.hgrow="ALWAYS" />
-                  <HBox alignment="CENTER" spacing="4.0">
+                  <HBox alignment="CENTER" spacing="6.0">
                      <children>
-                        <Button fx:id="minimizeBtn" mnemonicParsing="false" prefHeight="30.0" prefWidth="38.0" styleClass="minimize">
+                        <Button fx:id="backBtn" minHeight="30.0" mnemonicParsing="false" prefHeight="30.0" styleClass="topbar-back-btn" text="Quay lại">
+                           <graphic>
+                              <FontAwesomeIcon glyphName="ARROW_LEFT" size="0.95em" styleClass="topbar-back-icon" />
+                           </graphic>
+                        </Button>
+                        <Button fx:id="minimizeBtn" mnemonicParsing="false" prefHeight="30.0" prefWidth="36.0" styleClass="minimize">
                            <graphic>
                               <FontAwesomeIcon glyphName="MINUS" size="1.05em" styleClass="minimize-icon" />
                            </graphic>
                         </Button>
-                        <Button fx:id="closeBtn" mnemonicParsing="false" prefHeight="30.0" prefWidth="38.0" styleClass="close">
+                        <Button fx:id="closeBtn" mnemonicParsing="false" prefHeight="30.0" prefWidth="36.0" styleClass="close">
                            <graphic>
                               <FontAwesomeIcon glyphName="CLOSE" size="1.15em" styleClass="close-icon" />
                            </graphic>

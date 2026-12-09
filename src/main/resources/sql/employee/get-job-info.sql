@@ -1,0 +1,1 @@
+SELECT e.department_id, d.name AS department_name, pos.id AS position_id, pos.name AS position_name, pos.wage, e.status_id, st.description AS status_description, e.created_at, e.updated_at FROM employee e LEFT JOIN department d ON e.department_id = d.id LEFT JOIN status st ON e.status_id = st.id LEFT JOIN position pos ON e.position_id = pos.id WHERE e.id = ? LIMIT 1

@@ -1,0 +1,1 @@
+SELECT e.id AS employee_id, e.first_name, e.last_name, e.date_of_birth, e.gender, e.phone, e.email, e.status_id, st.description AS status_name, e.avatar_url, e.created_at, e.updated_at FROM employee e LEFT JOIN status st ON e.status_id = st.id WHERE e.id = ? LIMIT 1

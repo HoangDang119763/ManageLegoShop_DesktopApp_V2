@@ -18,6 +18,7 @@ import com.legoshop.security.SessionManagerService;
 import com.legoshop.util.AppMessages;
 import com.legoshop.ui.dialog.ModalBuilder;
 import com.legoshop.ui.notification.NotificationUtils;
+import com.legoshop.ui.task.TaskUtil;
 import com.legoshop.ui.UiUtils;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -47,7 +48,7 @@ public class CategoryController implements ScreenController {
     @FXML
     private SearchField searchField;
     @FXML
-    private Button addBtn, refreshBtn;
+    private Button addBtn, refreshBtn, btnCategoryTemplate, btnCategoryImport, btnCategoryExport;
     private TextField txtSearch;
     private boolean canEditCategory;
     private boolean canDeleteCategory;
@@ -105,7 +106,7 @@ public class CategoryController implements ScreenController {
 
         RowActionCell.Builder<CategoryDisplayDTO> actions = RowActionCell.<CategoryDisplayDTO>builder()
                 .onEdit(canEditCategory, this::handleEditBtn)
-                .onDelete(canDeleteCategory, this::handleDeleteBtn);
+                .onDelete(canDeleteCategory, row -> row.getId() != 1, this::handleDeleteBtn);
         tlb_col_actions.setCellFactory(actions.build());
         tlb_col_actions.setVisible(actions.hasActions());
     }
@@ -124,6 +125,9 @@ public class CategoryController implements ScreenController {
 
     @Override
     public void setupListeners() {
+        btnCategoryTemplate.setOnAction(event -> categoryExcel(true, false));
+        btnCategoryImport.setOnAction(event -> categoryExcel(false, true));
+        btnCategoryExport.setOnAction(event -> categoryExcel(false, false));
         cbSearchBy.setOnAction(event -> applyFilters());
 
         refreshBtn.setOnAction(event -> {
@@ -173,6 +177,38 @@ public class CategoryController implements ScreenController {
         }
     }
 
+    private void categoryExcel(boolean template, boolean importing) {
+        var chooser = new javafx.stage.FileChooser();
+        chooser.setTitle(importing ? "Nhập thể loại" : template ? "Lưu mẫu thể loại" : "Xuất thể loại");
+        chooser.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Excel (*.xlsx)", "*.xlsx"));
+        if (!importing) chooser.setInitialFileName(template ? "MauNhapTheLoai.xlsx" : "TheLoai.xlsx");
+        var owner = (Stage) btnCategoryExport.getScene().getWindow();
+        var file = importing ? chooser.showOpenDialog(owner) : chooser.showSaveDialog(owner);
+        if (file == null) return;
+
+        var button = importing ? btnCategoryImport : template ? btnCategoryTemplate : btnCategoryExport;
+        button.setDisable(true);
+        TaskUtil.executeSecure(loadingOverlay,
+                importing || template ? PermissionKey.CATEGORY_INSERT : PermissionKey.CATEGORY_LIST_VIEW, () -> {
+                    if (importing) return com.legoshop.service.CategoryWorkbook.importFile(file);
+                    try {
+                        if (template) {
+                            com.legoshop.service.CategoryWorkbook.writeTemplate(file);
+                        } else {
+                            com.legoshop.service.CategoryWorkbook.export(file);
+                        }
+                        return new com.legoshop.dto.BUSResult(com.legoshop.enums.BUSOperationResult.SUCCESS,
+                                AppMessages.text("category.excel.saved"));
+                    } catch (java.io.IOException error) {
+                        return new com.legoshop.dto.BUSResult(com.legoshop.enums.BUSOperationResult.FAIL,
+                                AppMessages.text("category.excel.failed"));
+                    }
+                }, result -> {
+                    NotificationUtils.showToast(owner, result.getMessage());
+                    if (importing) applyFilters();
+                }, TaskUtil::showFailure, () -> button.setDisable(false));
+    }
+
     private void handleDeleteBtn(CategoryDisplayDTO category) {
         ConfirmedAction.run(tblCategory, loadingOverlay, category,
                 AppMessages.CATEGORY_NO_SELECTION, AppMessages.CATEGORY_DELETE_CONFIRM, PermissionKey.CATEGORY_DELETE,
@@ -194,6 +230,8 @@ public class CategoryController implements ScreenController {
 
     @Override
     public void hideButtonWithoutPermission() {
+        btnCategoryImport.setDisable(!session.hasPermission(PermissionKey.CATEGORY_INSERT));
+        btnCategoryTemplate.setDisable(!session.hasPermission(PermissionKey.CATEGORY_INSERT));
         boolean canView = session.hasPermission(PermissionKey.CATEGORY_LIST_VIEW);
 
         if (!canView) {
