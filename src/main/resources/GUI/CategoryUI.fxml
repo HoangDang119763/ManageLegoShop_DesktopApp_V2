@@ -24,9 +24,21 @@
             <children>
                 <PageHeader subtitle="Phân loại và quản lý trạng thái các dòng sản phẩm Lego" title="Quản lý thể loại">
                     <actions>
-                        <Button fx:id="btnCategoryTemplate" styleClass="btn, btn-neutral" text="Tải mẫu" />
-                        <Button fx:id="btnCategoryImport" styleClass="btn, btn-neutral" text="Nhập Excel" />
-                        <Button fx:id="btnCategoryExport" styleClass="btn, btn-neutral" text="Xuất Excel" />
+                        <Button fx:id="btnCategoryTemplate" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Template">
+                            <graphic>
+                                <FontAwesomeIcon glyphName="DOWNLOAD" size="1.05em" styleClass="btn-icon" />
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnCategoryImport" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Nhập Excel">
+                            <graphic>
+                                <FontAwesomeIcon glyphName="UPLOAD" size="1.05em" styleClass="btn-icon" />
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnCategoryExport" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Xuất Excel">
+                            <graphic>
+                                <FontAwesomeIcon glyphName="FILE_EXCEL_ALT" size="1.05em" styleClass="btn-icon" />
+                            </graphic>
+                        </Button>
                         <Button fx:id="addBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="Thêm thể loại">
                             <graphic>
                                 <FontAwesomeIcon glyphName="PLUS" size="1.05em" styleClass="btn-icon" />

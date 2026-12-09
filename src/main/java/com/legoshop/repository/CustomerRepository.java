@@ -232,7 +232,7 @@ public class CustomerRepository extends BaseRepository<CustomerDTO, Integer> {
                 "LOWER(CONCAT(first_name, ' ', last_name)) LIKE ? " + // (1) Tìm "Họ Tên"
                 "OR LOWER(first_name) LIKE ? " + // (2) Tìm "Họ"
                 "OR LOWER(last_name) LIKE ? " + // (3) Tìm "Tên"
-                "OR phone LIKE ?))"); // (4) Tìm "SĐT"
+                "OR phone LIKE ?)) ORDER BY id ASC"); // (4) Tìm "SĐT"
 
         try (Connection connection = connectionFactory.newConnection();
                 PreparedStatement ps = connection.prepareStatement(sql.toString())) {

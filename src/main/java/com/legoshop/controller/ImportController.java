@@ -5,6 +5,7 @@ import com.legoshop.ui.component.ConfirmedAction;
 import com.legoshop.ui.component.PaginationController;
 import com.legoshop.ui.component.RowActionCell;
 import com.legoshop.ui.component.SearchField;
+import com.legoshop.ui.component.SearchableDropdown;
 import com.legoshop.ui.component.StatusBadgeCell;
 
 import java.math.BigDecimal;
@@ -98,6 +99,10 @@ public class ImportController implements ScreenController {
     @FXML
     private ComboBox<StatusDTO> cbStatusFilter;
     @FXML
+    private ComboBox<com.legoshop.dto.EmployeeDTO> cbEmployeeFilter;
+    @FXML
+    private ComboBox<com.legoshop.dto.SupplierDTO> cbSupplierFilter;
+    @FXML
     private PaginationController paginationController;
     @FXML
     private StackPane loadingOverlay;
@@ -120,7 +125,7 @@ public class ImportController implements ScreenController {
         importService = ImportService.getInstance();
         detailImportService = DetailImportService.getInstance();
 
-        tblImport.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        tblImport.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
         Platform.runLater(() -> tblImport.getSelectionModel().clearSelection());
         Platform.runLater(() -> tblDetailImport.getSelectionModel().clearSelection());
 
@@ -149,7 +154,9 @@ public class ImportController implements ScreenController {
         tlb_col_status.setCellValueFactory(new PropertyValueFactory<>("statusDescription"));
         tlb_col_status.setCellFactory(StatusBadgeCell.forStatus());
         UiUtils.gI().addTooltipToColumn(tlb_col_createDate, 16);
-        tblImport.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        UiUtils.gI().addTooltipToColumn(tlb_col_employeeName, 18);
+        UiUtils.gI().addTooltipToColumn(tlb_col_supplierName, 20);
+        tblImport.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
 
         StatusDTO draftStatus = statusService.getByTypeAndStatusName(StatusType.IMPORT, Status.Import.DRAFT);
         int draftStatusId = draftStatus != null ? draftStatus.getId() : -1;
@@ -170,6 +177,21 @@ public class ImportController implements ScreenController {
         cbStatusFilter.getItems().add(allStatus);
         cbStatusFilter.getItems().addAll(statusService.getAllByType(StatusType.IMPORT));
         cbStatusFilter.getSelectionModel().selectFirst();
+
+        com.legoshop.dto.EmployeeDTO allEmp = new com.legoshop.dto.EmployeeDTO();
+        allEmp.setId(-1);
+        allEmp.setFirstName("Tất cả");
+        allEmp.setLastName("nhân viên");
+        cbEmployeeFilter.getItems().setAll(allEmp);
+        cbEmployeeFilter.getItems().addAll(com.legoshop.service.EmployeeService.getInstance().getAll());
+        cbEmployeeFilter.getSelectionModel().selectFirst();
+        SearchableDropdown.attach(cbEmployeeFilter, emp -> emp.getId() == -1 ? "Tất cả nhân viên" : emp.getFullName());
+
+        com.legoshop.dto.SupplierDTO allSup = new com.legoshop.dto.SupplierDTO(-1, "Tất cả nhà cung cấp", "", "", "", -1);
+        cbSupplierFilter.getItems().setAll(allSup);
+        cbSupplierFilter.getItems().addAll(com.legoshop.service.SupplierService.getInstance().getAll());
+        cbSupplierFilter.getSelectionModel().selectFirst();
+        SearchableDropdown.attach(cbSupplierFilter, com.legoshop.dto.SupplierDTO::getName);
     }
 
     public void loadSubTable(int importId) {
@@ -213,16 +235,18 @@ public class ImportController implements ScreenController {
 
     @Override
     public void setupListeners() {
-        tblImport.setOnMouseClicked(event -> {
-            selectedImport = tblImport.getSelectionModel().getSelectedItem();
-            if (isSelectedImport()) {
-                loadSubTable(selectedImport.getId());
+        tblImport.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
+            selectedImport = newSel;
+            if (newSel != null) {
+                loadSubTable(newSel.getId());
             } else {
                 tblDetailImport.getItems().clear();
             }
         });
         UiUtils.gI().applySearchDebounce(txtSearch, 500, () -> handleKeywordChange());
         cbStatusFilter.setOnAction(event -> handleStatusFilterChange());
+        cbEmployeeFilter.setOnAction(event -> applyFilters());
+        cbSupplierFilter.setOnAction(event -> applyFilters());
         refreshBtn.setOnAction(event -> {
             resetFilters();
             Stage currentStage = (Stage) refreshBtn.getScene().getWindow();
@@ -240,9 +264,12 @@ public class ImportController implements ScreenController {
     private void loadPageData(int pageIndex, boolean showOverlay) {
         String keyword = txtSearch.getText().trim();
         int statusId = (cbStatusFilter.getValue() == null) ? -1 : cbStatusFilter.getValue().getId();
+        int employeeId = (cbEmployeeFilter == null || cbEmployeeFilter.getValue() == null) ? -1 : cbEmployeeFilter.getValue().getId();
+        int supplierId = (cbSupplierFilter == null || cbSupplierFilter.getValue() == null) ? -1 : cbSupplierFilter.getValue().getId();
         StackPane overlay = showOverlay ? loadingOverlay : null;
+        int pageSize = paginationController.getPageSize();
         TaskUtil.executeSecure(overlay, PermissionKey.IMPORT_LIST_VIEW,
-                () -> importService.filterImportsPagedForManage(keyword, statusId, pageIndex, PAGE_SIZE),
+                () -> importService.filterImportsPagedForManage(keyword, statusId, employeeId, supplierId, pageIndex, pageSize),
                 result -> {
                     // Lấy dữ liệu ImportDisplayDTO đã được JOIN
                     PagedResponse<ImportDisplayDTO> res = result.getPagedData();
@@ -250,7 +277,7 @@ public class ImportController implements ScreenController {
                     if (res != null) {
                         tblImport.setItems(FXCollections.observableArrayList(res.getItems()));
                         int totalItems = res.getTotalItems();
-                        int pageCount = (int) Math.ceil((double) totalItems / PAGE_SIZE);
+                        int pageCount = (int) Math.ceil((double) totalItems / pageSize);
                         paginationController.setPageCount(pageCount > 0 ? pageCount : 1);
                     }
                     tblImport.getSelectionModel().clearSelection();
@@ -309,6 +336,8 @@ public class ImportController implements ScreenController {
 
         txtSearch.clear();
         cbStatusFilter.getSelectionModel().selectFirst();
+        if (cbEmployeeFilter != null) cbEmployeeFilter.getSelectionModel().selectFirst();
+        if (cbSupplierFilter != null) cbSupplierFilter.getSelectionModel().selectFirst();
         keyword = "";
         statusFilter = null;
         clearSubTable();

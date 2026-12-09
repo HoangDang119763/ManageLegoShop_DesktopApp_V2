@@ -1,12 +1,13 @@
 package com.legoshop;
 
-import com.legoshop.DesktopSpringConfiguration;
-import com.legoshop.ui.navigation.ViewLoader;
-import com.legoshop.ui.task.TaskUtil;
-import com.legoshop.ui.task.FxTaskRunner;
+import com.legoshop.config.DatabaseConfigStore;
 import com.legoshop.ui.UiUtils;
-import javafx.application.Platform;
+import com.legoshop.ui.dialog.DatabaseSetupDialog;
+import com.legoshop.ui.navigation.ViewLoader;
+import com.legoshop.ui.task.FxTaskRunner;
+import com.legoshop.ui.task.TaskUtil;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -25,19 +26,29 @@ public class App extends Application {
         if ("Asia/Saigon".equals(java.util.TimeZone.getDefault().getID())) {
             java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
         }
-        springContext = new SpringApplicationBuilder(DesktopSpringConfiguration.class)
-                .web(org.springframework.boot.WebApplicationType.NONE)
-                .headless(false)
-                .run();
     }
 
     @Override
     public void start(Stage stage) throws Exception {
+        if (!DatabaseConfigStore.isConnectionReady()) {
+            boolean configured = DatabaseSetupDialog.showAndWait(null);
+            if (!configured) {
+                Platform.exit();
+                return;
+            }
+        }
+        DatabaseConfigStore.ensureMandatorySystemData();
+
+        springContext = new SpringApplicationBuilder(DesktopSpringConfiguration.class)
+                .web(org.springframework.boot.WebApplicationType.NONE)
+                .headless(false)
+                .run();
+
         TaskUtil.configure(springContext.getBean(FxTaskRunner.class));
         ViewLoader viewLoader = springContext.getBean(ViewLoader.class);
         UiUtils.gI().configureViewLoader(viewLoader);
         FXMLLoader fxmlLoader = viewLoader.createLoader("/GUI/LoginUI.fxml");
-        Parent root = fxmlLoader.load(); // Gọi .load() để lấy root từ FXML
+        Parent root = fxmlLoader.load();
 
         UiUtils.gI().makeWindowDraggable(root, stage);
 
@@ -56,7 +67,6 @@ public class App extends Application {
     }
 
     public static void main(String[] args) {
-        // System.out.println(PasswordUtils.getInstance().hashPassword("123456"));
         launch(args);
     }
 }

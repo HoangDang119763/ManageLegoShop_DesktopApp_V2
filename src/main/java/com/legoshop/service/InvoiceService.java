@@ -135,9 +135,16 @@ public class InvoiceService extends BaseService<InvoiceDTO, Integer> {
      * [OPTIMIZED] Filter invoices with pagination for manage display
      */
     public BUSResult filterInvoicesPagedForManage(String keyword, int statusId, int pageIndex, int pageSize) {
+        return filterInvoicesPagedForManage(keyword, statusId, -1, -1, pageIndex, pageSize);
+    }
+
+    public BUSResult filterInvoicesPagedForManage(String keyword, int statusId, int employeeId, int customerId,
+            int pageIndex, int pageSize) {
         int finalPageIndex = Math.max(0, pageIndex);
         int finalPageSize = (pageSize <= 0) ? DEFAULT_PAGE_SIZE : pageSize;
         int finalStatusId = (statusId <= 0) ? -1 : statusId;
+        int finalEmployeeId = (employeeId <= 0) ? -1 : employeeId;
+        int finalCustomerId = (customerId <= 0) ? -1 : customerId;
 
         int finalSearchId = -1;
         try {
@@ -150,7 +157,8 @@ public class InvoiceService extends BaseService<InvoiceDTO, Integer> {
 
         // Gọi DAL với JOIN để lấy dữ liệu hoàn chỉnh
         PagedResponse<InvoiceDisplayDTO> pagedData = InvoiceRepository.getInstance()
-                .filterInvoicesPagedForManage(finalSearchId, finalStatusId, finalPageIndex, finalPageSize);
+                .filterInvoicesPagedForManage(finalSearchId, finalStatusId, finalEmployeeId, finalCustomerId,
+                        finalPageIndex, finalPageSize);
 
         return new BUSResult(BUSOperationResult.SUCCESS, null, pagedData);
     }

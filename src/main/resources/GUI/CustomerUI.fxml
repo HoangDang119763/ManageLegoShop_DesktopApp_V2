@@ -24,6 +24,16 @@
             <children>
                 <PageHeader subtitle="Quản lý thông tin liên hệ, ngày sinh và trạng thái khách hàng" title="Quản lý khách hàng">
                     <actions>
+                        <Button fx:id="btnDownloadTemplate" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Template">
+                            <graphic>
+                                <FontAwesomeIcon glyphName="DOWNLOAD" size="1.05em" styleClass="btn-icon" />
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnImportExcel" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Nhập Excel">
+                            <graphic>
+                                <FontAwesomeIcon glyphName="UPLOAD" size="1.05em" styleClass="btn-icon" />
+                            </graphic>
+                        </Button>
                         <Button fx:id="exportExcel" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Xuất Excel">
                             <graphic>
                                 <FontAwesomeIcon glyphName="FILE_EXCEL_ALT" size="1.05em" styleClass="btn-icon" />

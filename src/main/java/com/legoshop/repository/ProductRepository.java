@@ -305,6 +305,14 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
             String keyword, int categoryId, int statusId,
             BigDecimal startPrice, BigDecimal endPrice,
             boolean inStockOnly, int pageIndex, int pageSize) {
+        return filterProductsPagedForManageDisplay(keyword, categoryId, statusId, startPrice, endPrice,
+                inStockOnly ? 1 : 0, pageIndex, pageSize);
+    }
+
+    public PagedResponse<ProductDisplayDTO> filterProductsPagedForManageDisplay(
+            String keyword, int categoryId, int statusId,
+            BigDecimal startPrice, BigDecimal endPrice,
+            int stockFilter, int pageIndex, int pageSize) {
 
         List<ProductDisplayDTO> items = new ArrayList<>();
         int totalItems = 0;
@@ -333,10 +341,12 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
             ps.setBigDecimal(10, endPrice);
             ps.setBigDecimal(11, endPrice);
 
-            ps.setInt(12, inStockOnly ? 1 : 0);
+            ps.setInt(12, stockFilter);
+            ps.setInt(13, stockFilter);
+            ps.setInt(14, stockFilter);
 
-            ps.setInt(13, pageSize);
-            ps.setInt(14, offset);
+            ps.setInt(15, pageSize);
+            ps.setInt(16, offset);
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {

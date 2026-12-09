@@ -396,6 +396,13 @@ public class ProductService extends BaseService<ProductDTO, String> {
     public BUSResult filterProductsPagedForManageDisplay(String keyword, int categoryId, int statusId,
             BigDecimal startPrice, BigDecimal endPrice,
             int pageIndex, int pageSize) {
+        return filterProductsPagedForManageDisplay(keyword, categoryId, statusId, startPrice, endPrice, 0, pageIndex,
+                pageSize);
+    }
+
+    public BUSResult filterProductsPagedForManageDisplay(String keyword, int categoryId, int statusId,
+            BigDecimal startPrice, BigDecimal endPrice, int stockFilter,
+            int pageIndex, int pageSize) {
         String cleanKeyword = (keyword == null) ? "" : keyword.trim().toLowerCase();
         int finalCategoryId = (categoryId <= 0) ? -1 : categoryId;
         int finalStatusId = (statusId <= 0) ? -1 : statusId;
@@ -404,13 +411,13 @@ public class ProductService extends BaseService<ProductDTO, String> {
         BigDecimal finalStartPrice = (startPrice == null || startPrice.compareTo(BigDecimal.ZERO) < 0) ? null
                 : startPrice;
         BigDecimal finalEndPrice = (endPrice == null || endPrice.compareTo(BigDecimal.ZERO) < 0) ? null : endPrice;
-        boolean inStockOnly = false;
+        int finalStockFilter = (stockFilter == 1 || stockFilter == 2) ? stockFilter : 0;
 
         // Gọi DAL với JOIN để lấy dữ liệu hoàn chỉnh
         PagedResponse<ProductDisplayDTO> pagedData = ProductRepository.getInstance()
                 .filterProductsPagedForManageDisplay(cleanKeyword, finalCategoryId, finalStatusId, finalStartPrice,
                         finalEndPrice,
-                        inStockOnly, finalPageIndex,
+                        finalStockFilter, finalPageIndex,
                         finalPageSize);
 
         return new BUSResult(BUSOperationResult.SUCCESS, null, pagedData);

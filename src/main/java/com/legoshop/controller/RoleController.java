@@ -10,6 +10,7 @@ import com.legoshop.enums.PermissionKey;
 import com.legoshop.controller.ScreenController;
 import com.legoshop.security.SessionManagerService;
 import com.legoshop.util.AppMessages;
+import com.legoshop.ui.component.PaginationController;
 import com.legoshop.ui.component.RowActionCell;
 import com.legoshop.ui.component.SearchField;
 import com.legoshop.ui.notification.NotificationUtils;
@@ -54,7 +55,11 @@ public class RoleController implements ScreenController {
     private TextField txtSearch;
     @FXML
     private ComboBox<String> cbSearchBy;
+    @FXML
+    private PaginationController paginationController;
 
+    private static final int PAGE_SIZE = 14;
+    private List<RoleDTO> filteredRoles = new ArrayList<>();
     private String searchBy = "Mã vai trò";
     private String keyword = "";
     private RoleDTO selectedRole;
@@ -74,6 +79,7 @@ public class RoleController implements ScreenController {
             return;
 
         loadComboBox();
+        setupPagination();
         setupListeners();
 
         loadTable();
@@ -149,6 +155,28 @@ public class RoleController implements ScreenController {
                 result -> applyRoleFilters(result.getData()));
     }
 
+    private void setupPagination() {
+        if (paginationController != null) {
+            paginationController.init(0, PAGE_SIZE, this::renderPage);
+        }
+    }
+
+    private void renderPage(int pageIndex) {
+        int pageSize = paginationController != null ? paginationController.getPageSize() : PAGE_SIZE;
+        int totalItems = filteredRoles.size();
+        int totalPages = (int) Math.ceil((double) totalItems / pageSize);
+        if (paginationController != null) {
+            paginationController.setPageCount(totalPages > 0 ? totalPages : 1);
+        }
+        int safePage = paginationController != null ? paginationController.getCurrentPage() : 0;
+        int fromIndex = Math.min(safePage * pageSize, totalItems);
+        int toIndex = Math.min(fromIndex + pageSize, totalItems);
+
+        tblRole.setItems(FXCollections.observableArrayList(filteredRoles.subList(fromIndex, toIndex)));
+        tblRole.getSelectionModel().clearSelection();
+        selectedRole = null;
+    }
+
     private void applyRoleFilters(ArrayList<RoleDTO> allRoles) {
         if (allRoles == null) {
             allRoles = new ArrayList<>();
@@ -156,7 +184,7 @@ public class RoleController implements ScreenController {
 
         String kw = keyword.toLowerCase(Locale.ROOT);
 
-        List<RoleDTO> filtered = allRoles.stream().filter(r -> {
+        filteredRoles = allRoles.stream().filter(r -> {
             if (kw.isEmpty()) {
                 return true;
             }
@@ -167,9 +195,11 @@ public class RoleController implements ScreenController {
             return name.contains(kw);
         }).collect(Collectors.toList());
 
-        tblRole.setItems(FXCollections.observableArrayList(filtered));
-        tblRole.getSelectionModel().clearSelection();
-        selectedRole = null;
+        if (paginationController != null && paginationController.getCurrentPage() != 0) {
+            paginationController.setCurrentPage(0);
+        } else {
+            renderPage(0);
+        }
     }
 
     @Override

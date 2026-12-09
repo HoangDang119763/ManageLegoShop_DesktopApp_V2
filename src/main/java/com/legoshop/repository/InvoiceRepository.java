@@ -122,6 +122,11 @@ public class InvoiceRepository extends BaseRepository<InvoiceDTO, Integer> {
      */
     public PagedResponse<InvoiceDisplayDTO> filterInvoicesPagedForManage(
             int searchId, int statusId, int pageIndex, int pageSize) {
+        return filterInvoicesPagedForManage(searchId, statusId, -1, -1, pageIndex, pageSize);
+    }
+
+    public PagedResponse<InvoiceDisplayDTO> filterInvoicesPagedForManage(
+            int searchId, int statusId, int employeeId, int customerId, int pageIndex, int pageSize) {
         List<InvoiceDisplayDTO> items = new ArrayList<>();
         int totalItems = 0;
         int offset = pageIndex * pageSize;
@@ -137,8 +142,12 @@ public class InvoiceRepository extends BaseRepository<InvoiceDTO, Integer> {
             ps.setInt(2, searchId);
             ps.setInt(3, statusId);
             ps.setInt(4, statusId);
-            ps.setInt(5, pageSize);
-            ps.setInt(6, offset);
+            ps.setInt(5, employeeId);
+            ps.setInt(6, employeeId);
+            ps.setInt(7, customerId);
+            ps.setInt(8, customerId);
+            ps.setInt(9, pageSize);
+            ps.setInt(10, offset);
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {

@@ -87,6 +87,11 @@ public class ImportRepository extends BaseRepository<ImportDTO, Integer> {
      */
     public PagedResponse<ImportDisplayDTO> filterImportsPagedForManage(
             int searchId, int statusId, int pageIndex, int pageSize) {
+        return filterImportsPagedForManage(searchId, statusId, -1, -1, pageIndex, pageSize);
+    }
+
+    public PagedResponse<ImportDisplayDTO> filterImportsPagedForManage(
+            int searchId, int statusId, int employeeId, int supplierId, int pageIndex, int pageSize) {
         List<ImportDisplayDTO> items = new ArrayList<>();
         int totalItems = 0;
         int offset = pageIndex * pageSize;
@@ -102,8 +107,12 @@ public class ImportRepository extends BaseRepository<ImportDTO, Integer> {
             ps.setInt(2, searchId);
             ps.setInt(3, statusId);
             ps.setInt(4, statusId);
-            ps.setInt(5, pageSize);
-            ps.setInt(6, offset);
+            ps.setInt(5, employeeId);
+            ps.setInt(6, employeeId);
+            ps.setInt(7, supplierId);
+            ps.setInt(8, supplierId);
+            ps.setInt(9, pageSize);
+            ps.setInt(10, offset);
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {

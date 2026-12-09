@@ -349,9 +349,10 @@ public class ImportProductController implements ScreenController {
         StackPane overlay = showOverlay ? loadingOverlay : null;
 
         // Chạy task ngầm
+        int pageSize = paginationController.getPageSize();
         TaskUtil.executeSecure(overlay, PermissionKey.PRODUCT_LIST_VIEW,
                 () -> productService.filterProductsPagedForImport(keyword, selectedCategoryId, priceOrder, pageIndex,
-                        PAGE_SIZE),
+                        pageSize),
                 result -> {
                     PagedResponse<ProductDisplayForImportDTO> res = result.getPagedData();
                     currentDisplayedProducts = res.getItems();
@@ -359,7 +360,7 @@ public class ImportProductController implements ScreenController {
                     displayProductCards(currentDisplayedProducts);
 
                     // Cập nhật pagination
-                    int totalPages = (int) Math.ceil((double) res.getTotalItems() / PAGE_SIZE);
+                    int totalPages = (int) Math.ceil((double) res.getTotalItems() / pageSize);
                     paginationController.setPageCount(totalPages > 0 ? totalPages : 1);
                 });
     }

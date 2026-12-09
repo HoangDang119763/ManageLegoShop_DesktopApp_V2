@@ -9,6 +9,7 @@ import com.legoshop.ui.component.StatusBadgeCell;
 import java.util.ArrayList;
 
 import com.legoshop.service.CustomerService;
+import com.legoshop.service.CustomerWorkbook;
 import com.legoshop.service.StatusService;
 import com.legoshop.dto.CustomerDisplayDTO;
 import com.legoshop.dto.PagedResponse;
@@ -18,6 +19,7 @@ import com.legoshop.enums.StatusType;
 import com.legoshop.controller.ScreenController;
 import com.legoshop.security.SessionManagerService;
 import com.legoshop.util.AppMessages;
+import com.legoshop.ui.dialog.FileDialogUtils;
 import com.legoshop.ui.dialog.ModalBuilder;
 import com.legoshop.ui.notification.NotificationUtils;
 import com.legoshop.ui.task.TaskUtil;
@@ -56,7 +58,7 @@ public class CustomerController implements ScreenController {
     @FXML
     private SearchField searchField;
     @FXML
-    private Button addBtn, refreshBtn, exportExcel;
+    private Button addBtn, refreshBtn, exportExcel, btnDownloadTemplate, btnImportExcel;
     private TextField txtSearch;
     private boolean canEditCustomer;
     private boolean canDeleteCustomer;
@@ -153,8 +155,9 @@ public class CustomerController implements ScreenController {
 
         // Sử dụng method DISPLAY version - JOIN status, không cần gọi BUS lẻ
         StackPane overlay = showOverlay ? loadingOverlay : null;
+        int pageSize = paginationController.getPageSize();
         TaskUtil.executeSecure(overlay, PermissionKey.CUSTOMER_LIST_VIEW,
-                () -> customerService.filterCustomersPagedForManageDisplay(keyword, statusId, pageIndex, PAGE_SIZE),
+                () -> customerService.filterCustomersPagedForManageDisplay(keyword, statusId, pageIndex, pageSize),
                 result -> {
                     // Lấy dữ liệu CustomerDisplayDTO đã được JOIN
                     PagedResponse<CustomerDisplayDTO> res = result.getPagedData();
@@ -162,7 +165,7 @@ public class CustomerController implements ScreenController {
                     tblCustomer.setItems(FXCollections.observableArrayList(res.getItems()));
 
                     // Cập nhật tổng số trang dựa trên COUNT(*) từ DB
-                    int totalPages = (int) Math.ceil((double) res.getTotalItems() / PAGE_SIZE);
+                    int totalPages = (int) Math.ceil((double) res.getTotalItems() / pageSize);
                     paginationController.setPageCount(totalPages > 0 ? totalPages : 1);
 
                     tblCustomer.getSelectionModel().clearSelection();
@@ -181,6 +184,8 @@ public class CustomerController implements ScreenController {
         });
 
         addBtn.setOnAction(e -> handleAdd());
+        btnDownloadTemplate.setOnAction(e -> handleDownloadTemplate());
+        btnImportExcel.setOnAction(e -> handleImportExcel());
         exportExcel.setOnAction(event -> {
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
             handleExportExcel(stage);
@@ -292,8 +297,11 @@ public class CustomerController implements ScreenController {
         canEditCustomer = session.hasPermission(PermissionKey.CUSTOMER_UPDATE);
         canDeleteCustomer = session.hasPermission(PermissionKey.CUSTOMER_DELETE);
 
-        if (!canAdd)
+        if (!canAdd) {
             UiUtils.gI().setVisibleItem(addBtn);
+            UiUtils.gI().setVisibleItem(btnDownloadTemplate);
+            UiUtils.gI().setVisibleItem(btnImportExcel);
+        }
     }
 
     // =====================
@@ -304,14 +312,43 @@ public class CustomerController implements ScreenController {
         return selectedCustomer == null;
     }
 
+    private void handleDownloadTemplate() {
+        Stage stage = (Stage) btnDownloadTemplate.getScene().getWindow();
+        java.io.File target = FileDialogUtils.chooseSaveExcel(stage, "Lưu mẫu nhập khách hàng", "MauNhapKhachHang.xlsx");
+        if (target == null) return;
+        TaskUtil.executeSecure(loadingOverlay, PermissionKey.CUSTOMER_INSERT,
+                () -> CustomerWorkbook.writeTemplate(target),
+                result -> {
+                    if (result.isSuccess()) NotificationUtils.showToast(stage, result.getMessage());
+                    else NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.DIALOG_TITLE);
+                });
+    }
+
+    private void handleImportExcel() {
+        Stage stage = (Stage) btnImportExcel.getScene().getWindow();
+        java.io.File file = FileDialogUtils.chooseOpenExcel(stage, "Chọn file Excel nhập khách hàng");
+        if (file == null) return;
+        TaskUtil.executeSecure(loadingOverlay, PermissionKey.CUSTOMER_INSERT,
+                () -> CustomerWorkbook.importFile(file),
+                result -> {
+                    if (result.isSuccess()) {
+                        NotificationUtils.showToast(stage, result.getMessage());
+                        loadPageData(0, false);
+                    } else {
+                        NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.DIALOG_TITLE);
+                    }
+                });
+    }
+
     private void handleExportExcel(Stage stage) {
-        // try {
-        // ExcelService.getInstance().ExportSheet("customers", stage);
-        // } catch (IOException e) {
-        // NotificationUtils.showErrorAlert("Xuất Excel thất bại",
-        // AppMessages.DIALOG_TITLE);
-        // e.printStackTrace();
-        // }
+        java.io.File target = FileDialogUtils.chooseSaveExcel(stage, "Lưu danh sách khách hàng", "DanhSachKhachHang.xlsx");
+        if (target == null) return;
+        TaskUtil.executeSecure(loadingOverlay, PermissionKey.CUSTOMER_LIST_VIEW,
+                () -> CustomerWorkbook.export(target),
+                result -> {
+                    if (result.isSuccess()) NotificationUtils.showToast(stage, result.getMessage());
+                    else NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.DIALOG_TITLE);
+                });
     }
 
 }

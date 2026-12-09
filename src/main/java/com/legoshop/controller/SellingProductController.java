@@ -303,13 +303,14 @@ public class SellingProductController {
     private void loadPageData(int pageIndex, boolean showOverlay) {
         StackPane overlay = showOverlay ? loadingOverlay : null;
 
+        int pageSize = paginationController.getPageSize();
         TaskUtil.executePublic(overlay,
                 () -> productService.filterProductsPagedForSelling(keyword, selectedCategoryId, priceOrder, pageIndex,
-                        PAGE_SIZE),
+                        pageSize),
                 result -> {
                     PagedResponse<ProductDisplayForSellingDTO> res = result.getPagedData();
                     displayProductCards(res.getItems());
-                    int totalPages = (int) Math.ceil((double) res.getTotalItems() / PAGE_SIZE);
+                    int totalPages = (int) Math.ceil((double) res.getTotalItems() / pageSize);
                     paginationController.setPageCount(totalPages > 0 ? totalPages : 1);
                 });
     }
