@@ -1,5 +1,7 @@
 package com.legoshop;
 
+import com.legoshop.util.AppMessages;
+
 import com.legoshop.config.DatabaseConfigStore;
 import com.legoshop.ui.UiUtils;
 import com.legoshop.ui.dialog.DatabaseSetupDialog;
@@ -17,6 +19,7 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
 public class App extends Application {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(App.class);
     private ConfigurableApplicationContext springContext;
 
     @Override
@@ -43,6 +46,8 @@ public class App extends Application {
                 .web(org.springframework.boot.WebApplicationType.NONE)
                 .headless(false)
                 .run();
+        Thread.currentThread().setUncaughtExceptionHandler(
+                (thread, error) -> log.error("Unhandled exception on {}", thread.getName(), error));
 
         TaskUtil.configure(springContext.getBean(FxTaskRunner.class));
         ViewLoader viewLoader = springContext.getBean(ViewLoader.class);
@@ -54,14 +59,16 @@ public class App extends Application {
 
         Scene scene = new Scene(root);
         stage.initStyle(StageStyle.TRANSPARENT);
-        stage.setTitle("Đăng nhập");
+        stage.setTitle(AppMessages.text("ui.app.login"));
         stage.setScene(scene);
         stage.show();
+        log.info("Desktop application started");
     }
 
     @Override
     public void stop() {
         if (springContext != null && springContext.isActive()) {
+            log.info("Desktop application stopping");
             springContext.close();
         }
     }

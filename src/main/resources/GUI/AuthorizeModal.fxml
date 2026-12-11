@@ -20,17 +20,17 @@
                   <FontAwesomeIcon fill="#0D7377" glyphName="SLIDERS" size="1.3em" />
                   <VBox spacing="2.0">
                      <children>
-                        <Label styleClass="modal-title" text="Phân quyền vai trò" />
+                        <Label styleClass="modal-title" text="%view.authorizemodal.permissions.role" />
                         <HBox alignment="CENTER_LEFT" spacing="6.0">
                            <children>
-                              <Label styleClass="page-subtitle" text="Đang cấu hình quyền cho:" />
-                              <Label fx:id="roleName" styleClass="badge, badge-success" text="Admin" />
+                              <Label styleClass="page-subtitle" text="%view.authorizemodal.in.progress.configuration.for" />
+                              <Label fx:id="roleName" styleClass="badge, badge-success" text="%view.authorizemodal.admin" />
                            </children>
                         </HBox>
                      </children>
                   </VBox>
                   <Region HBox.hgrow="ALWAYS" />
-                  <Label styleClass="page-subtitle" text="Lưu ý: Bật quyền Xem để mở khóa các quyền thao tác trong cùng phân hệ" />
+                  <Label styleClass="page-subtitle" text="%view.authorizemodal.save.view.open" />
                   <Button fx:id="headerCloseBtn" focusTraversable="false" mnemonicParsing="false" styleClass="modal-close-btn">
                      <graphic>
                         <FontAwesomeIcon glyphName="CLOSE" size="1.15em" styleClass="modal-close-icon" />
@@ -51,10 +51,10 @@
                         <!-- Sticky Table Header -->
                         <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="perm-table-header">
                            <children>
-                              <Label minWidth="260.0" prefWidth="260.0" styleClass="perm-table-header-label" text="Phân hệ (Chọn tất cả)" />
-                              <Label styleClass="perm-table-header-label" text="Danh sách quyền chi tiết" HBox.hgrow="ALWAYS" />
+                              <Label minWidth="260.0" prefWidth="260.0" styleClass="perm-table-header-label" text="%view.authorizemodal.select.all" />
+                              <Label styleClass="perm-table-header-label" text="%view.authorizemodal.list.details" HBox.hgrow="ALWAYS" />
                               <Region HBox.hgrow="ALWAYS" />
-                              <Label alignment="CENTER" minWidth="75.0" prefWidth="75.0" styleClass="perm-table-header-label" text="Đã chọn" />
+                              <Label alignment="CENTER" minWidth="75.0" prefWidth="75.0" styleClass="perm-table-header-label" text="%view.authorizemodal.selected" />
                            </children>
                         </HBox>
 
@@ -73,8 +73,8 @@
          <bottom>
             <HBox alignment="CENTER_RIGHT" spacing="10.0" styleClass="modal-footer">
                <children>
-                  <Button fx:id="closeBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Đóng" />
-                  <Button fx:id="saveBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="Lưu phân quyền">
+                  <Button fx:id="closeBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.authorizemodal.row" />
+                  <Button fx:id="saveBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="%view.authorizemodal.save.permissions">
                      <graphic>
                         <FontAwesomeIcon glyphName="SAVE" size="1.05em" styleClass="btn-icon" />
                      </graphic>

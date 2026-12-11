@@ -10,6 +10,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -24,22 +25,22 @@
             <children>
                 <PageHeader subtitle="Quản lý hồ sơ nhân viên, vị trí công tác, lương và tài khoản" title="Quản lý nhân viên">
                     <actions>
-                        <Button fx:id="btnDownloadTemplate" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Template">
+                        <Button fx:id="btnDownloadTemplate" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.employeeui.label.2">
                             <graphic>
                                 <FontAwesomeIcon glyphName="DOWNLOAD" size="1.05em" styleClass="btn-icon" />
                             </graphic>
                         </Button>
-                        <Button fx:id="importExcel" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Nhập Excel">
+                        <Button fx:id="importExcel" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.employeeui.import.excel">
                             <graphic>
                                 <FontAwesomeIcon glyphName="UPLOAD" size="1.05em" styleClass="btn-icon" />
                             </graphic>
                         </Button>
-                        <Button fx:id="exportExcel" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Xuất Excel">
+                        <Button fx:id="exportExcel" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.employeeui.export.excel">
                             <graphic>
                                 <FontAwesomeIcon glyphName="FILE_EXCEL_ALT" size="1.05em" styleClass="btn-icon" />
                             </graphic>
                         </Button>
-                        <Button fx:id="addBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="Thêm nhân viên">
+                        <Button fx:id="addBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="%view.employeeui.add.employee">
                             <graphic>
                                 <FontAwesomeIcon glyphName="PLUS" size="1.05em" styleClass="btn-icon" />
                             </graphic>
@@ -49,23 +50,53 @@
 
                 <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="filter-bar">
                     <children>
-                        <SearchField fx:id="searchField" prefWidth="320.0" promptText="Tìm theo mã, họ tên, tài khoản..." />
-                        <FilterPopoverButton text="Bộ lọc">
+                        <SearchField fx:id="searchField" prefWidth="320.0" promptText="%view.employeeui.search.by.code.full.name.account" />
+                        <FilterPopoverButton popoverWidth="310.0" text="%view.employeeui.filter">
                             <VBox spacing="5.0">
                                 <children>
-                                    <Label styleClass="filter-field-label" text="Vị trí công tác" />
+                                    <Label styleClass="filter-field-label" text="%view.employeeui.label.5" />
                                     <ComboBox fx:id="cbPositionFilter" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
                                 </children>
                             </VBox>
                             <VBox spacing="5.0">
                                 <children>
-                                    <Label styleClass="filter-field-label" text="Trạng thái" />
+                                    <Label styleClass="filter-field-label" text="%view.employeeui.department" />
+                                    <ComboBox fx:id="cbDepartmentFilter" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="%view.employeeui.role" />
+                                    <ComboBox fx:id="cbRoleFilter" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="%view.employeeui.gender" />
+                                    <ComboBox fx:id="cbGenderFilter" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="%view.employeeui.status" />
                                     <ComboBox fx:id="cbStatusFilter" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="%view.employeeui.currency" />
+                                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                        <children>
+                                            <TextField fx:id="txtMinSalary" promptText="%view.employeeui.from" styleClass="app-input" HBox.hgrow="ALWAYS" />
+                                            <Label styleClass="page-subtitle" text="%view.employeeui.symbol" />
+                                            <TextField fx:id="txtMaxSalary" promptText="%view.employeeui.to" styleClass="app-input" HBox.hgrow="ALWAYS" />
+                                        </children>
+                                    </HBox>
                                 </children>
                             </VBox>
                         </FilterPopoverButton>
                         <Region HBox.hgrow="ALWAYS" />
-                        <Button fx:id="refreshBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Làm mới">
+                        <Button fx:id="refreshBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.employeeui.refresh">
                             <graphic>
                                 <FontAwesomeIcon glyphName="REFRESH" size="1.05em" styleClass="btn-icon" />
                             </graphic>
@@ -77,14 +108,14 @@
                     <children>
                         <TableView fx:id="tblEmployee" styleClass="app-table" tableMenuButtonVisible="true" VBox.vgrow="ALWAYS">
                             <columns>
-                                <TableColumn fx:id="tlb_col_employeeId" prefWidth="75.0" styleClass="col-center" text="Mã NV" />
-                                <TableColumn fx:id="tlb_col_fullName" prefWidth="165.0" styleClass="col-left" text="Họ và tên" />
-                                <TableColumn fx:id="tlb_col_gender" prefWidth="75.0" styleClass="col-center" text="Giới tính" />
-                                <TableColumn fx:id="tlb_col_role" prefWidth="165.0" styleClass="col-left" text="Vị trí" />
-                                <TableColumn fx:id="tlb_col_baseSalary" prefWidth="120.0" styleClass="col-right" text="Lương" />
-                                <TableColumn fx:id="tlb_col_username" prefWidth="125.0" styleClass="col-left" text="Tài khoản" />
-                                <TableColumn fx:id="tlb_col_status" prefWidth="135.0" styleClass="col-center" text="Trạng thái" />
-                                <TableColumn fx:id="tlb_col_actions" maxWidth="130.0" minWidth="105.0" prefWidth="115.0" sortable="false" styleClass="col-center" text="Thao tác" />
+                                <TableColumn fx:id="tlb_col_employeeId" prefWidth="75.0" styleClass="col-center" text="%view.employeeui.code" />
+                                <TableColumn fx:id="tlb_col_fullName" prefWidth="165.0" styleClass="col-left" text="%view.employeeui.full.name" />
+                                <TableColumn fx:id="tlb_col_gender" prefWidth="75.0" styleClass="col-center" text="%view.employeeui.gender" />
+                                <TableColumn fx:id="tlb_col_role" prefWidth="165.0" styleClass="col-left" text="%view.employeeui.label.4" />
+                                <TableColumn fx:id="tlb_col_baseSalary" prefWidth="120.0" styleClass="col-right" text="%view.employeeui.label" />
+                                <TableColumn fx:id="tlb_col_username" prefWidth="125.0" styleClass="col-left" text="%view.employeeui.account" />
+                                <TableColumn fx:id="tlb_col_status" prefWidth="135.0" styleClass="col-center" text="%view.employeeui.status" />
+                                <TableColumn fx:id="tlb_col_actions" maxWidth="130.0" minWidth="105.0" prefWidth="115.0" sortable="false" styleClass="col-center" text="%view.employeeui.label.3" />
                             </columns>
                             <columnResizePolicy>
                                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

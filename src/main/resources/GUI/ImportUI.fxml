@@ -7,6 +7,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TableColumn?>
@@ -29,7 +30,7 @@
             <children>
                 <PageHeader subtitle="Quản lý phiếu nhập kho, duyệt nhập hàng và theo dõi chi tiết lô hàng" title="Quản lý nhập hàng">
                     <actions>
-                        <Button fx:id="addImportBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="Tạo phiếu nhập">
+                        <Button fx:id="addImportBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="%view.importui.purchase.order">
                             <graphic>
                                 <FontAwesomeIcon glyphName="TRUCK" size="1.05em" styleClass="btn-icon" />
                             </graphic>
@@ -39,24 +40,48 @@
 
                 <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="filter-bar">
                     <children>
-                        <SearchField fx:id="searchField" prefWidth="320.0" promptText="Tìm theo mã PN, nhân viên, NCC..." />
-                        <FilterPopoverButton text="Bộ lọc">
+                        <SearchField fx:id="searchField" prefWidth="320.0" promptText="%view.importui.search.by.code.employee" />
+                        <FilterPopoverButton text="%view.importui.filter">
                             <VBox spacing="5.0">
                                 <children>
-                                    <Label styleClass="filter-field-label" text="Trạng thái" />
-                                    <ComboBox fx:id="cbStatusFilter" maxWidth="1.7976931348623157E308" promptText="Trạng thái" styleClass="app-combo" />
+                                    <Label styleClass="filter-field-label" text="%view.importui.status" />
+                                    <ComboBox fx:id="cbStatusFilter" maxWidth="1.7976931348623157E308" promptText="%view.importui.status" styleClass="app-combo" />
                                 </children>
                             </VBox>
                             <VBox spacing="5.0">
                                 <children>
-                                    <Label styleClass="filter-field-label" text="Nhân viên" />
-                                    <ComboBox fx:id="cbEmployeeFilter" maxWidth="1.7976931348623157E308" promptText="Tất cả nhân viên" styleClass="app-combo" />
+                                    <Label styleClass="filter-field-label" text="%view.importui.employee" />
+                                    <ComboBox fx:id="cbEmployeeFilter" maxWidth="1.7976931348623157E308" promptText="%view.importui.all.employee" styleClass="app-combo" />
                                 </children>
                             </VBox>
                             <VBox spacing="5.0">
                                 <children>
-                                    <Label styleClass="filter-field-label" text="Nhà cung cấp" />
-                                    <ComboBox fx:id="cbSupplierFilter" maxWidth="1.7976931348623157E308" promptText="Tất cả nhà cung cấp" styleClass="app-combo" />
+                                    <Label styleClass="filter-field-label" text="%view.importui.supplier" />
+                                    <ComboBox fx:id="cbSupplierFilter" maxWidth="1.7976931348623157E308" promptText="%view.importui.all.supplier" styleClass="app-combo" />
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="Ngày tạo phiếu nhập" />
+                                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                        <children>
+                                            <DatePicker fx:id="dpFromDate" promptText="Từ ngày" styleClass="app-date-picker" HBox.hgrow="ALWAYS" />
+                                            <Label styleClass="page-subtitle" text="–" />
+                                            <DatePicker fx:id="dpToDate" promptText="Đến ngày" styleClass="app-date-picker" HBox.hgrow="ALWAYS" />
+                                        </children>
+                                    </HBox>
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="Khoảng tổng tiền (VNĐ)" />
+                                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                        <children>
+                                            <TextField fx:id="txtMinTotal" promptText="Từ" styleClass="app-input" HBox.hgrow="ALWAYS" />
+                                            <Label styleClass="page-subtitle" text="–" />
+                                            <TextField fx:id="txtMaxTotal" promptText="Đến" styleClass="app-input" HBox.hgrow="ALWAYS" />
+                                        </children>
+                                    </HBox>
                                 </children>
                             </VBox>
                         </FilterPopoverButton>
@@ -66,7 +91,7 @@
                                 <FontAwesomeIcon glyphName="FILTER" size="1.05em" styleClass="btn-icon" />
                             </graphic>
                         </Button>
-                        <Button fx:id="refreshBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Làm mới">
+                        <Button fx:id="refreshBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.importui.refresh">
                             <graphic>
                                 <FontAwesomeIcon glyphName="REFRESH" size="1.05em" styleClass="btn-icon" />
                             </graphic>
@@ -82,13 +107,13 @@
                                     <children>
                                         <TableView fx:id="tblImport" styleClass="app-table" tableMenuButtonVisible="true" VBox.vgrow="ALWAYS">
                                             <columns>
-                                                <TableColumn fx:id="tlb_col_id" minWidth="68.0" prefWidth="72.0" styleClass="col-center" text="Mã PN" />
-                                                <TableColumn fx:id="tlb_col_createDate" minWidth="145.0" prefWidth="155.0" styleClass="col-center" text="Ngày tạo" />
-                                                <TableColumn fx:id="tlb_col_employeeName" minWidth="135.0" prefWidth="150.0" styleClass="col-left" text="Nhân viên" />
-                                                <TableColumn fx:id="tlb_col_supplierName" minWidth="150.0" prefWidth="170.0" styleClass="col-left" text="Nhà cung cấp" />
-                                                <TableColumn fx:id="tlb_col_totalPrice" minWidth="110.0" prefWidth="120.0" styleClass="col-right" text="Tổng tiền" />
-                                                <TableColumn fx:id="tlb_col_status" minWidth="125.0" prefWidth="135.0" styleClass="col-center" text="Trạng thái" />
-                                                <TableColumn fx:id="tlb_col_actions" minWidth="82.0" prefWidth="90.0" sortable="false" styleClass="col-center" text="Thao tác" />
+                                                <TableColumn fx:id="tlb_col_id" minWidth="68.0" prefWidth="72.0" styleClass="col-center" text="%view.importui.code.3" />
+                                                <TableColumn fx:id="tlb_col_createDate" minWidth="145.0" prefWidth="155.0" styleClass="col-center" text="%view.importui.created.date" />
+                                                <TableColumn fx:id="tlb_col_employeeName" minWidth="135.0" prefWidth="150.0" styleClass="col-left" text="%view.importui.employee" />
+                                                <TableColumn fx:id="tlb_col_supplierName" minWidth="150.0" prefWidth="170.0" styleClass="col-left" text="%view.importui.supplier" />
+                                                <TableColumn fx:id="tlb_col_totalPrice" minWidth="110.0" prefWidth="120.0" styleClass="col-right" text="%view.importui.total.money" />
+                                                <TableColumn fx:id="tlb_col_status" minWidth="125.0" prefWidth="135.0" styleClass="col-center" text="%view.importui.status" />
+                                                <TableColumn fx:id="tlb_col_actions" minWidth="82.0" prefWidth="90.0" sortable="false" styleClass="col-center" text="%view.importui.label.2" />
                                             </columns>
                                             <columnResizePolicy>
                                                 <TableView fx:constant="UNCONSTRAINED_RESIZE_POLICY" />
@@ -113,7 +138,7 @@
                                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                                     <children>
                                         <FontAwesomeIcon fill="#0D7377" glyphName="LIST_ALT" size="1.3em" />
-                                        <Label styleClass="modal-title" text="Chi tiết phiếu nhập" />
+                                        <Label styleClass="modal-title" text="%view.importui.details.purchase.order" />
                                     </children>
                                 </HBox>
 
@@ -133,22 +158,22 @@
                                         <RowConstraints />
                                     </rowConstraints>
                                     <children>
-                                        <Label styleClass="form-label" text="Mã PN:" />
+                                        <Label styleClass="form-label" text="%view.importui.code.2.2" />
                                         <TextField fx:id="id" editable="false" styleClass="app-input, app-input-readonly" GridPane.columnIndex="1" />
 
-                                        <Label styleClass="form-label" text="Trạng thái:" GridPane.columnIndex="2" />
+                                        <Label styleClass="form-label" text="%view.importui.status.2" GridPane.columnIndex="2" />
                                         <TextField fx:id="status" editable="false" styleClass="app-input, app-input-readonly" GridPane.columnIndex="3" />
 
-                                        <Label styleClass="form-label" text="Mã NV:" GridPane.rowIndex="1" />
+                                        <Label styleClass="form-label" text="%view.importui.code.2" GridPane.rowIndex="1" />
                                         <TextField fx:id="employeeId" editable="false" styleClass="app-input, app-input-readonly" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-                                        <Label styleClass="form-label" text="Mã NCC:" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                                        <Label styleClass="form-label" text="%view.importui.code" GridPane.columnIndex="2" GridPane.rowIndex="1" />
                                         <TextField fx:id="supplierId" editable="false" styleClass="app-input, app-input-readonly" GridPane.columnIndex="3" GridPane.rowIndex="1" />
 
-                                        <Label styleClass="form-label" text="Ngày lập:" GridPane.rowIndex="2" />
+                                        <Label styleClass="form-label" text="%view.importui.day" GridPane.rowIndex="2" />
                                         <TextField fx:id="createDate" editable="false" styleClass="app-input, app-input-readonly" GridPane.columnIndex="1" GridPane.columnSpan="3" GridPane.rowIndex="2" />
 
-                                        <Label styleClass="form-label" text="Tổng tiền:" GridPane.rowIndex="3" />
+                                        <Label styleClass="form-label" text="%view.importui.total.money.2" GridPane.rowIndex="3" />
                                         <TextField fx:id="totalPrice" editable="false" style="-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #005A60;" styleClass="app-input, app-input-readonly" GridPane.columnIndex="1" GridPane.columnSpan="3" GridPane.rowIndex="3" />
                                     </children>
                                 </GridPane>
@@ -157,12 +182,12 @@
                                     <children>
                                         <TableView fx:id="tblDetailImport" minHeight="160.0" styleClass="app-table" tableMenuButtonVisible="true" VBox.vgrow="ALWAYS">
                                             <columns>
-                                                <TableColumn fx:id="tlb_col_productId" minWidth="72.0" prefWidth="76.0" styleClass="col-center" text="Mã SP" />
-                                                <TableColumn fx:id="tlb_col_quantity" minWidth="52.0" prefWidth="56.0" styleClass="col-center" text="SL" />
-                                                <TableColumn fx:id="tlb_col_price" minWidth="98.0" prefWidth="105.0" styleClass="col-right" text="Giá nhập" />
-                                                <TableColumn fx:id="tlb_col_profit_percent" minWidth="68.0" prefWidth="72.0" styleClass="col-center" text="LN %" />
-                                                <TableColumn fx:id="tlb_col_push_status" minWidth="105.0" prefWidth="112.0" styleClass="col-center" text="Tình trạng" />
-                                                <TableColumn fx:id="tlb_col_totalPriceP" minWidth="108.0" prefWidth="115.0" styleClass="col-right" text="Thành tiền" />
+                                                <TableColumn fx:id="tlb_col_productId" minWidth="72.0" prefWidth="76.0" styleClass="col-center" text="%view.importui.code.4" />
+                                                <TableColumn fx:id="tlb_col_quantity" minWidth="52.0" prefWidth="56.0" styleClass="col-center" text="%view.importui.quantity" />
+                                                <TableColumn fx:id="tlb_col_price" minWidth="98.0" prefWidth="105.0" styleClass="col-right" text="%view.importui.purchase.price" />
+                                                <TableColumn fx:id="tlb_col_profit_percent" minWidth="68.0" prefWidth="72.0" styleClass="col-center" text="%view.importui.label" />
+                                                <TableColumn fx:id="tlb_col_push_status" minWidth="105.0" prefWidth="112.0" styleClass="col-center" text="%view.importui.page" />
+                                                <TableColumn fx:id="tlb_col_totalPriceP" minWidth="108.0" prefWidth="115.0" styleClass="col-right" text="%view.importui.amount" />
                                             </columns>
                                             <columnResizePolicy>
                                                 <TableView fx:constant="UNCONSTRAINED_RESIZE_POLICY" />

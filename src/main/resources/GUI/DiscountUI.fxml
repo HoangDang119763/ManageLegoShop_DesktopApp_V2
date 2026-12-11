@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
+<?import com.legoshop.ui.component.FilterPopoverButton?>
 <?import com.legoshop.ui.component.PageHeader?>
 <?import com.legoshop.ui.component.SearchField?>
 <?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TableColumn?>
@@ -53,7 +56,7 @@
                      mnemonicParsing="false"
                      prefHeight="36.0"
                      styleClass="btn, btn-neutral"
-                     text="Template"
+                     text="%view.discountui.label.7"
                   >
                      <graphic>
                         <FontAwesomeIcon
@@ -69,7 +72,7 @@
                      mnemonicParsing="false"
                      prefHeight="36.0"
                      styleClass="btn, btn-neutral"
-                     text="Nhập Excel"
+                     text="%view.discountui.import.excel"
                   >
                      <graphic>
                         <FontAwesomeIcon
@@ -85,7 +88,7 @@
                      mnemonicParsing="false"
                      prefHeight="36.0"
                      styleClass="btn, btn-neutral"
-                     text="Xuất Excel"
+                     text="%view.discountui.export.excel"
                   >
                      <graphic>
                         <FontAwesomeIcon
@@ -101,7 +104,7 @@
                      mnemonicParsing="false"
                      prefHeight="36.0"
                      styleClass="btn, btn-primary"
-                     text="Thêm khuyến mãi"
+                     text="%view.discountui.add.promotion"
                   >
                      <graphic>
                         <FontAwesomeIcon
@@ -123,8 +126,34 @@
                   <SearchField
                      fx:id="searchField"
                      prefWidth="280.0"
-                     promptText="Tìm theo mã, tên chương trình..."
+                     promptText="%view.discountui.search.by.code.name"
                   />
+                  <FilterPopoverButton popoverWidth="320.0" text="Bộ lọc">
+                     <VBox spacing="5.0">
+                        <children>
+                           <Label styleClass="filter-field-label" text="Loại khuyến mãi" />
+                           <ComboBox fx:id="cbTypeFilter" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
+                        </children>
+                     </VBox>
+                     <VBox spacing="5.0">
+                        <children>
+                           <Label styleClass="filter-field-label" text="Trạng thái hiệu lực" />
+                           <ComboBox fx:id="cbStatusFilter" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
+                        </children>
+                     </VBox>
+                     <VBox spacing="5.0">
+                        <children>
+                           <Label styleClass="filter-field-label" text="Thời gian áp dụng" />
+                           <HBox alignment="CENTER_LEFT" spacing="8.0">
+                              <children>
+                                 <DatePicker fx:id="dpFromDate" promptText="Từ ngày" styleClass="app-date-picker" HBox.hgrow="ALWAYS" />
+                                 <Label styleClass="page-subtitle" text="–" />
+                                 <DatePicker fx:id="dpToDate" promptText="Đến ngày" styleClass="app-date-picker" HBox.hgrow="ALWAYS" />
+                              </children>
+                           </HBox>
+                        </children>
+                     </VBox>
+                  </FilterPopoverButton>
                   <Region HBox.hgrow="ALWAYS" />
                   <Button
                      fx:id="advanceSearchBtn"
@@ -149,7 +178,7 @@
                      mnemonicParsing="false"
                      prefHeight="36.0"
                      styleClass="btn, btn-neutral"
-                     text="Làm mới"
+                     text="%view.discountui.refresh"
                   >
                      <graphic>
                         <FontAwesomeIcon
@@ -179,31 +208,31 @@
                                        fx:id="tlb_col_code"
                                        prefWidth="95.0"
                                        styleClass="col-center"
-                                       text="Mã KM"
+                                       text="%view.discountui.code"
                                     />
                                     <TableColumn
                                        fx:id="tlb_col_name"
                                        prefWidth="170.0"
                                        styleClass="col-left"
-                                       text="Tên chương trình"
+                                       text="%view.discountui.name"
                                     />
                                     <TableColumn
                                        fx:id="tlb_col_type"
                                        prefWidth="115.0"
                                        styleClass="col-center"
-                                       text="Kiểu KM"
+                                       text="%view.discountui.label.4"
                                     />
                                     <TableColumn
                                        fx:id="tlb_col_startDate"
                                        prefWidth="100.0"
                                        styleClass="col-center"
-                                       text="Bắt đầu"
+                                       text="%view.discountui.first"
                                     />
                                     <TableColumn
                                        fx:id="tlb_col_endDate"
                                        prefWidth="100.0"
                                        styleClass="col-center"
-                                       text="Kết thúc"
+                                       text="%view.discountui.label.3"
                                     />
                                     <TableColumn
                                        fx:id="tlb_col_actions"
@@ -212,7 +241,7 @@
                                        prefWidth="90.0"
                                        sortable="false"
                                        styleClass="col-center"
-                                       text="Thao tác"
+                                       text="%view.discountui.label.8"
                                     />
                                  </columns>
                                  <columnResizePolicy>
@@ -263,7 +292,7 @@
                               />
                               <Label
                                  styleClass="modal-title"
-                                 text="Chi tiết khuyến mãi"
+                                 text="%view.discountui.details.promotion"
                               />
                            </children>
                         </HBox>
@@ -287,7 +316,7 @@
                            <children>
                               <Label
                                  styleClass="form-label"
-                                 text="Mã KM:"
+                                 text="%view.discountui.code.2"
                                  GridPane.rowIndex="0"
                               />
                               <TextField
@@ -300,7 +329,7 @@
 
                               <Label
                                  styleClass="form-label"
-                                 text="Chương trình:"
+                                 text="%view.discountui.label"
                                  GridPane.rowIndex="1"
                               />
                               <TextField
@@ -313,7 +342,7 @@
 
                               <Label
                                  styleClass="form-label"
-                                 text="Kiểu KM:"
+                                 text="%view.discountui.label.5"
                                  GridPane.rowIndex="2"
                               />
                               <TextField
@@ -326,7 +355,7 @@
 
                               <Label
                                  styleClass="form-label"
-                                 text="Hiệu lực:"
+                                 text="%view.discountui.label.2"
                                  GridPane.rowIndex="3"
                               />
                               <HBox
@@ -344,7 +373,7 @@
                                     />
                                     <Label
                                        styleClass="page-subtitle"
-                                       text="→"
+                                       text="%view.discountui.symbol"
                                     />
                                     <TextField
                                        fx:id="endDate"
@@ -357,7 +386,7 @@
                            </children>
                         </GridPane>
 
-                        <Label styleClass="form-label" text="Các mức áp dụng" />
+                        <Label styleClass="form-label" text="%view.discountui.correct" />
 
                         <VBox styleClass="app-card" VBox.vgrow="ALWAYS">
                            <children>
@@ -373,14 +402,14 @@
                                        minWidth="165.0"
                                        prefWidth="185.0"
                                        styleClass="col-center"
-                                       text="Hóa đơn tối thiểu"
+                                       text="%view.discountui.invoice.minimum"
                                     />
                                     <TableColumn
                                        fx:id="tlb_col_discountAmount"
                                        minWidth="135.0"
                                        prefWidth="150.0"
                                        styleClass="col-center"
-                                       text="Mức giảm"
+                                       text="%view.discountui.label.6"
                                     />
                                  </columns>
                                  <columnResizePolicy>

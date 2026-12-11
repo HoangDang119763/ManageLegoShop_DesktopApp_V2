@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(EmployeeRepository.class);
     public static final EmployeeRepository INSTANCE = new EmployeeRepository();
 
     private EmployeeRepository() {
@@ -225,7 +226,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            log.error("Operation failed", e);
         }
         return null;
     }
@@ -279,7 +280,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
             }
         } catch (SQLException e) {
             System.err.println("Error retrieving employee detail: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Operation failed", e);
         }
 
         return null;
@@ -351,7 +352,7 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
             return result;
         } catch (SQLException e) {
             System.err.println("DEBUG: Error mapping ResultSet to EmployeeDetailDTO: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Operation failed", e);
             throw e;
         }
     }
@@ -359,6 +360,14 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
     public PagedResponse<EmployeeDisplayDTO> filterEmployeesPagedForManageDisplay(
             String keyword, int filterPosId, int statusId, int pageIndex, int pageSize,
             int excludeId, int currentAccountRoleId) {
+        return filterEmployeesPagedForManageDisplay(keyword, filterPosId, statusId, -1, -1, "", null, null,
+                pageIndex, pageSize, excludeId, currentAccountRoleId);
+    }
+
+    public PagedResponse<EmployeeDisplayDTO> filterEmployeesPagedForManageDisplay(
+            String keyword, int filterPosId, int statusId, int departmentId, int filterRoleId,
+            String gender, java.math.BigDecimal minSalary, java.math.BigDecimal maxSalary,
+            int pageIndex, int pageSize, int excludeId, int currentAccountRoleId) {
 
         List<EmployeeDisplayDTO> items = new ArrayList<>();
         int totalItems = 0;
@@ -371,11 +380,13 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
 
             String cleanKeyword = (keyword == null) ? "" : keyword.trim();
             String searchKey = "%" + cleanKeyword.toLowerCase() + "%";
+            String cleanGender = (gender == null) ? "" : gender.trim();
 
             int idx = 1;
             ps.setInt(idx++, excludeId);
 
             ps.setString(idx++, cleanKeyword);
+            ps.setString(idx++, searchKey);
             ps.setString(idx++, searchKey);
             ps.setString(idx++, searchKey);
             ps.setString(idx++, searchKey);
@@ -388,6 +399,35 @@ public class EmployeeRepository extends BaseRepository<EmployeeDTO, Integer> {
             // Filter theo Status ID
             ps.setInt(idx++, statusId);
             ps.setInt(idx++, statusId);
+
+            // Filter theo Department ID
+            ps.setInt(idx++, departmentId);
+            ps.setInt(idx++, departmentId);
+
+            // Filter theo Role ID
+            ps.setInt(idx++, filterRoleId);
+            ps.setInt(idx++, filterRoleId);
+
+            // Filter theo Gender
+            ps.setString(idx++, cleanGender);
+            ps.setString(idx++, cleanGender);
+
+            // Filter theo Khoảng lương (pos.wage)
+            if (minSalary != null) {
+                ps.setBigDecimal(idx++, minSalary);
+                ps.setBigDecimal(idx++, minSalary);
+            } else {
+                ps.setNull(idx++, Types.DECIMAL);
+                ps.setNull(idx++, Types.DECIMAL);
+            }
+
+            if (maxSalary != null) {
+                ps.setBigDecimal(idx++, maxSalary);
+                ps.setBigDecimal(idx++, maxSalary);
+            } else {
+                ps.setNull(idx++, Types.DECIMAL);
+                ps.setNull(idx++, Types.DECIMAL);
+            }
 
             ps.setInt(idx++, pageSize);
             ps.setInt(idx++, offset);

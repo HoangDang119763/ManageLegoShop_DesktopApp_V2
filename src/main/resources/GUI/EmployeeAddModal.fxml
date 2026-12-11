@@ -28,7 +28,7 @@
                 <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="modal-header">
                     <children>
                         <FontAwesomeIcon fill="#0D7377" glyphName="USER_PLUS" size="1.25em" />
-                        <Label fx:id="modalName" styleClass="modal-title" text="Thêm nhân viên mới" />
+                        <Label fx:id="modalName" styleClass="modal-title" text="%view.employeeaddmodal.add.employee.new" />
                         <Region HBox.hgrow="ALWAYS" />
                         <Button fx:id="closeBtn" focusTraversable="false" mnemonicParsing="false" styleClass="modal-close-btn">
                             <graphic>
@@ -55,7 +55,7 @@
                                     <children>
                                         <HBox alignment="CENTER_LEFT" spacing="8.0">
                                             <FontAwesomeIcon fill="#0D7377" glyphName="USER" size="1.25em" />
-                                            <Label styleClass="section-title" text="Thông tin cơ bản" />
+                                            <Label styleClass="section-title" text="%view.employeeaddmodal.information.yes" />
                                         </HBox>
                                         <Separator />
 
@@ -74,12 +74,12 @@
                                                         </StackPane>
                                                         <HBox fx:id="functionImg" alignment="CENTER" spacing="8.0">
                                                             <children>
-                                                                <Button fx:id="resetImgBtn" minHeight="34.0" minWidth="-Infinity" prefHeight="34.0" styleClass="btn, btn-neutral" text="Đặt lại">
+                                                                <Button fx:id="resetImgBtn" minHeight="34.0" minWidth="-Infinity" prefHeight="34.0" styleClass="btn, btn-neutral" text="%view.employeeaddmodal.label.3">
                                                                     <graphic>
                                                                         <FontAwesomeIcon glyphName="UNDO" size="0.95em" styleClass="btn-icon" />
                                                                     </graphic>
                                                                 </Button>
-                                                                <Button fx:id="choseImg" minHeight="34.0" minWidth="-Infinity" prefHeight="34.0" styleClass="btn, btn-secondary" text="Chọn ảnh">
+                                                                <Button fx:id="choseImg" minHeight="34.0" minWidth="-Infinity" prefHeight="34.0" styleClass="btn, btn-secondary" text="%view.employeeaddmodal.select.image">
                                                                     <graphic>
                                                                         <FontAwesomeIcon glyphName="IMAGE" size="0.95em" styleClass="btn-icon" />
                                                                     </graphic>
@@ -101,43 +101,43 @@
                                                     </rowConstraints>
                                                     <children>
                                                         <VBox spacing="5.0">
-                                                            <Label styleClass="form-label" text="Mã nhân viên" />
+                                                            <Label styleClass="form-label" text="%view.employeeaddmodal.code.employee" />
                                                             <TextField fx:id="txtEmployeeId" editable="false" styleClass="app-input, app-input-readonly" />
                                                         </VBox>
                                                         <VBox spacing="5.0" GridPane.columnIndex="1">
-                                                            <Label styleClass="form-label" text="Trạng thái" />
+                                                            <Label styleClass="form-label" text="%view.employeeaddmodal.status" />
                                                             <ComboBox fx:id="cbStatus" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
                                                         </VBox>
 
                                                         <HBox spacing="10.0" GridPane.rowIndex="1">
                                                             <VBox spacing="5.0" HBox.hgrow="ALWAYS">
-                                                                <Label styleClass="form-label" text="Họ đệm *" />
-                                                                <TextField fx:id="txtFirstName" promptText="Nguyễn Văn" styleClass="app-input" />
+                                                                <Label styleClass="form-label" text="%view.employeeaddmodal.middle.name" />
+                                                                <TextField fx:id="txtFirstName" promptText="%view.employeeaddmodal.label.5" styleClass="app-input" />
                                                             </VBox>
                                                             <VBox prefWidth="115.0" spacing="5.0">
-                                                                <Label styleClass="form-label" text="Tên *" />
-                                                                <TextField fx:id="txtLastName" promptText="An" styleClass="app-input" />
+                                                                <Label styleClass="form-label" text="%view.employeeaddmodal.name" />
+                                                                <TextField fx:id="txtLastName" promptText="%view.employeeaddmodal.label.2" styleClass="app-input" />
                                                             </VBox>
                                                         </HBox>
 
                                                         <HBox spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
                                                             <VBox spacing="5.0" HBox.hgrow="ALWAYS">
-                                                                <Label styleClass="form-label" text="Ngày sinh *" />
+                                                                <Label styleClass="form-label" text="%view.employeeaddmodal.birth.date" />
                                                                 <DatePicker fx:id="dpDateOfBirth" maxWidth="1.7976931348623157E308" styleClass="app-date-picker" />
                                                             </VBox>
                                                             <VBox prefWidth="115.0" spacing="5.0">
-                                                                <Label styleClass="form-label" text="Giới tính" />
+                                                                <Label styleClass="form-label" text="%view.employeeaddmodal.gender" />
                                                                 <ComboBox fx:id="cbGender" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
                                                             </VBox>
                                                         </HBox>
 
                                                         <VBox spacing="5.0" GridPane.rowIndex="2">
-                                                            <Label styleClass="form-label" text="Số điện thoại *" />
-                                                            <TextField fx:id="txtPhone" promptText="090x..." styleClass="app-input" />
+                                                            <Label styleClass="form-label" text="%view.employeeaddmodal.phone" />
+                                                            <TextField fx:id="txtPhone" promptText="%view.employeeaddmodal.label" styleClass="app-input" />
                                                         </VBox>
                                                         <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
-                                                            <Label styleClass="form-label" text="Email liên hệ *" />
-                                                            <TextField fx:id="txtEmail" promptText="email@company.com" styleClass="app-input" />
+                                                            <Label styleClass="form-label" text="%view.employeeaddmodal.email.2" />
+                                                            <TextField fx:id="txtEmail" promptText="%view.employeeaddmodal.email" styleClass="app-input" />
                                                         </VBox>
                                                     </children>
                                                 </GridPane>
@@ -154,7 +154,7 @@
                                     <children>
                                         <HBox alignment="CENTER_LEFT" spacing="8.0">
                                             <FontAwesomeIcon fill="#0D7377" glyphName="SITEMAP" size="1.25em" />
-                                            <Label styleClass="section-title" text="Vị trí &amp; định mức lương" />
+                                            <Label styleClass="section-title" text="%view.employeeaddmodal.label.7" />
                                         </HBox>
                                         <Separator />
                                         <GridPane hgap="16.0">
@@ -168,15 +168,15 @@
                                             </rowConstraints>
                                             <children>
                                                 <VBox spacing="5.0">
-                                                    <Label styleClass="form-label" text="Phòng ban" />
+                                                    <Label styleClass="form-label" text="%view.employeeaddmodal.department" />
                                                     <ComboBox fx:id="cbDepartment" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
                                                 </VBox>
                                                 <VBox spacing="5.0" GridPane.columnIndex="1">
-                                                    <Label styleClass="form-label" text="Vị trí" />
+                                                    <Label styleClass="form-label" text="%view.employeeaddmodal.label.6" />
                                                     <ComboBox fx:id="cbPosition" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
                                                 </VBox>
                                                 <VBox spacing="5.0" GridPane.columnIndex="2">
-                                                    <Label styleClass="form-label" text="Mức lương" />
+                                                    <Label styleClass="form-label" text="%view.employeeaddmodal.label.4" />
                                                     <TextField fx:id="txtBaseSalary" styleClass="app-input" />
                                                 </VBox>
                                             </children>
@@ -192,9 +192,9 @@
                                     <children>
                                         <HBox alignment="CENTER_LEFT" spacing="8.0">
                                             <FontAwesomeIcon fill="#0D7377" glyphName="SHIELD" size="1.25em" />
-                                            <Label styleClass="section-title" text="Tài khoản hệ thống" />
+                                            <Label styleClass="section-title" text="%view.employeeaddmodal.account" />
                                             <Region HBox.hgrow="ALWAYS" />
-                                            <Label styleClass="badge, badge-warning" text="Mật khẩu mặc định: 123456" />
+                                            <Label styleClass="badge, badge-warning" text="%view.employeeaddmodal.password.default.123456" />
                                         </HBox>
                                         <Separator />
                                         <GridPane hgap="16.0">
@@ -208,15 +208,15 @@
                                             </rowConstraints>
                                             <children>
                                                 <VBox spacing="5.0">
-                                                    <Label styleClass="form-label" text="Tên đăng nhập *" />
-                                                    <TextField fx:id="txtUsername" promptText="Nhập tên đăng nhập..." styleClass="app-input" />
+                                                    <Label styleClass="form-label" text="%view.employeeaddmodal.username" />
+                                                    <TextField fx:id="txtUsername" promptText="%view.employeeaddmodal.import.username" styleClass="app-input" />
                                                 </VBox>
                                                 <VBox spacing="5.0" GridPane.columnIndex="1">
-                                                    <Label styleClass="form-label" text="Trạng thái tài khoản" />
+                                                    <Label styleClass="form-label" text="%view.employeeaddmodal.status.account" />
                                                     <ComboBox fx:id="cbAccountStatus" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
                                                 </VBox>
                                                 <VBox spacing="5.0" GridPane.columnIndex="2">
-                                                    <Label styleClass="form-label" text="Vai trò hệ thống" />
+                                                    <Label styleClass="form-label" text="%view.employeeaddmodal.role" />
                                                     <ComboBox fx:id="cbRole" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
                                                 </VBox>
                                             </children>
@@ -232,7 +232,7 @@
             <bottom>
                 <HBox alignment="CENTER_RIGHT" spacing="10.0" styleClass="modal-footer">
                     <children>
-                        <Button fx:id="btnSaveAll" minHeight="36.0" prefHeight="36.0" styleClass="btn, btn-primary" text="Lưu tất cả">
+                        <Button fx:id="btnSaveAll" minHeight="36.0" prefHeight="36.0" styleClass="btn, btn-primary" text="%view.employeeaddmodal.save.all">
                             <graphic>
                                 <FontAwesomeIcon glyphName="SAVE" size="1.05em" styleClass="btn-icon" />
                             </graphic>

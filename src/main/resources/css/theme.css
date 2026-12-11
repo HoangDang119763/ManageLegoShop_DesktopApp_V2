@@ -749,6 +749,137 @@
     -fx-background-color: -app-primary;
 }
 
+/* Modern Calendar Popup for all DatePickers */
+.date-picker-popup {
+    -fx-background-color: #FFFFFF;
+    -fx-background-insets: 0;
+    -fx-background-radius: 12px;
+    -fx-border-color: #D1E3E4;
+    -fx-border-width: 1px;
+    -fx-border-radius: 12px;
+    -fx-padding: 8px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 45, 47, 0.14), 18, 0.12, 0, 6);
+}
+
+.date-picker-popup > .month-year-pane {
+    -fx-background-color: #F4F9F9;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8px;
+    -fx-padding: 6px 8px;
+}
+
+.date-picker-popup > .month-year-pane > .spinner {
+    -fx-spacing: 4px;
+    -fx-alignment: CENTER;
+}
+
+.date-picker-popup > .month-year-pane > .spinner > .label {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F2D2F;
+    -fx-padding: 0 4px;
+}
+
+.date-picker-popup > .month-year-pane > .spinner > .button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6px;
+    -fx-padding: 5px 7px;
+    -fx-cursor: hand;
+}
+
+.date-picker-popup > .month-year-pane > .spinner > .button:hover {
+    -fx-background-color: #E6F4F5;
+}
+
+.date-picker-popup > .month-year-pane > .spinner > .button:pressed {
+    -fx-background-color: #CCE8EA;
+}
+
+.date-picker-popup > .month-year-pane > .spinner > .button > .left-arrow,
+.date-picker-popup > .month-year-pane > .spinner > .button > .right-arrow {
+    -fx-background-color: #0D7377;
+}
+
+.date-picker-popup > .calendar-grid {
+    -fx-background-color: #FFFFFF;
+    -fx-padding: 6px 2px 2px 2px;
+    -fx-hgap: 2px;
+    -fx-vgap: 2px;
+}
+
+.date-picker-popup > * > .day-name-cell {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5A7577;
+    -fx-padding: 4px 0 6px 0;
+}
+
+.date-picker-popup > * > .week-number-cell {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: #94A3B8;
+    -fx-font-size: 11px;
+}
+
+.date-picker-popup > * > .day-cell {
+    -fx-background-color: transparent;
+    -fx-background-insets: 2px;
+    -fx-background-radius: 8px;
+    -fx-border-color: transparent;
+    -fx-border-insets: 2px;
+    -fx-border-radius: 8px;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #0F2D2F;
+    -fx-pref-width: 34px;
+    -fx-pref-height: 32px;
+    -fx-alignment: CENTER;
+    -fx-cursor: hand;
+}
+
+.date-picker-popup > * > .day-cell:hover {
+    -fx-background-color: #E6F4F5;
+    -fx-text-fill: #005A60;
+}
+
+.date-picker-popup > * > .previous-month,
+.date-picker-popup > * > .next-month {
+    -fx-background-color: transparent;
+    -fx-text-fill: #B0C4C6;
+}
+
+.date-picker-popup > * > .previous-month:hover,
+.date-picker-popup > * > .next-month:hover {
+    -fx-background-color: #F4F9F9;
+    -fx-text-fill: #5A7577;
+}
+
+.date-picker-popup > * > .today {
+    -fx-background-color: #F0F9FA;
+    -fx-border-color: #0D7377;
+    -fx-border-width: 1.2px;
+    -fx-text-fill: #0D7377;
+    -fx-font-weight: bold;
+}
+
+.date-picker-popup > * > .selected,
+.date-picker-popup > * > .selected:focused,
+.date-picker-popup > * > .day-cell:focused.selected {
+    -fx-background-color: #0D7377;
+    -fx-border-color: transparent;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+}
+
+.date-picker-popup > * > .selected:hover {
+    -fx-background-color: #005A60;
+    -fx-text-fill: #FFFFFF;
+}
+
 .section-title {
     -fx-font-family: "Segoe UI", "Arial", sans-serif;
     -fx-font-size: 15px;
@@ -1438,4 +1569,142 @@
     -fx-font-size: 13px;
     -fx-font-weight: bold;
     -fx-text-fill: -app-text-muted;
+}
+
+/* ==========================================================================
+   Global Interactive Pointer Cursor Affordance
+   ========================================================================== */
+.button,
+.toggle-button,
+.hyperlink,
+.check-box,
+.radio-button,
+.combo-box,
+.combo-box-base,
+.combo-box .arrow-button,
+.combo-box-popup .list-view .list-cell:filled,
+.date-picker .arrow-button,
+.tab-pane .tab,
+.table-view .column-header,
+.table-view .show-hide-columns-button,
+.table-row-cell:filled,
+.menu-item,
+.context-menu .menu-item,
+.pos-product-card,
+.nav-item,
+.nav-logout-btn,
+.page-num-btn,
+.page-nav-btn,
+.row-action-btn,
+.modal-close-btn,
+.filter-popover-close,
+.close,
+.minimize,
+.back-btn,
+.db-config-btn,
+.searchable-dropdown-row {
+    -fx-cursor: hand;
+}
+
+.button:disabled,
+.toggle-button:disabled,
+.check-box:disabled,
+.radio-button:disabled,
+.combo-box:disabled,
+.combo-box-base:disabled,
+.date-picker:disabled .arrow-button {
+    -fx-cursor: default;
+}
+
+/* Selected state for multi-select POS ProductCard */
+.pos-product-card-selected {
+    -fx-background-color: #F0F9FA;
+    -fx-border-color: #0D7377;
+    -fx-border-width: 1.5px;
+}
+
+.pos-card-checkbox {
+    -fx-padding: 0 2px 0 0;
+}
+
+.pos-card-checkbox .box {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #94B0B2;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-pref-width: 16px;
+    -fx-pref-height: 16px;
+}
+
+.pos-card-checkbox:selected .box {
+    -fx-background-color: #0D7377;
+    -fx-border-color: #0D7377;
+}
+
+.pos-card-checkbox:selected .mark {
+    -fx-background-color: #FFFFFF;
+}
+
+/* ==========================================================================
+   Unified Modern Scrollbars (Global across ScrollPane, TableView, ListView, TextArea)
+   ========================================================================== */
+.scroll-pane > .corner,
+.table-view > .virtual-flow > .corner,
+.list-view > .virtual-flow > .corner {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:vertical,
+.scroll-bar:horizontal {
+    -fx-background-color: transparent;
+    -fx-padding: 1px;
+}
+
+.scroll-bar:vertical {
+    -fx-pref-width: 9px;
+    -fx-min-width: 9px;
+    -fx-max-width: 9px;
+}
+
+.scroll-bar:horizontal {
+    -fx-pref-height: 9px;
+    -fx-min-height: 9px;
+    -fx-max-height: 9px;
+}
+
+.scroll-bar .track,
+.scroll-bar .track-background {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 6px;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #C9DBDD;
+    -fx-background-insets: 1px;
+    -fx-background-radius: 6px;
+    -fx-cursor: hand;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #14919B;
+}
+
+.scroll-bar .thumb:pressed {
+    -fx-background-color: #0D7377;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-padding: 0;
+    -fx-pref-width: 0;
+    -fx-pref-height: 0;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-shape: "";
+    -fx-padding: 0;
 }

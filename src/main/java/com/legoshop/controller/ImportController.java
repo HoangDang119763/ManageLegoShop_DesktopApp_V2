@@ -103,6 +103,14 @@ public class ImportController implements ScreenController {
     @FXML
     private ComboBox<com.legoshop.dto.SupplierDTO> cbSupplierFilter;
     @FXML
+    private DatePicker dpFromDate;
+    @FXML
+    private DatePicker dpToDate;
+    @FXML
+    private TextField txtMinTotal;
+    @FXML
+    private TextField txtMaxTotal;
+    @FXML
     private PaginationController paginationController;
     @FXML
     private StackPane loadingOverlay;
@@ -162,7 +170,7 @@ public class ImportController implements ScreenController {
         int draftStatusId = draftStatus != null ? draftStatus.getId() : -1;
 
         RowActionCell.Builder<ImportDisplayDTO> actions = RowActionCell.<ImportDisplayDTO>builder()
-                .onCustom(canApproveImport, "CHECK_CIRCLE", "Duyệt phiếu nhập", "row-action-edit",
+                .onCustom(canApproveImport, "CHECK_CIRCLE", AppMessages.text("ui.import.purchase.order"), "row-action-edit",
                         row -> draftStatusId != -1 && row.getStatusId() == draftStatusId,
                         this::handleApproveImport)
                 .onDelete(canApproveImport,
@@ -173,21 +181,21 @@ public class ImportController implements ScreenController {
     }
 
     private void loadComboBox() {
-        StatusDTO allStatus = new StatusDTO(-1, "Tất cả trạng thái");
+        StatusDTO allStatus = new StatusDTO(-1, AppMessages.text("ui.category.all.status"));
         cbStatusFilter.getItems().add(allStatus);
         cbStatusFilter.getItems().addAll(statusService.getAllByType(StatusType.IMPORT));
         cbStatusFilter.getSelectionModel().selectFirst();
 
         com.legoshop.dto.EmployeeDTO allEmp = new com.legoshop.dto.EmployeeDTO();
         allEmp.setId(-1);
-        allEmp.setFirstName("Tất cả");
-        allEmp.setLastName("nhân viên");
+        allEmp.setFirstName(AppMessages.text("ui.category.all"));
+        allEmp.setLastName(AppMessages.text("ui.import.employee"));
         cbEmployeeFilter.getItems().setAll(allEmp);
         cbEmployeeFilter.getItems().addAll(com.legoshop.service.EmployeeService.getInstance().getAll());
         cbEmployeeFilter.getSelectionModel().selectFirst();
-        SearchableDropdown.attach(cbEmployeeFilter, emp -> emp.getId() == -1 ? "Tất cả nhân viên" : emp.getFullName());
+        SearchableDropdown.attach(cbEmployeeFilter, emp -> emp.getId() == -1 ? AppMessages.text("ui.import.all.employee") : emp.getFullName());
 
-        com.legoshop.dto.SupplierDTO allSup = new com.legoshop.dto.SupplierDTO(-1, "Tất cả nhà cung cấp", "", "", "", -1);
+        com.legoshop.dto.SupplierDTO allSup = new com.legoshop.dto.SupplierDTO(-1, AppMessages.text("ui.import.all.supplier"), "", "", "", -1);
         cbSupplierFilter.getItems().setAll(allSup);
         cbSupplierFilter.getItems().addAll(com.legoshop.service.SupplierService.getInstance().getAll());
         cbSupplierFilter.getSelectionModel().selectFirst();
@@ -212,7 +220,7 @@ public class ImportController implements ScreenController {
         tlb_col_totalPriceP.setCellValueFactory(
                 cellData -> formatCell(validationUtils.formatCurrency(cellData.getValue().getTotalPrice())));
         tlb_col_push_status.setCellValueFactory(cellData -> formatCell(
-                cellData.getValue().isPushed() ? "Đã đẩy" : "Chưa đẩy"));
+                cellData.getValue().isPushed() ? AppMessages.text("ui.import.completed") : AppMessages.text("ui.import.pending")));
         tlb_col_profit_percent.setCellValueFactory(cellData -> formatCell(
                 validationUtils.formatPercent(
                         cellData.getValue().getProfitPercent() != null ? cellData.getValue().getProfitPercent()
@@ -245,8 +253,12 @@ public class ImportController implements ScreenController {
         });
         UiUtils.gI().applySearchDebounce(txtSearch, 500, () -> handleKeywordChange());
         cbStatusFilter.setOnAction(event -> handleStatusFilterChange());
-        cbEmployeeFilter.setOnAction(event -> applyFilters());
-        cbSupplierFilter.setOnAction(event -> applyFilters());
+        cbEmployeeFilter.setOnAction(event -> { if (!isResetting) applyFilters(); });
+        cbSupplierFilter.setOnAction(event -> { if (!isResetting) applyFilters(); });
+        if (dpFromDate != null) dpFromDate.setOnAction(event -> { if (!isResetting) applyFilters(); });
+        if (dpToDate != null) dpToDate.setOnAction(event -> { if (!isResetting) applyFilters(); });
+        if (txtMinTotal != null) UiUtils.gI().applySearchDebounce(txtMinTotal, 500, () -> { if (!isResetting) applyFilters(); });
+        if (txtMaxTotal != null) UiUtils.gI().applySearchDebounce(txtMaxTotal, 500, () -> { if (!isResetting) applyFilters(); });
         refreshBtn.setOnAction(event -> {
             resetFilters();
             Stage currentStage = (Stage) refreshBtn.getScene().getWindow();
@@ -266,10 +278,15 @@ public class ImportController implements ScreenController {
         int statusId = (cbStatusFilter.getValue() == null) ? -1 : cbStatusFilter.getValue().getId();
         int employeeId = (cbEmployeeFilter == null || cbEmployeeFilter.getValue() == null) ? -1 : cbEmployeeFilter.getValue().getId();
         int supplierId = (cbSupplierFilter == null || cbSupplierFilter.getValue() == null) ? -1 : cbSupplierFilter.getValue().getId();
+        java.time.LocalDate fromDate = dpFromDate != null ? dpFromDate.getValue() : null;
+        java.time.LocalDate toDate = dpToDate != null ? dpToDate.getValue() : null;
+        java.math.BigDecimal minTotal = parseBigDecimalOrNull(txtMinTotal);
+        java.math.BigDecimal maxTotal = parseBigDecimalOrNull(txtMaxTotal);
         StackPane overlay = showOverlay ? loadingOverlay : null;
         int pageSize = paginationController.getPageSize();
         TaskUtil.executeSecure(overlay, PermissionKey.IMPORT_LIST_VIEW,
-                () -> importService.filterImportsPagedForManage(keyword, statusId, employeeId, supplierId, pageIndex, pageSize),
+                () -> importService.filterImportsPagedForManage(keyword, statusId, employeeId, supplierId,
+                        fromDate, toDate, minTotal, maxTotal, pageIndex, pageSize),
                 result -> {
                     // Lấy dữ liệu ImportDisplayDTO đã được JOIN
                     PagedResponse<ImportDisplayDTO> res = result.getPagedData();
@@ -286,7 +303,7 @@ public class ImportController implements ScreenController {
 
     private void handleAddImportBtn() {
         Stage currentStage = (Stage) addImportBtn.getScene().getWindow();
-        if (UiUtils.gI().openStage1("/GUI/ImportProduct.fxml", "Nhập hàng") != null) {
+        if (UiUtils.gI().openStage1("/GUI/ImportProduct.fxml", AppMessages.text("ui.import.purchase")) != null) {
             currentStage.close();
         } else {
             NotificationUtils.showErrorAlert(AppMessages.text("navigation.open-screen.error"), AppMessages.DIALOG_TITLE);
@@ -338,6 +355,10 @@ public class ImportController implements ScreenController {
         cbStatusFilter.getSelectionModel().selectFirst();
         if (cbEmployeeFilter != null) cbEmployeeFilter.getSelectionModel().selectFirst();
         if (cbSupplierFilter != null) cbSupplierFilter.getSelectionModel().selectFirst();
+        if (dpFromDate != null) dpFromDate.setValue(null);
+        if (dpToDate != null) dpToDate.setValue(null);
+        if (txtMinTotal != null) txtMinTotal.clear();
+        if (txtMaxTotal != null) txtMaxTotal.clear();
         keyword = "";
         statusFilter = null;
         clearSubTable();
@@ -345,6 +366,17 @@ public class ImportController implements ScreenController {
         applyFilters();
 
         javafx.application.Platform.runLater(() -> isResetting = false);
+    }
+
+    private java.math.BigDecimal parseBigDecimalOrNull(TextField tf) {
+        if (tf == null || tf.getText() == null || tf.getText().trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return new java.math.BigDecimal(tf.getText().trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     @Override
@@ -374,12 +406,12 @@ public class ImportController implements ScreenController {
 
     private void handleApproveImport(ImportDisplayDTO importRow) {
         if (importRow == null) {
-            NotificationUtils.showErrorAlert(AppMessages.text("import-controller.vui-long-chon-mot-phieu-nhap-de-duyet"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("import-controller.approval.selection-required"), AppMessages.DIALOG_TITLE);
             return;
         }
         selectedImport = importRow;
-        if (!UiUtils.gI().showConfirmAlert(AppMessages.text("import-controller.ban-co-chac-chan-muon-duyet-phieu-nhap") +
-                AppMessages.text("import-controller.hanh-dong-nay-se-cap-nhat-ton-kho"), AppMessages.DIALOG_TITLE_CONFIRM)) {
+        if (!UiUtils.gI().showConfirmAlert(AppMessages.text("import-controller.approval.confirmation") +
+                AppMessages.text("import-controller.approval.stock-price-warning"), AppMessages.DIALOG_TITLE_CONFIRM)) {
             return;
         }
 
@@ -398,8 +430,8 @@ public class ImportController implements ScreenController {
 
     private void handleDeleteImport(ImportDisplayDTO importRow) {
         ConfirmedAction.run(tblImport, loadingOverlay, importRow,
-                "Vui lòng chọn một phiếu nhập để xóa!",
-                "Bạn có chắc chắn muốn xóa phiếu nhập này không?\n(Chỉ có thể xóa phiếu nhập ở trạng thái DRAFT)",
+                AppMessages.text("ui.import.please.select.purchase.order.delete"),
+                AppMessages.text("ui.import.yes.delete.purchase.order"),
                 PermissionKey.IMPORT_APPROVE,
                 row -> importService.deleteImport(row.getId()), () -> applyFilters());
     }

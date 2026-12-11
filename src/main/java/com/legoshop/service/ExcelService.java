@@ -140,7 +140,7 @@ public class ExcelService {
     public BUSResult exportEmployeeToFileExcel(File targetFile) {
         try {
             List<String> headers = Arrays.asList(
-                    "ID", "Họ tên", "Giới tính", "Vị trí", "Phòng ban", "Tên tài khoản", "Trạng thái");
+                    "ID", AppMessages.text("ui.excel.full.name"), AppMessages.text("ui.excel.gender"), AppMessages.text("ui.excel.message.3"), AppMessages.text("ui.excel.department"), AppMessages.text("ui.excel.name.account"), AppMessages.text("ui.customerworkbook.status"));
 
             String fileName;
             if (targetFile != null) {
@@ -173,17 +173,17 @@ public class ExcelService {
                         row.createCell(6).setCellValue(emp.getStatusDescription());
                     }, false);
             if (count == 0) {
-                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-service.khong-co-nhan-vien-nao-de-export"));
+                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-service.employee-export.empty"));
             }
             openExport(fileName);
 
-            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("excel-file-handler.xuat-file-excel-thanh-cong"));
+            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("excel-file-handler.export.success"));
         } catch (IOException e) {
             System.err.println("Lỗi export Excel: " + e.getMessage());
-            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-service.loi-khi-xuat-file-excel") + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-service.export.failed") + e.getMessage());
         } catch (Exception e) {
             System.err.println("Lỗi export Excel: " + e.getMessage());
-            return new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.text("excel-service.loi-khong-xac-dinh") + e.getMessage());
+            return new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.text("excel-service.unknown.error") + e.getMessage());
         }
     }
 
@@ -198,7 +198,7 @@ public class ExcelService {
     public BUSResult exportProductListToExcel(File targetFile) {
         try {
             List<String> headers = Arrays.asList(
-                    "Mã SP", "Tên Sản Phẩm", "Kho", "Giá bán", "Trạng thái");
+                    AppMessages.text("ui.excel.code"), AppMessages.text("ui.excel.name.product"), "Kho", AppMessages.text("ui.excel.sale.price"), AppMessages.text("ui.customerworkbook.status"));
 
             String fileName;
             if (targetFile != null) {
@@ -230,17 +230,17 @@ public class ExcelService {
                         row.createCell(4).setCellValue(prod.getStatusDescription());
                     }, false);
             if (count == 0) {
-                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-service.khong-co-san-pham-nao-de-export"));
+                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-service.product-export.empty"));
             }
             openExport(fileName);
 
-            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("excel-file-handler.xuat-file-excel-thanh-cong"));
+            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("excel-file-handler.export.success"));
         } catch (IOException e) {
             System.err.println("Lỗi export Excel: " + e.getMessage());
-            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-service.loi-khi-xuat-file-excel") + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-service.export.failed") + e.getMessage());
         } catch (Exception e) {
             System.err.println("Lỗi export Excel: " + e.getMessage());
-            return new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.text("excel-service.loi-khong-xac-dinh") + e.getMessage());
+            return new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.text("excel-service.unknown.error") + e.getMessage());
         }
     }
 
@@ -268,7 +268,7 @@ public class ExcelService {
     }
 
     private boolean handleError(StringBuilder errorMessages, int rowNum, String message, int errorCount) {
-        errorMessages.append("Dòng ").append(rowNum + 1).append(": ").append(message).append("\n");
+        errorMessages.append(AppMessages.text("ui.customerworkbook.row")).append(rowNum + 1).append(": ").append(message).append("\n");
         return errorCount >= 20;
     }
 
@@ -282,20 +282,20 @@ public class ExcelService {
 
         // Header info
         Row headerInfoRow = sheet.createRow(0);
-        headerInfoRow.createCell(0).setCellValue("Bảng thống kê doanh thu sản phẩm từ " +
+        headerInfoRow.createCell(0).setCellValue(AppMessages.text("ui.excel.statistics.revenue.product.from") +
                 start.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) +
-                " đến " + end.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
+                AppMessages.text("ui.excel.to") + end.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
 
         String currentTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         Row timeRow = sheet.createRow(1);
-        timeRow.createCell(0).setCellValue("Thời gian xuất file: " + currentTime);
+        timeRow.createCell(0).setCellValue(AppMessages.text("ui.excel.export.2") + currentTime);
 
         // Table header
         Row headerRow = sheet.createRow(2);
-        headerRow.createCell(0).setCellValue("Mã sản phẩm");
-        headerRow.createCell(1).setCellValue("Tên sản phẩm");
-        headerRow.createCell(2).setCellValue("Thể loại sản phẩm");
-        headerRow.createCell(3).setCellValue("Số lượng bán ra");
+        headerRow.createCell(0).setCellValue(AppMessages.text("ui.excel.code.product"));
+        headerRow.createCell(1).setCellValue(AppMessages.text("ui.excel.name.product.2"));
+        headerRow.createCell(2).setCellValue(AppMessages.text("ui.excel.category.product"));
+        headerRow.createCell(3).setCellValue(AppMessages.text("ui.excel.quantity"));
 
         // Data rows
         int rowNum = 3;
@@ -309,7 +309,7 @@ public class ExcelService {
 
         // Total row
         Row totalRevenueRow = sheet.createRow(rowNum + 1);
-        totalRevenueRow.createCell(3).setCellValue("Tổng: ");
+        totalRevenueRow.createCell(3).setCellValue(AppMessages.text("ui.excel.total.2"));
         int totalProductQuantity = 0;
         for (StatisticDTO.ProductRevenue item : productRevenuesList) {
             totalProductQuantity = totalProductQuantity + (item.getTotalQuantity());
@@ -335,20 +335,20 @@ public class ExcelService {
 
         // Header info
         Row headerInfoRow = sheet.createRow(0);
-        headerInfoRow.createCell(0).setCellValue("Bảng thống kê doanh thu sản phẩm theo Quý năm " + year);
+        headerInfoRow.createCell(0).setCellValue(AppMessages.text("ui.excel.statistics.revenue.product.by") + year);
 
         String currentTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss"));
         Row timeRow = sheet.createRow(1);
-        timeRow.createCell(0).setCellValue("Thời gian xuất file: " + currentTime);
+        timeRow.createCell(0).setCellValue(AppMessages.text("ui.excel.export.2") + currentTime);
 
         // Table header
         Row headerRow = sheet.createRow(2);
-        headerRow.createCell(0).setCellValue("Mã Nhân viên");
-        headerRow.createCell(1).setCellValue("Quý 1");
-        headerRow.createCell(2).setCellValue("Quý 2");
-        headerRow.createCell(3).setCellValue("Quý 3");
-        headerRow.createCell(4).setCellValue("Quý 4");
-        headerRow.createCell(5).setCellValue("Tổng doanh thu");
+        headerRow.createCell(0).setCellValue(AppMessages.text("ui.excel.code.employee"));
+        headerRow.createCell(1).setCellValue(AppMessages.text("ui.excel.quarter.1"));
+        headerRow.createCell(2).setCellValue(AppMessages.text("ui.excel.quarter.2"));
+        headerRow.createCell(3).setCellValue(AppMessages.text("ui.excel.quarter.3"));
+        headerRow.createCell(4).setCellValue(AppMessages.text("ui.excel.quarter.4"));
+        headerRow.createCell(5).setCellValue(AppMessages.text("ui.excel.total.revenue"));
 
         ValidationUtils validate = ValidationUtils.getInstance();
 
@@ -366,7 +366,7 @@ public class ExcelService {
 
         // Total row
         Row totalRevenueRow = sheet.createRow(rowNum + 1);
-        totalRevenueRow.createCell(4).setCellValue("Tổng: ");
+        totalRevenueRow.createCell(4).setCellValue(AppMessages.text("ui.excel.total.2"));
         BigDecimal totalEmployeeRevenue = BigDecimal.ZERO;
         for (StatisticDTO.QuarterlyEmployeeRevenue item : employeeRevenueList) {
             totalEmployeeRevenue = totalEmployeeRevenue.add(item.getRevenue());
@@ -431,29 +431,29 @@ public class ExcelService {
     private void createOverviewSheet(XSSFWorkbook workbook, StatisticDTO dto, LocalDate start, LocalDate end,
             String viewByLabel) {
         Sheet sheet = workbook.createSheet("TongQuan");
-        fillCommonHeader(sheet, "Tổng quan", start, end, viewByLabel);
+        fillCommonHeader(sheet, AppMessages.text("ui.excel.total.4"), start, end, viewByLabel);
 
         Row header = sheet.createRow(5);
         header.createCell(0).setCellValue("KPI");
-        header.createCell(1).setCellValue("Giá trị");
+        header.createCell(1).setCellValue(AppMessages.text("ui.excel.price"));
         Row r1 = sheet.createRow(6);
-        r1.createCell(0).setCellValue("Tổng doanh thu");
+        r1.createCell(0).setCellValue(AppMessages.text("ui.excel.total.revenue"));
         r1.createCell(1).setCellValue(dto.getTotalRevenue().doubleValue());
         Row r2 = sheet.createRow(7);
-        r2.createCell(0).setCellValue("Tổng chi");
+        r2.createCell(0).setCellValue(AppMessages.text("ui.excel.total.3"));
         r2.createCell(1).setCellValue(dto.getTotalCost().doubleValue());
         Row r3 = sheet.createRow(8);
-        r3.createCell(0).setCellValue("Lợi nhuận");
+        r3.createCell(0).setCellValue(AppMessages.text("ui.statistic.profit"));
         r3.createCell(1).setCellValue(dto.getProfit().doubleValue());
         Row r4 = sheet.createRow(9);
-        r4.createCell(0).setCellValue("Số hóa đơn");
+        r4.createCell(0).setCellValue(AppMessages.text("ui.excel.number.invoice"));
         r4.createCell(1).setCellValue(dto.getTotalInvoiceCount());
 
         int dataStart = 12;
         Row timelineHeader = sheet.createRow(dataStart);
-        timelineHeader.createCell(0).setCellValue("Kỳ");
+        timelineHeader.createCell(0).setCellValue(AppMessages.text("ui.excel.message.2"));
         timelineHeader.createCell(1).setCellValue("Doanh thu");
-        timelineHeader.createCell(2).setCellValue("Chi phí");
+        timelineHeader.createCell(2).setCellValue(AppMessages.text("ui.statistic.cost"));
         int row = dataStart + 1;
         for (StatisticDTO.ProfitPoint p : dto.getProfitTimeline()) {
             Row d = sheet.createRow(row++);
@@ -462,7 +462,7 @@ public class ExcelService {
             d.createCell(2).setCellValue(p.getTotalCost().doubleValue());
         }
         if (row > dataStart + 1) {
-            createLineChart(sheet, "Doanh thu vs Chi phí", dataStart, row - 1, 0, 1, 2, 4, 20, 14, 36);
+            createLineChart(sheet, AppMessages.text("ui.excel.revenue.cost"), dataStart, row - 1, 0, 1, 2, 4, 20, 14, 36);
         }
         autosize(sheet, 3);
     }
@@ -474,9 +474,9 @@ public class ExcelService {
 
         int headerRow = 5;
         Row h = sheet.createRow(headerRow);
-        h.createCell(0).setCellValue("Kỳ");
+        h.createCell(0).setCellValue(AppMessages.text("ui.excel.message.2"));
         h.createCell(1).setCellValue("Doanh thu");
-        h.createCell(2).setCellValue("Số hóa đơn");
+        h.createCell(2).setCellValue(AppMessages.text("ui.excel.number.invoice"));
         int row = headerRow + 1;
         for (StatisticDTO.RevenuePoint p : dto.getRevenueTimeline()) {
             Row d = sheet.createRow(row++);
@@ -485,7 +485,7 @@ public class ExcelService {
             d.createCell(2).setCellValue(p.getInvoiceCount());
         }
         if (row > headerRow + 1) {
-            createLineChart(sheet, "Doanh thu theo kỳ", headerRow, row - 1, 0, 1, -1, 4, 10, 14, 28);
+            createLineChart(sheet, AppMessages.text("ui.excel.revenue.by"), headerRow, row - 1, 0, 1, -1, 4, 10, 14, 28);
         }
         autosize(sheet, 3);
     }
@@ -493,13 +493,13 @@ public class ExcelService {
     private void createCostSheet(XSSFWorkbook workbook, StatisticDTO dto, LocalDate start, LocalDate end,
             String viewByLabel) {
         Sheet sheet = workbook.createSheet("Chi");
-        fillCommonHeader(sheet, "Chi phí", start, end, viewByLabel);
+        fillCommonHeader(sheet, AppMessages.text("ui.statistic.cost"), start, end, viewByLabel);
 
         int headerRow = 5;
         Row h = sheet.createRow(headerRow);
-        h.createCell(0).setCellValue("Kỳ");
-        h.createCell(1).setCellValue("Chi nhập hàng");
-        h.createCell(2).setCellValue("Tổng chi");
+        h.createCell(0).setCellValue(AppMessages.text("ui.excel.message.2"));
+        h.createCell(1).setCellValue(AppMessages.text("ui.statistic.purchase"));
+        h.createCell(2).setCellValue(AppMessages.text("ui.excel.total.3"));
         int row = headerRow + 1;
         for (StatisticDTO.ProfitPoint p : dto.getProfitTimeline()) {
             Row d = sheet.createRow(row++);
@@ -508,7 +508,7 @@ public class ExcelService {
             d.createCell(2).setCellValue(p.getTotalCost().doubleValue());
         }
         if (row > headerRow + 1) {
-            createLineChart(sheet, "Chi phí theo kỳ", headerRow, row - 1, 0, 2, -1, 5, 10, 16, 28);
+            createLineChart(sheet, AppMessages.text("ui.excel.cost.by"), headerRow, row - 1, 0, 2, -1, 5, 10, 16, 28);
         }
         autosize(sheet, 3);
     }
@@ -516,14 +516,14 @@ public class ExcelService {
     private void createProfitSheet(XSSFWorkbook workbook, StatisticDTO dto, LocalDate start, LocalDate end,
             String viewByLabel) {
         Sheet sheet = workbook.createSheet("LoiNhuan");
-        fillCommonHeader(sheet, "Lợi nhuận", start, end, viewByLabel);
+        fillCommonHeader(sheet, AppMessages.text("ui.statistic.profit"), start, end, viewByLabel);
 
         int headerRow = 5;
         Row h = sheet.createRow(headerRow);
-        h.createCell(0).setCellValue("Kỳ");
+        h.createCell(0).setCellValue(AppMessages.text("ui.excel.message.2"));
         h.createCell(1).setCellValue("Doanh thu");
-        h.createCell(2).setCellValue("Tổng chi");
-        h.createCell(3).setCellValue("Lợi nhuận");
+        h.createCell(2).setCellValue(AppMessages.text("ui.excel.total.3"));
+        h.createCell(3).setCellValue(AppMessages.text("ui.statistic.profit"));
         int row = headerRow + 1;
         for (StatisticDTO.ProfitPoint p : dto.getProfitTimeline()) {
             Row d = sheet.createRow(row++);
@@ -533,7 +533,7 @@ public class ExcelService {
             d.createCell(3).setCellValue(p.getProfit().doubleValue());
         }
         if (row > headerRow + 1) {
-            createLineChart(sheet, "Lợi nhuận theo kỳ", headerRow, row - 1, 0, 3, -1, 5, 10, 16, 28);
+            createLineChart(sheet, AppMessages.text("ui.excel.profit.by"), headerRow, row - 1, 0, 3, -1, 5, 10, 16, 28);
         }
         autosize(sheet, 4);
     }
@@ -541,14 +541,14 @@ public class ExcelService {
     private void createSalesSheet(XSSFWorkbook workbook, StatisticDTO dto, LocalDate start, LocalDate end,
             String viewByLabel) {
         Sheet sheet = workbook.createSheet("DoanhSo");
-        fillCommonHeader(sheet, "Doanh số", start, end, viewByLabel);
+        fillCommonHeader(sheet, AppMessages.text("ui.excel.number.2"), start, end, viewByLabel);
 
         int headerRow = 5;
         Row h = sheet.createRow(headerRow);
-        h.createCell(0).setCellValue("Mã sản phẩm");
-        h.createCell(1).setCellValue("Tên sản phẩm");
-        h.createCell(2).setCellValue("Danh mục");
-        h.createCell(3).setCellValue("Số lượng bán");
+        h.createCell(0).setCellValue(AppMessages.text("ui.excel.code.product"));
+        h.createCell(1).setCellValue(AppMessages.text("ui.excel.name.product.2"));
+        h.createCell(2).setCellValue(AppMessages.text("ui.excel.message"));
+        h.createCell(3).setCellValue(AppMessages.text("ui.statistic.quantity.2"));
         int row = headerRow + 1;
         for (StatisticDTO.ProductRevenue p : dto.getProductRevenues()) {
             Row d = sheet.createRow(row++);
@@ -558,7 +558,7 @@ public class ExcelService {
             d.createCell(3).setCellValue(p.getTotalQuantity());
         }
         if (row > headerRow + 1) {
-            createBarChart(sheet, "Top sản phẩm theo số lượng", headerRow, row - 1, 1, 3, 6, 10, 18, 30);
+            createBarChart(sheet, AppMessages.text("ui.excel.product.by.quantity"), headerRow, row - 1, 1, 3, 6, 10, 18, 30);
         }
         autosize(sheet, 4);
     }
@@ -566,23 +566,23 @@ public class ExcelService {
     private void createReportSheet(XSSFWorkbook workbook, StatisticDTO dto, LocalDate start, LocalDate end,
             String viewByLabel) {
         Sheet sheet = workbook.createSheet("BaoCao");
-        fillCommonHeader(sheet, "Báo cáo tổng hợp", start, end, viewByLabel);
+        fillCommonHeader(sheet, AppMessages.text("ui.excel.total"), start, end, viewByLabel);
 
         Row header = sheet.createRow(5);
-        header.createCell(0).setCellValue("Chỉ số");
-        header.createCell(1).setCellValue("Giá trị");
+        header.createCell(0).setCellValue(AppMessages.text("ui.excel.number"));
+        header.createCell(1).setCellValue(AppMessages.text("ui.excel.price"));
         String profitRate = dto.getTotalRevenue().compareTo(BigDecimal.ZERO) == 0
                 ? "0%"
                 : dto.getProfit()
                         .multiply(BigDecimal.valueOf(100))
                         .divide(dto.getTotalRevenue(), 1, RoundingMode.HALF_UP) + "%";
         String[][] rows = new String[][] {
-                { "Tổng doanh thu", ValidationUtils.getInstance().formatCurrency(dto.getTotalRevenue()) },
-                { "Tổng chi phí", ValidationUtils.getInstance().formatCurrency(dto.getTotalCost()) },
-                { "Lợi nhuận", ValidationUtils.getInstance().formatCurrency(dto.getProfit()) },
-                { "Tỷ lệ lợi nhuận", profitRate },
-                { "Tổng hóa đơn", String.valueOf(dto.getTotalInvoiceCount()) },
-                { "Số loại sản phẩm có doanh số", String.valueOf(dto.getProductRevenues().size()) }
+                { AppMessages.text("ui.excel.total.revenue"), ValidationUtils.getInstance().formatCurrency(dto.getTotalRevenue()) },
+                { AppMessages.text("ui.excel.total.cost"), ValidationUtils.getInstance().formatCurrency(dto.getTotalCost()) },
+                { AppMessages.text("ui.statistic.profit"), ValidationUtils.getInstance().formatCurrency(dto.getProfit()) },
+                { AppMessages.text("ui.excel.profit"), profitRate },
+                { AppMessages.text("ui.excel.total.invoice"), String.valueOf(dto.getTotalInvoiceCount()) },
+                { AppMessages.text("ui.excel.number.type.product.yes.number"), String.valueOf(dto.getProductRevenues().size()) }
         };
         int rowIdx = 6;
         for (String[] item : rows) {
@@ -596,14 +596,14 @@ public class ExcelService {
     private void fillCommonHeader(Sheet sheet, String title, LocalDate start, LocalDate end, String viewByLabel) {
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd-MM-yyyy");
         Row titleRow = sheet.createRow(0);
-        titleRow.createCell(0).setCellValue("Báo cáo thống kê - " + title);
+        titleRow.createCell(0).setCellValue(AppMessages.text("ui.excel.statistics") + title);
         Row periodRow = sheet.createRow(1);
-        periodRow.createCell(0).setCellValue("Kỳ lọc: " + start.format(fmt) + " - " + end.format(fmt));
+        periodRow.createCell(0).setCellValue(AppMessages.text("ui.excel.filter") + start.format(fmt) + " - " + end.format(fmt));
         Row viewRow = sheet.createRow(2);
         viewRow.createCell(0).setCellValue("Xem theo: " + viewByLabel);
         Row exportAtRow = sheet.createRow(3);
         exportAtRow.createCell(0).setCellValue(
-                "Thời gian xuất: " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss")));
+                AppMessages.text("ui.excel.export") + LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss")));
     }
 
     private void createLineChart(Sheet sheet, String title, int headerRow, int lastDataRow, int categoryCol,
@@ -705,22 +705,22 @@ public class ExcelService {
                     // Column 1: Quantity
                     int quantity = (int) getCellNumericValue(row, 1);
                     if (quantity <= 0)
-                        throw new Exception("Số lượng phải > 0");
+                        throw new Exception(AppMessages.text("ui.excel.quantity.0"));
 
                     // Column 2: ImportPrice
                     BigDecimal importPrice = BigDecimal.valueOf(getCellNumericValue(row, 2));
                     if (importPrice.compareTo(BigDecimal.ZERO) <= 0)
-                        throw new Exception("Giá nhập phải > 0");
+                        throw new Exception(AppMessages.text("ui.excel.purchase.price.0"));
 
                     // Column 3: ProfitPercent
                     BigDecimal profitPercent = BigDecimal.valueOf(getCellNumericValue(row, 3));
                     if (profitPercent.compareTo(BigDecimal.ZERO) < 0)
-                        throw new Exception("Tỷ lệ lợi nhuận không nên < 0");
+                        throw new Exception(AppMessages.text("ui.excel.profit.no.0"));
 
                     // Get product name from database
                     ProductDTO product = productService.getById(productId);
                     if (product == null)
-                        throw new Exception("Sản phẩm '" + productId + "' không tồn tại");
+                        throw new Exception(AppMessages.text("ui.excel.product") + productId + AppMessages.text("ui.excel.no.load"));
 
                     // Create TempDetailImportDTO
                     com.legoshop.dto.TempDetailImportDTO detail = new com.legoshop.dto.TempDetailImportDTO();
@@ -773,17 +773,17 @@ public class ExcelService {
     private double getCellNumericValue(Row row, int cellIndex) throws Exception {
         Cell cell = row.getCell(cellIndex);
         if (cell == null)
-            throw new Exception("Giá trị rỗng");
+            throw new Exception(AppMessages.text("ui.excel.price.empty"));
         if (cell.getCellType() == CellType.NUMERIC) {
             return cell.getNumericCellValue();
         } else if (cell.getCellType() == CellType.STRING) {
             try {
                 return Double.parseDouble(cell.getStringCellValue());
             } catch (NumberFormatException e) {
-                throw new Exception("Giá trị không phải số");
+                throw new Exception(AppMessages.text("ui.excel.price.no.number"));
             }
         }
-        throw new Exception("Định dạng giá trị không hợp lệ");
+        throw new Exception(AppMessages.text("ui.excel.format.price.invalid"));
     }
 
 }

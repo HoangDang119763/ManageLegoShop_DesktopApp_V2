@@ -1,5 +1,7 @@
 package com.legoshop.ui.component;
 
+import com.legoshop.util.AppMessages;
+
 import com.legoshop.service.ProductService;
 import com.legoshop.dto.ProductDTO;
 import javafx.collections.ObservableList;
@@ -62,9 +64,9 @@ public class EventForImportAndSell {
         imageView.setFitHeight(134);
         imageView.setPreserveRatio(true);
         // Labels
-        Label nameLabel = new Label("Name :");
-        Label quantityLabel = new Label("Quantity :");
-        Label priceLabel = new Label("Price :");
+        Label nameLabel = new Label(AppMessages.text("ui.eventforimportandsell.name"));
+        Label quantityLabel = new Label(AppMessages.text("ui.eventforimportandsell.message.2"));
+        Label priceLabel = new Label(AppMessages.text("ui.eventforimportandsell.message"));
 
         Label nameValue = new Label(name);
         Label quantityValue = new Label(String.valueOf(quantity));

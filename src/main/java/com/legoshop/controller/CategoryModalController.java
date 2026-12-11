@@ -95,13 +95,13 @@ public class CategoryModalController implements ModalController {
         typeModal = type;
 
         if (typeModal == 0) {
-            modalName.setText("Thêm thể loại mới");
+            modalName.setText(AppMessages.text("ui.categorymodal.add.category.new"));
             txtCategoryId.setText(String.valueOf(categoryBus.nextId()));
             UiUtils.gI().setVisibleItem(containerMetadata);
         } else {
             if (category == null)
                 handleClose();
-            modalName.setText("Sửa thể loại");
+            modalName.setText(AppMessages.text("ui.category.edit.category"));
         }
     }
 
@@ -143,7 +143,7 @@ public class CategoryModalController implements ModalController {
 
         // 1. Kiểm tra trống
         if (name.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("category-modal-controller.ten-the-loai-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("category-modal-controller.name.required"), AppMessages.DIALOG_TITLE);
             clearAndFocus(txtCategoryName);
             return false;
         }
@@ -151,7 +151,7 @@ public class CategoryModalController implements ModalController {
         // 2. Kiểm tra độ dài và định dạng (Sử dụng trực tiếp chuỗi mô tả lỗi)
         if (!validator.validateVietnameseText100(name)) {
             NotificationUtils.showErrorAlert(
-                    AppMessages.text("category-modal-controller.ten-the-loai-khong-hop-le-toi-da"),
+                    AppMessages.text("category-modal-controller.name.invalid"),
                     AppMessages.DIALOG_TITLE);
             clearAndFocus(txtCategoryName);
             return false;

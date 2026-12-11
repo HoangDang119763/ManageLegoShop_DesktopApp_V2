@@ -49,9 +49,9 @@ public class RoleModalController {
         }
         typeModal = type;
         if (typeModal == 0) {
-            modalName.setText("Thêm vai trò");
+            modalName.setText(AppMessages.text("ui.rolemodal.add.role"));
         } else {
-            modalName.setText("Sửa vai trò");
+            modalName.setText(AppMessages.text("ui.rolemodal.edit.role"));
             if (role != null) {
                 bindRoleToForm();
             }
@@ -78,12 +78,12 @@ public class RoleModalController {
         ValidationUtils validator = ValidationUtils.getInstance();
 
         if (roleName.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("role-modal-controller.ten-vai-tro-khong-duoc-de-trong"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("role-modal-controller.name.required"), AppMessages.text("dialog.title"));
             txtRoleName.requestFocus();
             isValid = false;
         } else if (!validator.validateVietnameseText50(roleName)) {
             NotificationUtils.showErrorAlert(
-                    AppMessages.text("role-modal-controller.ten-vai-tro-khong-hop-le-toi-da"),
+                    AppMessages.text("role-modal-controller.name.invalid"),
                     AppMessages.text("dialog.title"));
             txtRoleName.requestFocus();
             isValid = false;
@@ -91,7 +91,7 @@ public class RoleModalController {
 
         if (isValid && !description.isEmpty() && !validator.validateVietnameseText255(description)) {
             NotificationUtils.showErrorAlert(
-                    AppMessages.text("role-modal-controller.mo-ta-khong-hop-le-toi-da-255"),
+                    AppMessages.text("role-modal-controller.description.invalid"),
                     AppMessages.text("dialog.title"));
             txtDescription.requestFocus();
             isValid = false;

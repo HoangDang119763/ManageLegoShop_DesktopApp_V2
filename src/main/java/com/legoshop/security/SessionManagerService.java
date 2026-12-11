@@ -119,7 +119,7 @@ public class SessionManagerService {
 
     private void returnToLogin(String message) {
         List<Window> previousWindows = new ArrayList<>(Window.getWindows());
-        Stage login = UiUtils.gI().openStage1("/GUI/LoginUI.fxml", "Đăng nhập hệ thống");
+        Stage login = UiUtils.gI().openStage1("/GUI/LoginUI.fxml", AppMessages.text("ui.sessionmanager.login"));
         for (Window window : previousWindows) {
             if (window instanceof Stage stage) {
                 stage.close();

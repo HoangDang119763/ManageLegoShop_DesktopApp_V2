@@ -1,5 +1,7 @@
 package com.legoshop.ui.notification;
 
+import com.legoshop.util.AppMessages;
+
 import java.util.Optional;
 
 import javafx.animation.FadeTransition;
@@ -77,7 +79,7 @@ public class NotificationUtils {
 
     public static boolean showConfirmAlert(String message) {
             Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-            alert.setTitle("Xác nhận thao tác");
+            alert.setTitle(AppMessages.text("ui.notificationutils.confirm"));
             alert.setHeaderText(null); // Để thông báo gọn gàng hơn
             alert.setContentText(message);
 

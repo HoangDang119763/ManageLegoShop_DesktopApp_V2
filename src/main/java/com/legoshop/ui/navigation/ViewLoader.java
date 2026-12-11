@@ -23,7 +23,7 @@ public class ViewLoader {
             throw new IllegalArgumentException("FXML resource not found: " + resourcePath);
         }
 
-        FXMLLoader loader = new FXMLLoader(resource);
+        FXMLLoader loader = new FXMLLoader(resource, com.legoshop.util.AppMessages.bundle());
         loader.setControllerFactory(this::createController);
         return loader;
     }

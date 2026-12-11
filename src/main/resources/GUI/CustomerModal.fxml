@@ -23,7 +23,7 @@
                 <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="modal-header">
                     <children>
                         <FontAwesomeIcon fill="#0D7377" glyphName="USER" size="1.25em" />
-                        <Label fx:id="modalName" styleClass="modal-title" text="Thông tin khách hàng" />
+                        <Label fx:id="modalName" styleClass="modal-title" text="%view.customermodal.information.customer" />
                         <Region HBox.hgrow="ALWAYS" />
                         <Button fx:id="closeBtn" focusTraversable="false" mnemonicParsing="false" styleClass="modal-close-btn">
                             <graphic>
@@ -53,42 +53,42 @@
                             </rowConstraints>
                             <children>
                                 <VBox spacing="5.0">
-                                    <Label styleClass="form-label" text="Mã khách hàng" />
+                                    <Label styleClass="form-label" text="%view.customermodal.code.customer" />
                                     <TextField fx:id="txtCustomerId" editable="false" styleClass="app-input, app-input-readonly" />
                                 </VBox>
                                 <VBox spacing="5.0" GridPane.columnIndex="1">
-                                    <Label styleClass="form-label" text="Trạng thái" />
-                                    <ComboBox fx:id="cbSelectStatus" maxWidth="1.7976931348623157E308" promptText="Chọn trạng thái" styleClass="app-combo" />
+                                    <Label styleClass="form-label" text="%view.customermodal.status" />
+                                    <ComboBox fx:id="cbSelectStatus" maxWidth="1.7976931348623157E308" promptText="%view.customermodal.select.status" styleClass="app-combo" />
                                 </VBox>
 
                                 <VBox spacing="5.0" GridPane.rowIndex="1">
-                                    <Label styleClass="form-label" text="Họ đệm *" />
-                                    <TextField fx:id="txtFirstName" promptText="Ví dụ: Nguyễn Văn" styleClass="app-input" />
+                                    <Label styleClass="form-label" text="%view.customermodal.middle.name" />
+                                    <TextField fx:id="txtFirstName" promptText="%view.customermodal.label.4" styleClass="app-input" />
                                 </VBox>
                                 <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                                    <Label styleClass="form-label" text="Tên *" />
-                                    <TextField fx:id="txtLastName" promptText="Ví dụ: An" styleClass="app-input" />
+                                    <Label styleClass="form-label" text="%view.customermodal.name" />
+                                    <TextField fx:id="txtLastName" promptText="%view.customermodal.label.3" styleClass="app-input" />
                                 </VBox>
 
                                 <VBox spacing="5.0" GridPane.rowIndex="2">
-                                    <Label styleClass="form-label" text="Ngày sinh" />
-                                    <DatePicker fx:id="dateOfBirth" maxWidth="1.7976931348623157E308" promptText="dd/mm/yyyy" styleClass="app-date-picker" />
+                                    <Label styleClass="form-label" text="%view.customermodal.birth.date" />
+                                    <DatePicker fx:id="dateOfBirth" maxWidth="1.7976931348623157E308" promptText="%view.customermodal.label.2" styleClass="app-date-picker" />
                                 </VBox>
                                 <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
-                                    <Label styleClass="form-label" text="Số điện thoại *" />
-                                    <TextField fx:id="txtPhone" promptText="090x..." styleClass="app-input" />
+                                    <Label styleClass="form-label" text="%view.customermodal.phone" />
+                                    <TextField fx:id="txtPhone" promptText="%view.customermodal.label" styleClass="app-input" />
                                 </VBox>
 
                                 <VBox spacing="5.0" GridPane.columnSpan="2" GridPane.rowIndex="3">
-                                    <Label styleClass="form-label" text="Địa chỉ" />
-                                    <TextField fx:id="txtAddress" promptText="Số nhà, tên đường, phường/xã..." styleClass="app-input" />
+                                    <Label styleClass="form-label" text="%view.customermodal.address" />
+                                    <TextField fx:id="txtAddress" promptText="%view.customermodal.number.name" styleClass="app-input" />
                                 </VBox>
                             </children>
                         </GridPane>
 
                         <HBox fx:id="updatedAt" alignment="CENTER_LEFT" spacing="8.0" styleClass="metadata-card">
                             <children>
-                                <Label styleClass="metadata-label" text="Cập nhật lần cuối:" />
+                                <Label styleClass="metadata-label" text="%view.customermodal.update.last" />
                                 <TextField fx:id="txtUpdatedAt" editable="false" prefWidth="200.0" styleClass="metadata-value" />
                             </children>
                         </HBox>
@@ -99,7 +99,7 @@
             <bottom>
                 <HBox alignment="CENTER_RIGHT" spacing="10.0" styleClass="modal-footer">
                     <children>
-                        <Button fx:id="saveBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="Lưu dữ liệu">
+                        <Button fx:id="saveBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="%view.customermodal.save.data">
                             <graphic>
                                 <FontAwesomeIcon glyphName="SAVE" size="1.05em" styleClass="btn-icon" />
                             </graphic>

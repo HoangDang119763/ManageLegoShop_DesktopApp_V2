@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class RolePermissionRepository extends BaseRepository<RolePermissionDTO, Integer> {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(RolePermissionRepository.class);
     private static final RolePermissionRepository INSTANCE = new RolePermissionRepository();
 
     private RolePermissionRepository() {
@@ -52,7 +53,7 @@ public class RolePermissionRepository extends BaseRepository<RolePermissionDTO, 
             ps.executeUpdate();
             return true;
         } catch (SQLException e) {
-            e.printStackTrace();
+            log.error("Operation failed", e);
             return false;
         }
     }
@@ -65,7 +66,7 @@ public class RolePermissionRepository extends BaseRepository<RolePermissionDTO, 
             ps.setInt(2, permissionId);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
+            log.error("Operation failed", e);
             return false;
         }
     }
@@ -102,7 +103,7 @@ public class RolePermissionRepository extends BaseRepository<RolePermissionDTO, 
                 throw e;
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            log.error("Operation failed", e);
             return false;
         }
     }
@@ -119,7 +120,7 @@ public class RolePermissionRepository extends BaseRepository<RolePermissionDTO, 
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            log.error("Operation failed", e);
         }
         return list;
     }
@@ -135,7 +136,7 @@ public class RolePermissionRepository extends BaseRepository<RolePermissionDTO, 
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            log.error("Operation failed", e);
         }
         return 0;
     }

@@ -34,6 +34,7 @@ import java.util.*;
 
 @Slf4j
 public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(EmployeeService.class);
     private static final EmployeeService INSTANCE = new EmployeeService();
 
     private EmployeeService() {
@@ -190,7 +191,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
                 try {
                     conn.rollback();
                 } catch (SQLException ex) {
-                    ex.printStackTrace();
+                    log.error("Operation failed", ex);
                 }
             }
 
@@ -208,7 +209,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
                 try {
                     conn.close();
                 } catch (SQLException e) {
-                    e.printStackTrace();
+                    log.error("Operation failed", e);
                 }
             }
         }
@@ -269,17 +270,29 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
 
     public BUSResult filterEmployeesPagedForManageDisplay(String keyword, int pos, int statusFilter,
             int pageIndex, int pageSize) {
+        return filterEmployeesPagedForManageDisplay(keyword, pos, statusFilter, -1, -1, "", null, null,
+                pageIndex, pageSize);
+    }
+
+    public BUSResult filterEmployeesPagedForManageDisplay(String keyword, int pos, int statusFilter,
+            int departmentId, int filterRoleId, String gender,
+            java.math.BigDecimal minSalary, java.math.BigDecimal maxSalary,
+            int pageIndex, int pageSize) {
         String cleanKeyword = (keyword == null) ? "" : keyword.trim().toLowerCase();
         int finalPos = (pos <= 0) ? -1 : pos;
         int finalStatusId = (statusFilter <= 0) ? -1 : statusFilter;
+        int finalDeptId = (departmentId <= 0) ? -1 : departmentId;
+        int finalRoleId = (filterRoleId <= 0) ? -1 : filterRoleId;
+        String cleanGender = (gender == null) ? "" : gender.trim();
         int finalPageIndex = Math.max(0, pageIndex);
         int finalPageSize = (pageSize <= 0) ? DEFAULT_PAGE_SIZE : pageSize;
         int roleId = SessionManagerService.getInstance().employeeRoleId();
         int employeeId = SessionManagerService.getInstance().employeeLoginId();
         // Gọi DAL với JOIN để lấy dữ liệu hoàn chỉnh
         PagedResponse<EmployeeDisplayDTO> pagedData = EmployeeRepository.getInstance()
-                .filterEmployeesPagedForManageDisplay(cleanKeyword, finalPos, finalStatusId, finalPageIndex,
-                        finalPageSize, employeeId, roleId);
+                .filterEmployeesPagedForManageDisplay(cleanKeyword, finalPos, finalStatusId,
+                        finalDeptId, finalRoleId, cleanGender, minSalary, maxSalary,
+                        finalPageIndex, finalPageSize, employeeId, roleId);
 
         return new BUSResult(BUSOperationResult.SUCCESS, null, pagedData);
     }
@@ -433,7 +446,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
             } catch (Exception e) {
                 conn.rollback();
                 System.err.println("Lỗi Transaction: " + e.getMessage());
-                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("employee-service.cap-nhat-that-bai") + e.getMessage());
+                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("employee-service.update.failed") + e.getMessage());
             }
         } catch (Exception e) {
             System.err.println("Lỗi kết nối DB: " + e.getMessage());
@@ -535,7 +548,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
         // Validate role exists
         RoleDTO role = RoleService.getInstance().getById(roleId);
         if (role == null) {
-            return new BUSResult(BUSOperationResult.INVALID_DATA, AppMessages.text("employee-service.vai-tro-khong-ton-tai"));
+            return new BUSResult(BUSOperationResult.INVALID_DATA, AppMessages.text("employee-service.role.not-found"));
         }
 
         // 2. Kiểm tra Account có tồn tại
@@ -570,7 +583,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
                 AccountService.getInstance().forceLogoutAndSecurityUpdate(conn, accId, isLockedStatus);
 
                 conn.commit();
-                return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("employee-service.cap-nhat-vai-tro-va-trang-thai-tai"));
+                return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("employee-service.account-role-status.update.success"));
             } catch (Exception e) {
                 conn.rollback();
                 throw e;
@@ -777,21 +790,21 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
 
             // Check 1: Validate username (required)
             if (item.getUsername() == null || item.getUsername().trim().isEmpty()) {
-                errorMessages.append("Tài khoản (username) bị trống. ");
+                errorMessages.append(AppMessages.text("ui.employee.account.username.in"));
             } else {
                 String usernameLower = item.getUsername().trim().toLowerCase(java.util.Locale.ROOT);
 
                 // Check if username already exists in DB
                 if (existingUsernames.contains(usernameLower)) {
-                    errorMessages.append("Tài khoản '").append(item.getUsername())
-                            .append("' đã tồn tại trong hệ thống. ");
+                    errorMessages.append(AppMessages.text("ui.employee.account")).append(item.getUsername())
+                            .append(AppMessages.text("ui.employee.completed.load.in"));
                 }
 
                 // Check if username is duplicate within Excel
                 if (usernameMap.containsKey(usernameLower)) {
                     int firstRow = usernameMap.get(usernameLower);
-                    errorMessages.append("Tài khoản '").append(item.getUsername())
-                            .append("' bị trùng lặp (cũng xuất hiện ở dòng ").append(firstRow).append("). ");
+                    errorMessages.append(AppMessages.text("ui.employee.account")).append(item.getUsername())
+                            .append(AppMessages.text("ui.employee.duplicate.export.row")).append(firstRow).append("). ");
                 } else {
                     usernameMap.put(usernameLower, item.getRowNumber());
                 }
@@ -799,7 +812,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
 
             // Check 2: Validate email (required)
             if (item.getEmail() == null || item.getEmail().trim().isEmpty()) {
-                errorMessages.append("Email bị trống. ");
+                errorMessages.append(AppMessages.text("ui.employee.email.in"));
             } else {
                 String emailLower = item.getEmail().toLowerCase();
 
@@ -807,7 +820,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
                 if (emailMap.containsKey(emailLower)) {
                     int firstRow = emailMap.get(emailLower);
                     errorMessages.append("Email '").append(item.getEmail())
-                            .append("' bị trùng lặp (cũng xuất hiện ở dòng ").append(firstRow).append("). ");
+                            .append(AppMessages.text("ui.employee.duplicate.export.row")).append(firstRow).append("). ");
                 } else {
                     emailMap.put(emailLower, item.getRowNumber());
                 }
@@ -815,24 +828,24 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
 
             // Check 3: Other required fields
             if (item.getFirstName() == null || item.getFirstName().trim().isEmpty()) {
-                errorMessages.append("Họ đệm bị trống. ");
+                errorMessages.append(AppMessages.text("ui.employee.middle.name.in"));
             }
             if (item.getLastName() == null || item.getLastName().trim().isEmpty()) {
-                errorMessages.append("Tên bị trống. ");
+                errorMessages.append(AppMessages.text("ui.employee.name.in"));
             }
             if (item.getDepartmentId() == null || item.getDepartmentId() <= 0) {
-                errorMessages.append("Mã phòng ban không hợp lệ. ");
+                errorMessages.append(AppMessages.text("ui.employee.code.department.invalid"));
             }
             if (item.getPositionId() == null || item.getPositionId() <= 0) {
-                errorMessages.append("Mã vị trí không hợp lệ. ");
+                errorMessages.append(AppMessages.text("ui.employee.code.invalid"));
             }
 
             // Check 4: Validate roleId (required)
             if (item.getRoleId() == null || item.getRoleId() <= 0) {
-                errorMessages.append("Mã vai trò (roleId) không hợp lệ. ");
+                errorMessages.append(AppMessages.text("ui.employee.code.role.invalid"));
             } else if (!existingRoleIds.contains(item.getRoleId())) {
-                errorMessages.append("Mã vai trò '").append(item.getRoleId())
-                        .append("' không tồn tại trong hệ thống. ");
+                errorMessages.append(AppMessages.text("ui.employee.code.role")).append(item.getRoleId())
+                        .append(AppMessages.text("ui.employee.no.load.in"));
             }
 
             // Set validation status
@@ -886,8 +899,8 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
             Set<String> acceptedUsernames = new HashSet<>();
             for (ImportEmployeeExcelDTO importDTO : importDataList) {
                 if (!importDTO.isValid()) {
-                    errorMessages.append("Dòng ").append(importDTO.getRowNumber())
-                            .append(": Dữ liệu không hợp lệ. ");
+                    errorMessages.append(AppMessages.text("ui.customerworkbook.row")).append(importDTO.getRowNumber())
+                            .append(AppMessages.text("ui.employee.data.invalid"));
                     continue;
                 }
 
@@ -906,8 +919,8 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
                     employeeDTO.setStatusId(employeeActiveStatusId);
                     // Validate employee data
                     if (!isValidEmployeeInputForInsert(employeeDTO)) {
-                        errorMessages.append("Dòng ").append(importDTO.getRowNumber())
-                                .append(": Dữ liệu nhân viên không hợp lệ. ");
+                        errorMessages.append(AppMessages.text("ui.customerworkbook.row")).append(importDTO.getRowNumber())
+                                .append(AppMessages.text("ui.employee.data.employee.invalid"));
                         continue;
                     }
 
@@ -917,7 +930,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
 
                     int roleId = importDTO.getRoleId();
                     if (roleId == 1 && SessionManagerService.getInstance().employeeRoleId() != 1) {
-                        errorMessages.append("Dòng ").append(importDTO.getRowNumber())
+                        errorMessages.append(AppMessages.text("ui.customerworkbook.row")).append(importDTO.getRowNumber())
                                 .append(": ").append(AppMessages.UNAUTHORIZED).append("\n");
                         continue;
                     }
@@ -927,8 +940,8 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
                     // Check if account username already exists
                     String username = accountDTO.getUsername().trim().toLowerCase(java.util.Locale.ROOT);
                     if (existingUsernames.contains(username) || !acceptedUsernames.add(username)) {
-                        errorMessages.append("Dòng ").append(importDTO.getRowNumber())
-                                .append(": Tên đăng nhập đã tồn tại. ");
+                        errorMessages.append(AppMessages.text("ui.customerworkbook.row")).append(importDTO.getRowNumber())
+                                .append(AppMessages.text("ui.employee.username.completed.load"));
                         continue;
                     }
 
@@ -939,7 +952,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
                     employeesToInsert.add(employeeDTO);
 
                 } catch (Exception e) {
-                    errorMessages.append("Dòng ").append(importDTO.getRowNumber())
+                    errorMessages.append(AppMessages.text("ui.customerworkbook.row")).append(importDTO.getRowNumber())
                             .append(": ").append(e.getMessage()).append(" ");
                 }
             }
@@ -947,7 +960,7 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
             // ========== STEP 2: IF VALIDATION ERRORS ONLY, RETURN EARLY ==========
             if (accountsToInsert.isEmpty()) {
                 return new BUSResult(BUSOperationResult.FAIL,
-                        AppMessages.text("employee-service.import-that-bai-khong-co-du-lieu-hop") + errorMessages.toString());
+                        AppMessages.text("employee-service.import.no-valid-data") + errorMessages.toString());
             }
 
             // ========== STEP 3: INSERT ALL AT ONCE ==========
@@ -961,20 +974,20 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
 
                 if (successCount > 0) {
                     conn.commit();
-                    String message = AppMessages.text("employee-service.import-thanh-cong") + successCount + "/" + importDataList.size() + " nhân viên";
+                    String message = AppMessages.text("employee-service.import.success") + successCount + "/" + importDataList.size() + AppMessages.text("ui.employee.employee");
                     if (errorMessages.length() > 0) {
-                        message += "\n\nLỗi:\n" + errorMessages.toString();
+                        message += AppMessages.text("ui.employee.error") + errorMessages.toString();
                     }
                     finalResult = new BUSResult(BUSOperationResult.SUCCESS, message);
                 } else {
                     conn.rollback();
                     finalResult = new BUSResult(BUSOperationResult.FAIL,
-                            AppMessages.text("employee-service.import-that-bai-loi") + errorMessages.toString());
+                            AppMessages.text("employee-service.import.failed") + errorMessages.toString());
                 }
 
             } catch (Exception e) {
                 conn.rollback();
-                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("employee-service.loi-batch-insert") + e.getMessage());
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("employee-service.batch-insert.failed") + e.getMessage());
             }
 
         } catch (Exception e) {
@@ -983,17 +996,17 @@ public class EmployeeService extends BaseService<EmployeeDTO, Integer> {
                 try {
                     conn.rollback();
                 } catch (SQLException ex) {
-                    ex.printStackTrace();
+                    log.error("Operation failed", ex);
                 }
             }
-            finalResult = new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.text("employee-service.loi-import") + e.getMessage());
+            finalResult = new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.text("employee-service.import.error") + e.getMessage());
         } finally {
             if (conn != null) {
                 try {
                     conn.setAutoCommit(true);
                     conn.close();
                 } catch (SQLException e) {
-                    e.printStackTrace();
+                    log.error("Operation failed", e);
                 }
             }
         }

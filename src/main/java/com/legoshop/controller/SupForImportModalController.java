@@ -15,6 +15,7 @@ import com.legoshop.ui.UiUtils;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -38,6 +39,10 @@ public class SupForImportModalController implements ModalController {
     // Search & Filter
     @FXML
     private TextField txtSearchSupplier;
+    @FXML
+    private TextField txtAddressFilter;
+    @FXML
+    private ComboBox<String> cbSortFilter;
     @FXML
     private Button btnRefreshFilter;
     @FXML
@@ -65,6 +70,7 @@ public class SupForImportModalController implements ModalController {
     @Getter
     private SupplierForImportDTO selectedSupplier = null;
     private SessionManagerService session;
+    private boolean isResetting = false;
 
     // ==================== LIFECYCLE ====================
     @FXML
@@ -73,13 +79,21 @@ public class SupForImportModalController implements ModalController {
         session = SessionManagerService.getInstance();
         // Setup table columns
         setupTableColumns();
+        loadFilterCombos();
 
         // Setup listeners
         setupListeners();
         hideButtonWithoutPermission();
 
-        // DO NOT load initial data - use lazy loading (only load when user searches)
-        // Ngăn tải dữ liệu ngay khi mở modal - chỉ tải khi người dùng tìm kiếm
+        // Auto-load active suppliers on open
+        javafx.application.Platform.runLater(this::handleSearch);
+    }
+
+    private void loadFilterCombos() {
+        if (cbSortFilter != null) {
+            cbSortFilter.getItems().setAll("Mặc định", "Tên A → Z", "Tên Z → A");
+            cbSortFilter.getSelectionModel().selectFirst();
+        }
     }
 
     public void hideButtonWithoutPermission() {
@@ -108,6 +122,19 @@ public class SupForImportModalController implements ModalController {
     private void setupListeners() {
         // Search input - real-time filtering without pagination
         txtSearchSupplier.setOnAction(e -> handleSearch());
+        UiUtils.gI().applySearchDebounce(txtSearchSupplier, 400, () -> {
+            if (!isResetting) handleSearch();
+        });
+        if (txtAddressFilter != null) {
+            UiUtils.gI().applySearchDebounce(txtAddressFilter, 400, () -> {
+                if (!isResetting) handleSearch();
+            });
+        }
+        if (cbSortFilter != null) {
+            cbSortFilter.setOnAction(e -> {
+                if (!isResetting) handleSearch();
+            });
+        }
 
         // Refresh filter button - clear search and reset table
         btnRefreshFilter.setOnAction(e -> handleRefreshFilter());
@@ -128,13 +155,34 @@ public class SupForImportModalController implements ModalController {
      */
     private void handleSearch() {
         String keyword = txtSearchSupplier.getText().trim();
+        String addrKw = (txtAddressFilter == null || txtAddressFilter.getText() == null)
+                ? "" : txtAddressFilter.getText().trim().toLowerCase(java.util.Locale.ROOT);
+        String sortMode = (cbSortFilter == null || cbSortFilter.getValue() == null)
+                ? "Mặc định" : cbSortFilter.getValue();
 
         TaskUtil.executeSecure(loadingOverlay, PermissionKey.SUPPLIER_LIST_VIEW,
                 () -> supplierService.filterSuppliersByKeywordForImport(keyword),
                 result -> {
                     if (result.isSuccess()) {
                         ArrayList<SupplierForImportDTO> res = result.getData();
-                        tblSupplier.setItems(FXCollections.observableArrayList(res));
+                        java.util.List<SupplierForImportDTO> filtered = new ArrayList<>();
+                        if (res != null) {
+                            for (SupplierForImportDTO s : res) {
+                                if (!addrKw.isEmpty()) {
+                                    String addr = s.getAddress() != null ? s.getAddress().toLowerCase(java.util.Locale.ROOT) : "";
+                                    if (!addr.contains(addrKw)) {
+                                        continue;
+                                    }
+                                }
+                                filtered.add(s);
+                            }
+                        }
+                        if ("Tên A → Z".equals(sortMode)) {
+                            filtered.sort((a, b) -> String.valueOf(a.getName()).compareToIgnoreCase(String.valueOf(b.getName())));
+                        } else if ("Tên Z → A".equals(sortMode)) {
+                            filtered.sort((a, b) -> String.valueOf(b.getName()).compareToIgnoreCase(String.valueOf(a.getName())));
+                        }
+                        tblSupplier.setItems(FXCollections.observableArrayList(filtered));
                         tblSupplier.getSelectionModel().clearSelection();
                     }
 
@@ -147,9 +195,12 @@ public class SupForImportModalController implements ModalController {
      * Làm mới bộ lọc - xóa ô tìm kiếm và đặt lại bảng
      */
     private void handleRefreshFilter() {
+        isResetting = true;
         txtSearchSupplier.clear();
-        tblSupplier.setItems(FXCollections.observableArrayList());
-        tblSupplier.getSelectionModel().clearSelection();
+        if (txtAddressFilter != null) txtAddressFilter.clear();
+        if (cbSortFilter != null) cbSortFilter.getSelectionModel().selectFirst();
+        javafx.application.Platform.runLater(() -> isResetting = false);
+        handleSearch();
         Stage currentStage = (Stage) btnRefreshFilter.getScene().getWindow();
         NotificationUtils.showToast(currentStage, AppMessages.GENERAL_REFRESH_SUCCESS);
     }
@@ -177,7 +228,7 @@ public class SupForImportModalController implements ModalController {
     private void handleAddSupplier() {
         SupplierModalController modalController = new ModalBuilder<SupplierModalController>(
                 "/GUI/SupplierModal.fxml", SupplierModalController.class)
-                .setTitle("Thêm nhà cung cấp")
+                .setTitle(AppMessages.text("ui.supforimportmodal.add.supplier"))
                 .modeAdd()
                 .open();
 

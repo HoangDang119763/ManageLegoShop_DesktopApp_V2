@@ -57,6 +57,9 @@ public final class TaskUtil {
                 sessions.forceLogout(submittedSession, result.getMessage());
                 return;
             }
+            if (result == null || result.getCode() == BUSOperationResult.DB_ERROR) {
+                log.warn("Secured operation returned a database failure: {}", key);
+            }
             deliver(result, onSuccess, onError);
         }, error -> {
             if (sessions.currentSession() == submittedSession) {
@@ -106,7 +109,8 @@ public final class TaskUtil {
         taskRunner.submit(work,
                 result -> finish(overlay, started, onFinished, () -> onSuccess.accept(result)),
                 error -> {
-                    log.error("Background task failed", error);
+                    log.error("Background task failed after {} ms",
+                            TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started), error);
                     finish(overlay, started, onFinished, () -> onError.accept(error));
                 });
     }
@@ -142,12 +146,12 @@ public final class TaskUtil {
     }
 
     public static void showFailure(Throwable failure) {
-        String title = "Lỗi hệ thống";
+        String title = AppMessages.text("ui.taskutil.error");
         if (failure instanceof OperationFailure operation) {
             title = switch (operation.code) {
-                case UNAUTHORIZED -> "Không có quyền";
-                case DB_ERROR -> "Lỗi dữ liệu";
-                default -> "Thao tác không thành công";
+                case UNAUTHORIZED -> AppMessages.text("ui.taskutil.none");
+                case DB_ERROR -> AppMessages.text("ui.taskutil.error.data");
+                default -> AppMessages.text("ui.taskutil.no.success");
             };
         }
         NotificationUtils.showErrorAlert(failure.getMessage() == null ? AppMessages.UNKNOWN_ERROR

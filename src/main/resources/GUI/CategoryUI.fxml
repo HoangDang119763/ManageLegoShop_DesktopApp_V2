@@ -7,6 +7,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
@@ -24,22 +25,22 @@
             <children>
                 <PageHeader subtitle="Phân loại và quản lý trạng thái các dòng sản phẩm Lego" title="Quản lý thể loại">
                     <actions>
-                        <Button fx:id="btnCategoryTemplate" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Template">
+                        <Button fx:id="btnCategoryTemplate" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.categoryui.label">
                             <graphic>
                                 <FontAwesomeIcon glyphName="DOWNLOAD" size="1.05em" styleClass="btn-icon" />
                             </graphic>
                         </Button>
-                        <Button fx:id="btnCategoryImport" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Nhập Excel">
+                        <Button fx:id="btnCategoryImport" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.categoryui.import.excel">
                             <graphic>
                                 <FontAwesomeIcon glyphName="UPLOAD" size="1.05em" styleClass="btn-icon" />
                             </graphic>
                         </Button>
-                        <Button fx:id="btnCategoryExport" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Xuất Excel">
+                        <Button fx:id="btnCategoryExport" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.categoryui.export.excel">
                             <graphic>
                                 <FontAwesomeIcon glyphName="FILE_EXCEL_ALT" size="1.05em" styleClass="btn-icon" />
                             </graphic>
                         </Button>
-                        <Button fx:id="addBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="Thêm thể loại">
+                        <Button fx:id="addBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="%view.categoryui.add.category">
                             <graphic>
                                 <FontAwesomeIcon glyphName="PLUS" size="1.05em" styleClass="btn-icon" />
                             </graphic>
@@ -49,23 +50,41 @@
 
                 <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="filter-bar">
                     <children>
-                        <SearchField fx:id="searchField" prefWidth="320.0" promptText="Tìm theo mã, tên thể loại..." />
-                        <FilterPopoverButton text="Bộ lọc">
+                        <SearchField fx:id="searchField" prefWidth="320.0" promptText="%view.categoryui.search.by.code.name.category" />
+                        <FilterPopoverButton popoverWidth="320.0" text="%view.categoryui.filter">
                             <VBox spacing="5.0">
                                 <children>
-                                    <Label styleClass="filter-field-label" text="Tìm kiếm theo" />
+                                    <Label styleClass="filter-field-label" text="%view.categoryui.search.by" />
                                     <ComboBox fx:id="cbSearchBy" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
                                 </children>
                             </VBox>
                             <VBox spacing="5.0">
                                 <children>
-                                    <Label styleClass="filter-field-label" text="Trạng thái" />
+                                    <Label styleClass="filter-field-label" text="%view.categoryui.status" />
                                     <ComboBox fx:id="cbStatusFilter" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="%view.categoryui.page.correct" />
+                                    <ComboBox fx:id="cbUsageFilter" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="%view.categoryui.created.date" />
+                                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                        <children>
+                                            <DatePicker fx:id="dpCreatedFrom" promptText="%view.categoryui.from.day" styleClass="app-date-picker" HBox.hgrow="ALWAYS" />
+                                            <Label styleClass="page-subtitle" text="%view.categoryui.symbol" />
+                                            <DatePicker fx:id="dpCreatedTo" promptText="%view.categoryui.to.day" styleClass="app-date-picker" HBox.hgrow="ALWAYS" />
+                                        </children>
+                                    </HBox>
                                 </children>
                             </VBox>
                         </FilterPopoverButton>
                         <Region HBox.hgrow="ALWAYS" />
-                        <Button fx:id="refreshBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Làm mới">
+                        <Button fx:id="refreshBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.categoryui.refresh">
                             <graphic>
                                 <FontAwesomeIcon glyphName="REFRESH" size="1.05em" styleClass="btn-icon" />
                             </graphic>
@@ -77,10 +96,10 @@
                     <children>
                         <TableView fx:id="tblCategory" styleClass="app-table" VBox.vgrow="ALWAYS">
                             <columns>
-                                <TableColumn fx:id="tlb_col_id" prefWidth="130.0" styleClass="col-center" text="Mã thể loại" />
-                                <TableColumn fx:id="tlb_col_name" prefWidth="420.0" styleClass="col-left" text="Tên thể loại" />
-                                <TableColumn fx:id="tlb_col_status" prefWidth="180.0" styleClass="col-center" text="Trạng thái" />
-                                <TableColumn fx:id="tlb_col_actions" maxWidth="120.0" minWidth="95.0" prefWidth="105.0" sortable="false" styleClass="col-center" text="Thao tác" />
+                                <TableColumn fx:id="tlb_col_id" prefWidth="130.0" styleClass="col-center" text="%view.categoryui.code.category" />
+                                <TableColumn fx:id="tlb_col_name" prefWidth="420.0" styleClass="col-left" text="%view.categoryui.name.category" />
+                                <TableColumn fx:id="tlb_col_status" prefWidth="180.0" styleClass="col-center" text="%view.categoryui.status" />
+                                <TableColumn fx:id="tlb_col_actions" maxWidth="120.0" minWidth="95.0" prefWidth="105.0" sortable="false" styleClass="col-center" text="%view.categoryui.label.2" />
                             </columns>
                             <columnResizePolicy>
                                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

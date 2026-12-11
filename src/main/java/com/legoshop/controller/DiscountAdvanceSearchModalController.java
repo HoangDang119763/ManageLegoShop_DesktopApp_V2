@@ -60,18 +60,18 @@ public class DiscountAdvanceSearchModalController {
         this.startDate = dpStartDate.getValue();
         this.endDate = dpEndDate.getValue();
         if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
-            NotificationUtils.showErrorAlert(AppMessages.text("discount-advance-search-modal-controller.ngay-bat-dau-khong-duoc-lon-hon-ngay"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("discount-advance-search-modal-controller.date-range.invalid"), AppMessages.text("dialog.title"));
             return;
         }
 
         filteredDiscounts = DiscountService.getInstance().filterDiscountsAdvance(discountName, type, startDate, endDate);
         int numResult = filteredDiscounts.size();
         if (numResult != 0) {
-            NotificationUtils.showErrorAlert(AppMessages.text("discount-advance-search-modal-controller.tim-thay") + numResult + AppMessages.text("discount-advance-search-modal-controller.ket-qua-phu-hop"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("discount-advance-search-modal-controller.matches.prefix") + numResult + AppMessages.text("discount-advance-search-modal-controller.matches.suffix"), AppMessages.text("dialog.title"));
             this.isSaved = true;
             handleClose();
         } else {
-            NotificationUtils.showErrorAlert(AppMessages.text("discount-advance-search-modal-controller.khong-tim-thay-ket-qua-phu-hop"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("discount-advance-search-modal-controller.matches.empty"), AppMessages.text("dialog.title"));
         }
     }
 

@@ -60,7 +60,7 @@ public class ExcelFileHandler {
         if (file.exists() && isFileLocked(file)) {
             System.err.println("File đang được mở. Vui lòng đóng file trước khi xuất.");
             NotificationUtils.showErrorAlert(
-                    AppMessages.text("excel-file-handler.file-dang-duoc-mo-vui-long-dong-file"),
+                    AppMessages.text("excel-file-handler.file.in-use"),
                     AppMessages.text("dialog.title"));
             try {
                 workbook.close();
@@ -72,7 +72,7 @@ public class ExcelFileHandler {
         try (FileOutputStream fos = new FileOutputStream(file)) {
             workbook.write(fos);
         } catch (IOException e) {
-            NotificationUtils.showErrorAlert(AppMessages.text("excel-file-handler.khong-the-luu-file") + e.getMessage(), AppMessages.text("excel-file-handler.loi"));
+            NotificationUtils.showErrorAlert(AppMessages.text("excel-file-handler.file.save.failed") + e.getMessage(), AppMessages.text("excel-file-handler.error.title"));
         } finally {
             try {
                 workbook.close();
@@ -84,7 +84,7 @@ public class ExcelFileHandler {
         if (file.exists()) {
             try {
                 if (showSuccess) {
-                    NotificationUtils.showInfoAlert(AppMessages.text("excel-file-handler.xuat-file-excel-thanh-cong"), AppMessages.text("dialog.title"));
+                    NotificationUtils.showInfoAlert(AppMessages.text("excel-file-handler.export.success"), AppMessages.text("dialog.title"));
                 }
                 Desktop.getDesktop().open(file);
             } catch (IOException e) {

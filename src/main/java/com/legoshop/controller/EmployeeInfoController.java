@@ -311,54 +311,54 @@ public class EmployeeInfoController {
         String firstName = lblFirstName.getText().trim();
         if (firstName.isEmpty()) {
             focus(lblFirstName);
-            return "Họ đệm không được để trống.";
+            return AppMessages.text("ui.employeeinfo.middle.name.required");
         }
         if (!validator.validateVietnameseText100(firstName)) {
             focus(lblFirstName);
-            return "Họ đệm chỉ chứa chữ cái và không quá 100 ký tự.";
+            return AppMessages.text("ui.employeeinfo.middle.name.pending.and.no");
         }
 
         // 2. Kiểm tra Tên
         String lastName = lblLastName.getText().trim();
         if (lastName.isEmpty()) {
             focus(lblLastName);
-            return "Tên không được để trống.";
+            return AppMessages.text("ui.employeeinfo.name.required");
         }
         if (!validator.validateVietnameseText100(lastName)) {
             focus(lblLastName);
-            return "Tên chỉ chứa chữ cái và không quá 100 ký tự.";
+            return AppMessages.text("ui.employeeinfo.name.pending.and.no");
         }
 
         // 3. Kiểm tra Ngày sinh
         if (dpDateOfBirth.getValue() == null) {
             dpDateOfBirth.requestFocus();
-            return "Ngày sinh không được để trống.";
+            return AppMessages.text("ui.employeeinfo.birth.date.required");
         }
         if (!validator.validateDateOfBirth(dpDateOfBirth.getValue())) {
             dpDateOfBirth.requestFocus();
-            return "Ngày sinh không hợp lệ hoặc quá nhỏ (tối thiểu 18 tuổi).";
+            return AppMessages.text("ui.employeeinfo.birth.date.invalid.or");
         }
 
         // 4. Kiểm tra Điện thoại
         String phone = lblPhone.getText().trim();
         if (phone.isEmpty()) {
             focus(lblPhone);
-            return "Số điện thoại không được để trống.";
+            return AppMessages.text("ui.employeeinfo.phone.required");
         }
         if (!phone.isEmpty() && !validator.validateVietnamesePhoneNumber(phone)) {
             focus(lblPhone);
-            return "Số điện thoại không hợp lệ (VD: 0912345678).";
+            return AppMessages.text("ui.employeeinfo.phone.invalid.0912345678");
         }
 
         // 5. Kiểm tra Email
         String email = lblEmail.getText().trim();
         if (email.isEmpty()) {
             focus(lblEmail);
-            return "Email không được để trống.";
+            return AppMessages.text("ui.employeeinfo.email.required");
         }
         if (!email.isEmpty() && !validator.validateEmail(email)) {
             focus(lblEmail);
-            return "Email không hợp lệ (VD: user@example.com).";
+            return AppMessages.text("ui.employeeinfo.email.invalid.user");
         }
 
         return null; // Hợp lệ
@@ -407,36 +407,36 @@ public class EmployeeInfoController {
 
         // 1. Kiểm tra mật khẩu cũ
         if (oldPassword.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-info-controller.vui-long-nhap-mat-khau-hien-tai"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-info-controller.current-password.required"), AppMessages.text("dialog.title"));
             clearAndFocus(txtOldPassword);
             isValid = false;
         }
 
         // 2. Kiểm tra mật khẩu mới (Bắt buộc & Định dạng)
         if (isValid && newPassword.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-info-controller.mat-khau-moi-khong-duoc-de-trong"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-info-controller.new-password.required"), AppMessages.text("dialog.title"));
             clearAndFocus(txtNewPassword);
             isValid = false;
         } else if (isValid && !validator.validatePassword(newPassword, 6, 255)) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-info-controller.mat-khau-moi-khong-hop-le-toi-thieu"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-info-controller.new-password.invalid"), AppMessages.text("dialog.title"));
             clearAndFocus(txtNewPassword);
             isValid = false;
         }
 
         // 3. Kiểm tra xác nhận mật khẩu
         if (isValid && confirmPassword.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-info-controller.vui-long-xac-nhan-mat-khau-moi"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-info-controller.confirmation.required"), AppMessages.text("dialog.title"));
             clearAndFocus(txtConfirmPassword);
             isValid = false;
         } else if (isValid && !confirmPassword.equals(newPassword)) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-info-controller.xac-nhan-mat-khau-khong-trung-khop"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-info-controller.confirmation.mismatch"), AppMessages.text("dialog.title"));
             clearAndFocus(txtConfirmPassword);
             isValid = false;
         }
 
         // 4. Kiểm tra logic nghiệp vụ: Mới phải khác Cũ
         if (isValid && newPassword.equals(oldPassword)) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-info-controller.mat-khau-moi-phai-khac-mat-khau-cu"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-info-controller.new-password.must-differ"), AppMessages.text("dialog.title"));
             clearAndFocus(txtNewPassword);
             isValid = false;
         }

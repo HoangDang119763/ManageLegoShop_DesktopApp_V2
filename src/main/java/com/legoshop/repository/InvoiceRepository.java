@@ -127,6 +127,15 @@ public class InvoiceRepository extends BaseRepository<InvoiceDTO, Integer> {
 
     public PagedResponse<InvoiceDisplayDTO> filterInvoicesPagedForManage(
             int searchId, int statusId, int employeeId, int customerId, int pageIndex, int pageSize) {
+        return filterInvoicesPagedForManage(searchId, statusId, employeeId, customerId,
+                null, null, null, null, 0, pageIndex, pageSize);
+    }
+
+    public PagedResponse<InvoiceDisplayDTO> filterInvoicesPagedForManage(
+            int searchId, int statusId, int employeeId, int customerId,
+            java.time.LocalDate fromDate, java.time.LocalDate toDate,
+            BigDecimal minTotal, BigDecimal maxTotal, int discountFilter,
+            int pageIndex, int pageSize) {
         List<InvoiceDisplayDTO> items = new ArrayList<>();
         int totalItems = 0;
         int offset = pageIndex * pageSize;
@@ -138,16 +147,56 @@ public class InvoiceRepository extends BaseRepository<InvoiceDTO, Integer> {
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setInt(1, searchId);
-            ps.setInt(2, searchId);
-            ps.setInt(3, statusId);
-            ps.setInt(4, statusId);
-            ps.setInt(5, employeeId);
-            ps.setInt(6, employeeId);
-            ps.setInt(7, customerId);
-            ps.setInt(8, customerId);
-            ps.setInt(9, pageSize);
-            ps.setInt(10, offset);
+            int idx = 1;
+            ps.setInt(idx++, searchId);
+            ps.setInt(idx++, searchId);
+            ps.setInt(idx++, statusId);
+            ps.setInt(idx++, statusId);
+            ps.setInt(idx++, employeeId);
+            ps.setInt(idx++, employeeId);
+            ps.setInt(idx++, customerId);
+            ps.setInt(idx++, customerId);
+
+            if (fromDate != null) {
+                Timestamp ts = Timestamp.valueOf(fromDate.atStartOfDay());
+                ps.setTimestamp(idx++, ts);
+                ps.setTimestamp(idx++, ts);
+            } else {
+                ps.setNull(idx++, Types.TIMESTAMP);
+                ps.setNull(idx++, Types.TIMESTAMP);
+            }
+
+            if (toDate != null) {
+                Timestamp ts = Timestamp.valueOf(toDate.plusDays(1).atStartOfDay());
+                ps.setTimestamp(idx++, ts);
+                ps.setTimestamp(idx++, ts);
+            } else {
+                ps.setNull(idx++, Types.TIMESTAMP);
+                ps.setNull(idx++, Types.TIMESTAMP);
+            }
+
+            if (minTotal != null) {
+                ps.setBigDecimal(idx++, minTotal);
+                ps.setBigDecimal(idx++, minTotal);
+            } else {
+                ps.setNull(idx++, Types.DECIMAL);
+                ps.setNull(idx++, Types.DECIMAL);
+            }
+
+            if (maxTotal != null) {
+                ps.setBigDecimal(idx++, maxTotal);
+                ps.setBigDecimal(idx++, maxTotal);
+            } else {
+                ps.setNull(idx++, Types.DECIMAL);
+                ps.setNull(idx++, Types.DECIMAL);
+            }
+
+            ps.setInt(idx++, discountFilter);
+            ps.setInt(idx++, discountFilter);
+            ps.setInt(idx++, discountFilter);
+
+            ps.setInt(idx++, pageSize);
+            ps.setInt(idx++, offset);
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {

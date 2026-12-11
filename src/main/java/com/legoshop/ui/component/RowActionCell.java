@@ -1,5 +1,7 @@
 package com.legoshop.ui.component;
 
+import com.legoshop.util.AppMessages;
+
 import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -44,7 +46,7 @@ public final class RowActionCell {
 
         public Builder<S> onView(boolean permitted, Predicate<S> visibleWhen, Consumer<S> handler) {
             if (permitted && handler != null) {
-                actions.add(new ActionSpec<>("EYE", "Xem chi tiết", "row-action-view",
+                actions.add(new ActionSpec<>("EYE", AppMessages.text("ui.rowactioncell.view.details"), "row-action-view",
                         visibleWhen != null ? visibleWhen : item -> true, handler));
             }
             return this;
@@ -60,7 +62,7 @@ public final class RowActionCell {
 
         public Builder<S> onEdit(boolean permitted, Predicate<S> visibleWhen, Consumer<S> handler) {
             if (permitted && handler != null) {
-                actions.add(new ActionSpec<>("PENCIL", "Chỉnh sửa", "row-action-edit",
+                actions.add(new ActionSpec<>("PENCIL", AppMessages.text("ui.rowactioncell.edit"), "row-action-edit",
                         visibleWhen != null ? visibleWhen : item -> true, handler));
             }
             return this;
@@ -76,7 +78,7 @@ public final class RowActionCell {
 
         public Builder<S> onDelete(boolean permitted, Predicate<S> visibleWhen, Consumer<S> handler) {
             if (permitted && handler != null) {
-                actions.add(new ActionSpec<>("TRASH", "Xóa", "row-action-delete",
+                actions.add(new ActionSpec<>("TRASH", AppMessages.text("ui.managementtoolbar.delete"), "row-action-delete",
                         visibleWhen != null ? visibleWhen : item -> true, handler));
             }
             return this;

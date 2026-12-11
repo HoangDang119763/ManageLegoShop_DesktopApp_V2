@@ -9,6 +9,7 @@ import java.sql.*;
 import java.util.ArrayList;
 
 public class DepartmentRepository extends BaseRepository<DepartmentDTO, Integer> {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(DepartmentRepository.class);
     public static final DepartmentRepository INSTANCE = new DepartmentRepository();
 
     private DepartmentRepository() {
@@ -87,7 +88,7 @@ public class DepartmentRepository extends BaseRepository<DepartmentDTO, Integer>
             // Log lỗi rõ ràng hơn để dễ debug
             System.err.println(
                     "[ERROR] Error checking department existence for ID: " + departmentId + ", Status ID: " + statusId);
-            e.printStackTrace();
+            log.error("Operation failed", e);
         }
         return false;
     }

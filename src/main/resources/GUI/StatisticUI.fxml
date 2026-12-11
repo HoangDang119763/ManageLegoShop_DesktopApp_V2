@@ -9,6 +9,7 @@
 <?import javafx.scene.chart.NumberAxis?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Tab?>
@@ -34,19 +35,19 @@
                 <!-- Bộ lọc dùng chung -->
                 <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="filter-bar">
                     <children>
-                        <Label styleClass="form-label" text="Từ ngày" />
-                        <TextField fx:id="fromDate" prefWidth="122.0" promptText="dd/MM/yyyy" styleClass="app-input" />
-                        <Label styleClass="form-label" text="Đến ngày" />
-                        <TextField fx:id="toDate" prefWidth="122.0" promptText="dd/MM/yyyy" styleClass="app-input" />
-                        <Label styleClass="form-label" text="Xem theo" />
-                        <ComboBox fx:id="viewByCombo" prefWidth="130.0" styleClass="app-combo" />
-                        <Button fx:id="btnFilter" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="Lọc dữ liệu">
+                        <Label styleClass="form-label" text="%view.statisticui.from.day" />
+                        <DatePicker fx:id="fromDate" editable="true" prefWidth="148.0" promptText="%view.statisticui.label.4" styleClass="app-date-picker" />
+                        <Label styleClass="form-label" text="%view.statisticui.to.day" />
+                        <DatePicker fx:id="toDate" editable="true" prefWidth="148.0" promptText="%view.statisticui.label.4" styleClass="app-date-picker" />
+                        <Label styleClass="form-label" text="%view.statisticui.view.by" />
+                        <ComboBox fx:id="viewByCombo" prefWidth="136.0" styleClass="app-combo" />
+                        <Button fx:id="btnFilter" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="%view.statisticui.filter.data">
                             <graphic>
                                 <FontAwesomeIcon fill="WHITE" glyphName="SEARCH" size="1.0em" />
                             </graphic>
                         </Button>
                         <Region HBox.hgrow="ALWAYS" />
-                        <Button fx:id="btnRefresh" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Làm mới">
+                        <Button fx:id="btnRefresh" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.statisticui.refresh">
                             <graphic>
                                 <FontAwesomeIcon fill="#4A6062" glyphName="REFRESH" size="1.0em" />
                             </graphic>
@@ -58,7 +59,7 @@
                 <TabPane styleClass="app-tab-pane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
                     <tabs>
                         <!-- ══════════ Tab 1: Tổng quan ══════════ -->
-                        <Tab text="Tổng quan">
+                        <Tab text="%view.statisticui.total.2">
                             <content>
                                 <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="stat-scroll">
                                     <content>
@@ -74,15 +75,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Tổng doanh thu" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.total.revenue" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-teal">
                                                                             <children><FontAwesomeIcon fill="#0D7377" glyphName="LINE_CHART" size="1.1em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblOverviewRevenue" styleClass="stat-kpi-value" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Hóa đơn hoàn thành" />
+                                                                <Label fx:id="lblOverviewRevenue" styleClass="stat-kpi-value" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.invoice" />
                                                             </children>
                                                         </VBox>
 
@@ -90,15 +91,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Tổng chi phí" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.total.cost" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-danger">
                                                                             <children><FontAwesomeIcon fill="#DC2626" glyphName="SHOPPING_CART" size="1.1em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblOverviewCost" styleClass="stat-kpi-value, stat-kpi-value-danger" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Chi phí trong kỳ" />
+                                                                <Label fx:id="lblOverviewCost" styleClass="stat-kpi-value, stat-kpi-value-danger" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.cost.in" />
                                                             </children>
                                                         </VBox>
 
@@ -106,15 +107,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Lợi nhuận" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.profit" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-success">
                                                                             <children><FontAwesomeIcon fill="#059669" glyphName="MONEY" size="1.1em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblOverviewProfit" styleClass="stat-kpi-value, stat-kpi-value-success" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Doanh thu – chi phí" />
+                                                                <Label fx:id="lblOverviewProfit" styleClass="stat-kpi-value, stat-kpi-value-success" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.revenue.cost" />
                                                             </children>
                                                         </VBox>
 
@@ -122,15 +123,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Tiền nhập hàng" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.money.purchase" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-amber">
                                                                             <children><FontAwesomeIcon fill="#D97706" glyphName="TRUCK" size="1.1em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblOverviewImportCost" styleClass="stat-kpi-value, stat-kpi-value-amber" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Tổng giá trị nhập kho" />
+                                                                <Label fx:id="lblOverviewImportCost" styleClass="stat-kpi-value, stat-kpi-value-amber" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.total.price.import.warehouse" />
                                                             </children>
                                                         </VBox>
 
@@ -138,15 +139,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Số hóa đơn" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.number.invoice" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-teal">
                                                                             <children><FontAwesomeIcon fill="#0D7377" glyphName="FILE_TEXT_ALT" size="1.1em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblOverviewInvoiceCount" styleClass="stat-kpi-value" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Đơn đã thanh toán" />
+                                                                <Label fx:id="lblOverviewInvoiceCount" styleClass="stat-kpi-value" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.completed" />
                                                             </children>
                                                         </VBox>
                                                     </children>
@@ -160,9 +161,9 @@
                                                                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                                     <children>
                                                                         <FontAwesomeIcon fill="#0D7377" glyphName="AREA_CHART" size="1.15em" />
-                                                                        <Label styleClass="stat-chart-title" text="Xu hướng doanh thu – chi phí theo kỳ" />
+                                                                        <Label styleClass="stat-chart-title" text="%view.statisticui.revenue.cost.by" />
                                                                         <Region HBox.hgrow="ALWAYS" />
-                                                                        <Label styleClass="stat-unit-pill" text="Triệu đồng" />
+                                                                        <Label styleClass="stat-unit-pill" text="%view.statisticui.row" />
                                                                     </children>
                                                                 </HBox>
                                                                 <LineChart fx:id="overviewTrendChart" animated="false" maxHeight="300.0" minHeight="300.0" prefHeight="300.0" styleClass="stat-chart">
@@ -177,9 +178,9 @@
                                                                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                                     <children>
                                                                         <FontAwesomeIcon fill="#0D7377" glyphName="BAR_CHART" size="1.15em" />
-                                                                        <Label styleClass="stat-chart-title" text="Doanh thu theo danh mục" />
+                                                                        <Label styleClass="stat-chart-title" text="%view.statisticui.revenue.by" />
                                                                         <Region HBox.hgrow="ALWAYS" />
-                                                                        <Label styleClass="stat-unit-pill" text="Triệu đồng" />
+                                                                        <Label styleClass="stat-unit-pill" text="%view.statisticui.row" />
                                                                     </children>
                                                                 </HBox>
                                                                 <BarChart fx:id="overviewCategoryChart" animated="false" barGap="4.0" categoryGap="16.0" legendVisible="false" maxHeight="300.0" minHeight="300.0" prefHeight="300.0" styleClass="stat-chart">
@@ -198,7 +199,7 @@
                         </Tab>
 
                         <!-- ══════════ Tab 2: Doanh thu ══════════ -->
-                        <Tab text="Doanh thu">
+                        <Tab text="%view.statisticui.revenue">
                             <content>
                                 <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="stat-scroll">
                                     <content>
@@ -213,15 +214,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Tổng doanh thu" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.total.revenue" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-teal">
                                                                             <children><FontAwesomeIcon fill="#0D7377" glyphName="LINE_CHART" size="1.1em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblTotalRevenue" styleClass="stat-kpi-value" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Hóa đơn hoàn thành" />
+                                                                <Label fx:id="lblTotalRevenue" styleClass="stat-kpi-value" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.invoice" />
                                                             </children>
                                                         </VBox>
 
@@ -229,15 +230,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Số hóa đơn" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.number.invoice" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-teal">
                                                                             <children><FontAwesomeIcon fill="#0D7377" glyphName="FILE_TEXT_ALT" size="1.1em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblTotalInvoices" styleClass="stat-kpi-value" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Hóa đơn hoàn thành" />
+                                                                <Label fx:id="lblTotalInvoices" styleClass="stat-kpi-value" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.invoice" />
                                                             </children>
                                                         </VBox>
 
@@ -245,15 +246,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Trung bình / hóa đơn" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.duplicate.invoice" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-amber">
                                                                             <children><FontAwesomeIcon fill="#D97706" glyphName="CALCULATOR" size="1.05em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblAvgInvoice" styleClass="stat-kpi-value, stat-kpi-value-amber" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Giá trị trung bình mỗi đơn" />
+                                                                <Label fx:id="lblAvgInvoice" styleClass="stat-kpi-value, stat-kpi-value-amber" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.price.duplicate.new" />
                                                             </children>
                                                         </VBox>
                                                     </children>
@@ -266,9 +267,9 @@
                                                                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                                     <children>
                                                                         <FontAwesomeIcon fill="#0D7377" glyphName="LINE_CHART" size="1.15em" />
-                                                                        <Label styleClass="stat-chart-title" text="Doanh thu theo thời gian" />
+                                                                        <Label styleClass="stat-chart-title" text="%view.statisticui.revenue.by.2" />
                                                                         <Region HBox.hgrow="ALWAYS" />
-                                                                        <Label styleClass="stat-unit-pill" text="Triệu đồng" />
+                                                                        <Label styleClass="stat-unit-pill" text="%view.statisticui.row" />
                                                                     </children>
                                                                 </HBox>
                                                                 <LineChart fx:id="revenueLineChart" animated="false" legendVisible="false" maxHeight="260.0" minHeight="260.0" prefHeight="260.0" styleClass="stat-chart">
@@ -283,9 +284,9 @@
                                                                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                                     <children>
                                                                         <FontAwesomeIcon fill="#0D7377" glyphName="BAR_CHART" size="1.15em" />
-                                                                        <Label styleClass="stat-chart-title" text="Doanh thu theo danh mục" />
+                                                                        <Label styleClass="stat-chart-title" text="%view.statisticui.revenue.by" />
                                                                         <Region HBox.hgrow="ALWAYS" />
-                                                                        <Label styleClass="stat-unit-pill" text="Triệu đồng" />
+                                                                        <Label styleClass="stat-unit-pill" text="%view.statisticui.row" />
                                                                     </children>
                                                                 </HBox>
                                                                 <BarChart fx:id="revenueCategoryChart" animated="false" barGap="4.0" categoryGap="16.0" legendVisible="false" maxHeight="260.0" minHeight="260.0" prefHeight="260.0" styleClass="stat-chart">
@@ -302,14 +303,14 @@
                                                         <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                             <children>
                                                                 <FontAwesomeIcon fill="#0D7377" glyphName="TABLE" size="1.1em" />
-                                                                <Label styleClass="stat-chart-title" text="Chi tiết doanh thu theo kỳ" />
+                                                                <Label styleClass="stat-chart-title" text="%view.statisticui.details.revenue.by" />
                                                             </children>
                                                         </HBox>
                                                         <TableView fx:id="tblRevenue" prefHeight="230.0" styleClass="app-table">
                                                             <columns>
-                                                                <TableColumn fx:id="colRevPeriod" prefWidth="200.0" styleClass="col-center" text="Kỳ" />
-                                                                <TableColumn fx:id="colRevAmount" prefWidth="240.0" styleClass="col-right" text="Doanh thu" />
-                                                                <TableColumn fx:id="colRevCount" prefWidth="160.0" styleClass="col-center" text="Số hóa đơn" />
+                                                                <TableColumn fx:id="colRevPeriod" prefWidth="200.0" styleClass="col-center" text="%view.statisticui.label.5" />
+                                                                <TableColumn fx:id="colRevAmount" prefWidth="240.0" styleClass="col-right" text="%view.statisticui.revenue" />
+                                                                <TableColumn fx:id="colRevCount" prefWidth="160.0" styleClass="col-center" text="%view.statisticui.number.invoice" />
                                                             </columns>
                                                         </TableView>
                                                     </children>
@@ -322,7 +323,7 @@
                         </Tab>
 
                         <!-- ══════════ Tab 3: Chi ══════════ -->
-                        <Tab text="Chi">
+                        <Tab text="%view.statisticui.label.2">
                             <content>
                                 <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="stat-scroll">
                                     <content>
@@ -337,15 +338,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Tổng chi phí" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.total.cost" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-danger">
                                                                             <children><FontAwesomeIcon fill="#DC2626" glyphName="SHOPPING_CART" size="1.1em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblTotalCost" styleClass="stat-kpi-value, stat-kpi-value-danger" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Tổng chi trong kỳ" />
+                                                                <Label fx:id="lblTotalCost" styleClass="stat-kpi-value, stat-kpi-value-danger" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.total.in" />
                                                             </children>
                                                         </VBox>
 
@@ -353,15 +354,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Chi nhập hàng" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.purchase" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-amber">
                                                                             <children><FontAwesomeIcon fill="#D97706" glyphName="TRUCK" size="1.1em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblImportCost" styleClass="stat-kpi-value, stat-kpi-value-amber" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Tổng giá trị phiếu nhập" />
+                                                                <Label fx:id="lblImportCost" styleClass="stat-kpi-value, stat-kpi-value-amber" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.total.price.purchase.order" />
                                                             </children>
                                                         </VBox>
 
@@ -369,15 +370,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Số phiếu nhập" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.number.purchase.order" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-teal">
                                                                             <children><FontAwesomeIcon fill="#0D7377" glyphName="ARCHIVE" size="1.05em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblImportCount" styleClass="stat-kpi-value" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Phiếu nhập đã duyệt" />
+                                                                <Label fx:id="lblImportCount" styleClass="stat-kpi-value" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.purchase.order.completed" />
                                                             </children>
                                                         </VBox>
                                                     </children>
@@ -390,9 +391,9 @@
                                                                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                                     <children>
                                                                         <FontAwesomeIcon fill="#DC2626" glyphName="BAR_CHART" size="1.15em" />
-                                                                        <Label styleClass="stat-chart-title" text="Chi phí nhập hàng theo thời gian" />
+                                                                        <Label styleClass="stat-chart-title" text="%view.statisticui.cost.purchase.by" />
                                                                         <Region HBox.hgrow="ALWAYS" />
-                                                                        <Label styleClass="stat-unit-pill" text="Triệu đồng" />
+                                                                        <Label styleClass="stat-unit-pill" text="%view.statisticui.row" />
                                                                     </children>
                                                                 </HBox>
                                                                 <BarChart fx:id="costTimelineChart" animated="false" barGap="4.0" categoryGap="14.0" maxHeight="260.0" minHeight="260.0" prefHeight="260.0" styleClass="stat-chart, stat-chart-danger">
@@ -407,9 +408,9 @@
                                                                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                                     <children>
                                                                         <FontAwesomeIcon fill="#0D7377" glyphName="TRUCK" size="1.15em" />
-                                                                        <Label styleClass="stat-chart-title" text="Chi nhập theo nhà cung cấp (Top 10)" />
+                                                                        <Label styleClass="stat-chart-title" text="%view.statisticui.import.by.supplier.10" />
                                                                         <Region HBox.hgrow="ALWAYS" />
-                                                                        <Label styleClass="stat-unit-pill" text="Triệu đồng" />
+                                                                        <Label styleClass="stat-unit-pill" text="%view.statisticui.row" />
                                                                     </children>
                                                                 </HBox>
                                                                 <BarChart fx:id="supplierCostChart" animated="false" barGap="4.0" categoryGap="18.0" legendVisible="false" maxHeight="260.0" minHeight="260.0" prefHeight="260.0" styleClass="stat-chart">
@@ -426,14 +427,14 @@
                                                         <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                             <children>
                                                                 <FontAwesomeIcon fill="#0D7377" glyphName="TABLE" size="1.1em" />
-                                                                <Label styleClass="stat-chart-title" text="Chi tiết chi phí theo tháng" />
+                                                                <Label styleClass="stat-chart-title" text="%view.statisticui.details.cost.by.month" />
                                                             </children>
                                                         </HBox>
                                                         <TableView fx:id="tblCost" prefHeight="230.0" styleClass="app-table">
                                                             <columns>
-                                                                <TableColumn fx:id="colCostPeriod" prefWidth="160.0" styleClass="col-center" text="Tháng" />
-                                                                <TableColumn fx:id="colCostImport" prefWidth="220.0" styleClass="col-right" text="Chi nhập hàng" />
-                                                                <TableColumn fx:id="colCostTotal" prefWidth="220.0" styleClass="col-right" text="Tổng chi" />
+                                                                <TableColumn fx:id="colCostPeriod" prefWidth="160.0" styleClass="col-center" text="%view.statisticui.month" />
+                                                                <TableColumn fx:id="colCostImport" prefWidth="220.0" styleClass="col-right" text="%view.statisticui.purchase" />
+                                                                <TableColumn fx:id="colCostTotal" prefWidth="220.0" styleClass="col-right" text="%view.statisticui.total" />
                                                             </columns>
                                                         </TableView>
                                                     </children>
@@ -446,7 +447,7 @@
                         </Tab>
 
                         <!-- ══════════ Tab 4: Lợi nhuận ══════════ -->
-                        <Tab text="Lợi nhuận">
+                        <Tab text="%view.statisticui.profit">
                             <content>
                                 <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="stat-scroll">
                                     <content>
@@ -461,15 +462,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Tổng doanh thu" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.total.revenue" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-teal">
                                                                             <children><FontAwesomeIcon fill="#0D7377" glyphName="LINE_CHART" size="1.1em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblProfitRevenue" styleClass="stat-kpi-value" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Doanh thu trong kỳ" />
+                                                                <Label fx:id="lblProfitRevenue" styleClass="stat-kpi-value" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.revenue.in" />
                                                             </children>
                                                         </VBox>
 
@@ -477,15 +478,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Tổng chi phí" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.total.cost" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-danger">
                                                                             <children><FontAwesomeIcon fill="#DC2626" glyphName="SHOPPING_CART" size="1.1em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblProfitCost" styleClass="stat-kpi-value, stat-kpi-value-danger" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Chi phí nhập hàng" />
+                                                                <Label fx:id="lblProfitCost" styleClass="stat-kpi-value, stat-kpi-value-danger" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.cost.purchase" />
                                                             </children>
                                                         </VBox>
 
@@ -493,15 +494,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Lợi nhuận" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.profit" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-success">
                                                                             <children><FontAwesomeIcon fill="#059669" glyphName="MONEY" size="1.1em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblProfitAmount" styleClass="stat-kpi-value, stat-kpi-value-success" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Doanh thu – chi phí" />
+                                                                <Label fx:id="lblProfitAmount" styleClass="stat-kpi-value, stat-kpi-value-success" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.revenue.cost" />
                                                             </children>
                                                         </VBox>
 
@@ -509,15 +510,12 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Tỷ lệ lợi nhuận" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.profit.2" />
                                                                         <Region HBox.hgrow="ALWAYS" />
-                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-success">
-                                                                            <children><FontAwesomeIcon fill="#059669" glyphName="PERCENT" size="1.0em" /></children>
-                                                                        </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblProfitRate" styleClass="stat-kpi-value, stat-kpi-value-success" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Biên lợi nhuận / doanh thu" />
+                                                                <Label fx:id="lblProfitRate" styleClass="stat-kpi-value, stat-kpi-value-success" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.profit.revenue" />
                                                             </children>
                                                         </VBox>
                                                     </children>
@@ -528,9 +526,9 @@
                                                         <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                             <children>
                                                                 <FontAwesomeIcon fill="#0D7377" glyphName="LINE_CHART" size="1.15em" />
-                                                                <Label styleClass="stat-chart-title" text="Xu hướng doanh thu – chi phí – lợi nhuận theo tháng" />
+                                                                <Label styleClass="stat-chart-title" text="%view.statisticui.revenue.cost.profit" />
                                                                 <Region HBox.hgrow="ALWAYS" />
-                                                                <Label styleClass="stat-unit-pill" text="Triệu đồng" />
+                                                                <Label styleClass="stat-unit-pill" text="%view.statisticui.row" />
                                                             </children>
                                                         </HBox>
                                                         <LineChart fx:id="profitLineChart" animated="false" maxHeight="280.0" minHeight="280.0" prefHeight="280.0" styleClass="stat-chart">
@@ -545,16 +543,16 @@
                                                         <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                             <children>
                                                                 <FontAwesomeIcon fill="#0D7377" glyphName="TABLE" size="1.1em" />
-                                                                <Label styleClass="stat-chart-title" text="Chi tiết lợi nhuận theo tháng" />
+                                                                <Label styleClass="stat-chart-title" text="%view.statisticui.details.profit.by.month" />
                                                             </children>
                                                         </HBox>
                                                         <TableView fx:id="tblProfit" prefHeight="250.0" styleClass="app-table">
                                                             <columns>
-                                                                <TableColumn fx:id="colProfitPeriod" prefWidth="110.0" styleClass="col-center" text="Tháng" />
-                                                                <TableColumn fx:id="colProfitRevenue" prefWidth="170.0" styleClass="col-right" text="Doanh thu" />
-                                                                <TableColumn fx:id="colProfitCost" prefWidth="170.0" styleClass="col-right" text="Tổng chi" />
-                                                                <TableColumn fx:id="colProfitAmount" prefWidth="170.0" styleClass="col-right" text="Lợi nhuận" />
-                                                                <TableColumn fx:id="colProfitRate" prefWidth="100.0" styleClass="col-center" text="Tỷ lệ %" />
+                                                                <TableColumn fx:id="colProfitPeriod" prefWidth="110.0" styleClass="col-center" text="%view.statisticui.month" />
+                                                                <TableColumn fx:id="colProfitRevenue" prefWidth="170.0" styleClass="col-right" text="%view.statisticui.revenue" />
+                                                                <TableColumn fx:id="colProfitCost" prefWidth="170.0" styleClass="col-right" text="%view.statisticui.total" />
+                                                                <TableColumn fx:id="colProfitAmount" prefWidth="170.0" styleClass="col-right" text="%view.statisticui.profit" />
+                                                                <TableColumn fx:id="colProfitRate" prefWidth="100.0" styleClass="col-center" text="%view.statisticui.label.6" />
                                                             </columns>
                                                         </TableView>
                                                     </children>
@@ -567,7 +565,7 @@
                         </Tab>
 
                         <!-- ══════════ Tab 5: Doanh số ══════════ -->
-                        <Tab text="Doanh số">
+                        <Tab text="%view.statisticui.number">
                             <content>
                                 <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="stat-scroll">
                                     <content>
@@ -582,15 +580,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Tổng số lượng bán" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.total.quantity" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-teal">
                                                                             <children><FontAwesomeIcon fill="#0D7377" glyphName="CUBES" size="1.1em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblTotalQuantity" styleClass="stat-kpi-value" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Sản phẩm đã bán" />
+                                                                <Label fx:id="lblTotalQuantity" styleClass="stat-kpi-value" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.product.completed" />
                                                             </children>
                                                         </VBox>
 
@@ -598,15 +596,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Số loại sản phẩm" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.number.type.product" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-success">
                                                                             <children><FontAwesomeIcon fill="#059669" glyphName="TAGS" size="1.1em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblProductCount" styleClass="stat-kpi-value, stat-kpi-value-success" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Sản phẩm phát sinh doanh số" />
+                                                                <Label fx:id="lblProductCount" styleClass="stat-kpi-value, stat-kpi-value-success" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.product.number" />
                                                             </children>
                                                         </VBox>
 
@@ -614,15 +612,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="SL trung bình / loại" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.quantity.duplicate.type" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-amber">
                                                                             <children><FontAwesomeIcon fill="#D97706" glyphName="CALCULATOR" size="1.05em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblAvgQuantity" styleClass="stat-kpi-value, stat-kpi-value-amber" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Sản phẩm / mã hàng" />
+                                                                <Label fx:id="lblAvgQuantity" styleClass="stat-kpi-value, stat-kpi-value-amber" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.product.code.row" />
                                                             </children>
                                                         </VBox>
                                                     </children>
@@ -635,9 +633,9 @@
                                                                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                                     <children>
                                                                         <FontAwesomeIcon fill="#0D7377" glyphName="BAR_CHART" size="1.15em" />
-                                                                        <Label styleClass="stat-chart-title" text="Doanh số theo danh mục" />
+                                                                        <Label styleClass="stat-chart-title" text="%view.statisticui.number.by" />
                                                                         <Region HBox.hgrow="ALWAYS" />
-                                                                        <Label styleClass="stat-unit-pill" text="Số lượng" />
+                                                                        <Label styleClass="stat-unit-pill" text="%view.statisticui.quantity" />
                                                                     </children>
                                                                 </HBox>
                                                                 <BarChart fx:id="salesCategoryChart" animated="false" barGap="4.0" categoryGap="16.0" legendVisible="false" maxHeight="250.0" minHeight="250.0" prefHeight="250.0" styleClass="stat-chart">
@@ -652,9 +650,9 @@
                                                                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                                     <children>
                                                                         <FontAwesomeIcon fill="#059669" glyphName="TROPHY" size="1.15em" />
-                                                                        <Label styleClass="stat-chart-title" text="Top 10 sản phẩm bán chạy nhất" />
+                                                                        <Label styleClass="stat-chart-title" text="%view.statisticui.10.product" />
                                                                         <Region HBox.hgrow="ALWAYS" />
-                                                                        <Label styleClass="stat-unit-pill" text="Số lượng" />
+                                                                        <Label styleClass="stat-unit-pill" text="%view.statisticui.quantity" />
                                                                     </children>
                                                                 </HBox>
                                                                 <BarChart fx:id="topProductChart" animated="false" barGap="4.0" categoryGap="16.0" legendVisible="false" maxHeight="250.0" minHeight="250.0" prefHeight="250.0" styleClass="stat-chart">
@@ -671,14 +669,14 @@
                                                         <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                             <children>
                                                                 <FontAwesomeIcon fill="#0D7377" glyphName="TABLE" size="1.1em" />
-                                                                <Label styleClass="stat-chart-title" text="Chi tiết doanh số theo sản phẩm" />
+                                                                <Label styleClass="stat-chart-title" text="%view.statisticui.details.number.by.product" />
                                                             </children>
                                                         </HBox>
                                                         <TableView fx:id="tblSales" prefHeight="250.0" styleClass="app-table">
                                                             <columns>
-                                                                <TableColumn fx:id="colSalesProduct" prefWidth="300.0" text="Sản phẩm" />
-                                                                <TableColumn fx:id="colSalesCategory" prefWidth="200.0" text="Danh mục" />
-                                                                <TableColumn fx:id="colSalesQuantity" prefWidth="150.0" styleClass="col-center" text="Số lượng bán" />
+                                                                <TableColumn fx:id="colSalesProduct" prefWidth="300.0" text="%view.statisticui.product" />
+                                                                <TableColumn fx:id="colSalesCategory" prefWidth="200.0" text="%view.statisticui.label.3" />
+                                                                <TableColumn fx:id="colSalesQuantity" prefWidth="150.0" styleClass="col-center" text="%view.statisticui.quantity.2" />
                                                             </columns>
                                                         </TableView>
                                                     </children>
@@ -691,7 +689,7 @@
                         </Tab>
 
                         <!-- ══════════ Tab 6: Báo cáo ══════════ -->
-                        <Tab text="Báo cáo">
+                        <Tab text="%view.statisticui.label">
                             <content>
                                 <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="stat-scroll">
                                     <content>
@@ -706,15 +704,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Tổng doanh thu" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.total.revenue" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-teal">
                                                                             <children><FontAwesomeIcon fill="#0D7377" glyphName="LINE_CHART" size="1.1em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblReportRevenue" styleClass="stat-kpi-value" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Hóa đơn hoàn thành" />
+                                                                <Label fx:id="lblReportRevenue" styleClass="stat-kpi-value" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.invoice" />
                                                             </children>
                                                         </VBox>
 
@@ -722,15 +720,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Tổng chi phí" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.total.cost" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-danger">
                                                                             <children><FontAwesomeIcon fill="#DC2626" glyphName="SHOPPING_CART" size="1.1em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblReportCost" styleClass="stat-kpi-value, stat-kpi-value-danger" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Chi phí nhập hàng" />
+                                                                <Label fx:id="lblReportCost" styleClass="stat-kpi-value, stat-kpi-value-danger" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.cost.purchase" />
                                                             </children>
                                                         </VBox>
 
@@ -738,15 +736,15 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Lợi nhuận" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.profit" />
                                                                         <Region HBox.hgrow="ALWAYS" />
                                                                         <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-success">
                                                                             <children><FontAwesomeIcon fill="#059669" glyphName="MONEY" size="1.1em" /></children>
                                                                         </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblReportProfit" styleClass="stat-kpi-value, stat-kpi-value-success" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Doanh thu – chi phí" />
+                                                                <Label fx:id="lblReportProfit" styleClass="stat-kpi-value, stat-kpi-value-success" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.revenue.cost" />
                                                             </children>
                                                         </VBox>
 
@@ -754,15 +752,12 @@
                                                             <children>
                                                                 <HBox alignment="CENTER_LEFT">
                                                                     <children>
-                                                                        <Label styleClass="stat-kpi-title" text="Tỷ lệ lợi nhuận" />
+                                                                        <Label styleClass="stat-kpi-title" text="%view.statisticui.profit.2" />
                                                                         <Region HBox.hgrow="ALWAYS" />
-                                                                        <StackPane styleClass="stat-kpi-icon-box, stat-kpi-icon-success">
-                                                                            <children><FontAwesomeIcon fill="#059669" glyphName="PERCENT" size="1.0em" /></children>
-                                                                        </StackPane>
                                                                     </children>
                                                                 </HBox>
-                                                                <Label fx:id="lblReportRate" styleClass="stat-kpi-value, stat-kpi-value-success" text="—" />
-                                                                <Label styleClass="stat-kpi-sub" text="Biên lợi nhuận / doanh thu" />
+                                                                <Label fx:id="lblReportRate" styleClass="stat-kpi-value, stat-kpi-value-success" text="%view.statisticui.symbol" />
+                                                                <Label styleClass="stat-kpi-sub" text="%view.statisticui.profit.revenue" />
                                                             </children>
                                                         </VBox>
                                                     </children>
@@ -777,11 +772,11 @@
                                                         </StackPane>
                                                         <VBox spacing="3.0" HBox.hgrow="ALWAYS">
                                                             <children>
-                                                                <Label styleClass="section-title" text="Xuất báo cáo thống kê tổng hợp (.xlsx)" />
-                                                                <Label styleClass="page-subtitle" text="Tải xuống đầy đủ bảng doanh thu, chi phí nhập hàng, lợi nhuận và doanh số từng sản phẩm theo khoảng thời gian đã lọc." wrapText="true" />
+                                                                <Label styleClass="section-title" text="%view.statisticui.export.statistics.total" />
+                                                                <Label styleClass="page-subtitle" text="%view.statisticui.download.revenue" wrapText="true" />
                                                             </children>
                                                         </VBox>
-                                                        <Button fx:id="btnExport" minHeight="38.0" mnemonicParsing="false" prefHeight="38.0" styleClass="btn, btn-primary" text="Xuất báo cáo Excel">
+                                                        <Button fx:id="btnExport" minHeight="38.0" mnemonicParsing="false" prefHeight="38.0" styleClass="btn, btn-primary" text="%view.statisticui.export.excel">
                                                             <graphic>
                                                                 <FontAwesomeIcon fill="WHITE" glyphName="DOWNLOAD" size="1.0em" />
                                                             </graphic>

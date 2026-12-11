@@ -212,7 +212,7 @@ public class ConfirmImportModalController implements ModalController {
             }
         }
 
-        lblFinalTotal.setText(validationUtils.formatCurrency(total) + " VNĐ");
+        lblFinalTotal.setText(validationUtils.formatCurrency(total) + AppMessages.text("ui.confirmimportmodal.currency"));
     }
 
     /**
@@ -234,7 +234,7 @@ public class ConfirmImportModalController implements ModalController {
         // Validation
         if (selectedSupplier == null || tempDetailImportList == null
                 || tempDetailImportList.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("confirm-selling-modal-controller.du-lieu-khong-hop-le-vui-long-kiem"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("confirm-selling-modal-controller.data.invalid"), AppMessages.DIALOG_TITLE);
             return;
         }
 

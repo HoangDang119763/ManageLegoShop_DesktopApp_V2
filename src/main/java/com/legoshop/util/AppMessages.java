@@ -17,6 +17,10 @@ public final class AppMessages {
         return BUNDLE.getString(key);
     }
 
+    public static java.util.ResourceBundle bundle() {
+        return BUNDLE;
+    }
+
     // ==================== MODULE THÔNG TIN CÁ NHÂN NHÂN VIÊN (EMPLOYEE INFO)
     // ====================
     public static final String EMPLOYEE_NOT_FOUND = text("employee.not.found");

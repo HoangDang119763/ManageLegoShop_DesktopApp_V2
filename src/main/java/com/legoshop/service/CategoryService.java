@@ -179,13 +179,21 @@ public class CategoryService extends BaseService<CategoryDTO, Integer> {
      * Tránh gọi BUS lẻ cho mỗi dòng bảng
      */
     public BUSResult filterCategoriesPagedForManageDisplay(String keyword, int statusId, int pageIndex, int pageSize) {
+        return filterCategoriesPagedForManageDisplay(keyword, statusId, 0, 0, null, null, pageIndex, pageSize);
+    }
+
+    public BUSResult filterCategoriesPagedForManageDisplay(String keyword, int statusId, int searchBy, int usageFilter,
+            java.time.LocalDate createdFrom, java.time.LocalDate createdTo, int pageIndex, int pageSize) {
         String cleanKeyword = (keyword == null) ? "" : keyword.trim().toLowerCase();
         int finalStatusId = (statusId <= 0) ? -1 : statusId;
+        int finalSearchBy = (searchBy == 1 || searchBy == 2) ? searchBy : 0;
+        int finalUsageFilter = (usageFilter == 1 || usageFilter == 2) ? usageFilter : 0;
         int finalPageIndex = Math.max(0, pageIndex);
         int finalPageSize = (pageSize <= 0) ? DEFAULT_PAGE_SIZE : pageSize;
 
         PagedResponse<CategoryDisplayDTO> pagedResponse = CategoryRepository.getInstance()
-                .filterCategoriesPagedDisplay(cleanKeyword, finalStatusId, finalPageIndex, finalPageSize);
+                .filterCategoriesPagedDisplay(cleanKeyword, finalStatusId, finalSearchBy, finalUsageFilter,
+                        createdFrom, createdTo, finalPageIndex, finalPageSize);
 
         return new BUSResult(BUSOperationResult.SUCCESS, null, pagedResponse);
     }

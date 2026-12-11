@@ -94,10 +94,21 @@ public class SupplierRepository extends BaseRepository<SupplierDTO, Integer> {
 
     public PagedResponse<SupplierDisplayDTO> filterSuppliersPagedForManageDisplay(
             String keyword, int statusId, int pageIndex, int pageSize) {
+        return filterSuppliersPagedForManageDisplay(keyword, statusId, "", 0, 0, pageIndex, pageSize);
+    }
+
+    public PagedResponse<SupplierDisplayDTO> filterSuppliersPagedForManageDisplay(
+            String keyword, int statusId, String addressKeyword, int importHistory, int emailFilter,
+            int pageIndex, int pageSize) {
         String sql = SqlLoader.sql("supplier/filter-suppliers-paged-for-manage-display.sql");
         String term = keyword == null ? "" : keyword.trim().toLowerCase(java.util.Locale.ROOT);
+        String cleanAddr = addressKeyword == null ? "" : addressKeyword.trim().toLowerCase(java.util.Locale.ROOT);
         var filters = new MapSqlParameterSource("statusId", statusId)
-                .addValue("pattern", "%" + term + "%");
+                .addValue("pattern", "%" + term + "%")
+                .addValue("addressFilter", cleanAddr)
+                .addValue("addressPattern", "%" + cleanAddr + "%")
+                .addValue("importHistory", importHistory)
+                .addValue("emailFilter", emailFilter);
         return PagedJdbcQuery.query(sql, filters, pageIndex, pageSize,
                 (row, index) -> mapResultSetToDisplayObject(row));
     }

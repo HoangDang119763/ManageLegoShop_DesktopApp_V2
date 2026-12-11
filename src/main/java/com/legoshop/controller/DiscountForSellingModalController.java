@@ -19,6 +19,7 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -40,9 +41,15 @@ public class DiscountForSellingModalController implements ModalController {
     @FXML
     private TextField txtSearchDiscount;
     @FXML
+    private ComboBox<String> cbTypeFilter;
+    @FXML
+    private ComboBox<String> cbEligibleFilter;
+    @FXML
+    private ComboBox<String> cbSortFilter;
+    @FXML
     private Button btnRefreshFilter;
     @FXML
-    private Button btnSearchDiscount, btnSubmitDiscount;
+    private Button btnSubmitDiscount;
 
     // Table & Columns
     @FXML
@@ -70,6 +77,7 @@ public class DiscountForSellingModalController implements ModalController {
     private BigDecimal price;
     @Getter
     private SessionManagerService session;
+    private boolean isResetting = false;
 
     // ==================== LIFECYCLE ====================
     @FXML
@@ -79,12 +87,28 @@ public class DiscountForSellingModalController implements ModalController {
 
         // Setup table columns
         setupTableColumns();
+        loadFilterCombos();
 
         // Setup listeners
         setupListeners();
 
-        // DO NOT load initial data - use lazy loading (only load when user searches)
-        // Ngăn tải dữ liệu ngay khi mở modal - chỉ tải khi người dùng tìm kiếm
+        // Auto-load active discounts when opening modal
+        javafx.application.Platform.runLater(this::handleSearch);
+    }
+
+    private void loadFilterCombos() {
+        if (cbTypeFilter != null) {
+            cbTypeFilter.getItems().setAll("Tất cả loại", "Phần trăm", "Giảm cứng");
+            cbTypeFilter.getSelectionModel().selectFirst();
+        }
+        if (cbEligibleFilter != null) {
+            cbEligibleFilter.getItems().setAll("Tất cả", "Đủ điều kiện đơn hiện tại");
+            cbEligibleFilter.getSelectionModel().selectFirst();
+        }
+        if (cbSortFilter != null) {
+            cbSortFilter.getItems().setAll("Mặc định", "Mã KM A → Z", "Tên chương trình A → Z");
+            cbSortFilter.getSelectionModel().selectFirst();
+        }
     }
 
     @Override
@@ -113,9 +137,24 @@ public class DiscountForSellingModalController implements ModalController {
     private void setupListeners() {
         // Search input - real-time filtering without pagination
         txtSearchDiscount.setOnAction(e -> handleSearch());
-
-        // Search/Filter button
-        btnSearchDiscount.setOnAction(e -> handleSearch());
+        UiUtils.gI().applySearchDebounce(txtSearchDiscount, 400, () -> {
+            if (!isResetting) handleSearch();
+        });
+        if (cbTypeFilter != null) {
+            cbTypeFilter.setOnAction(e -> {
+                if (!isResetting) handleSearch();
+            });
+        }
+        if (cbEligibleFilter != null) {
+            cbEligibleFilter.setOnAction(e -> {
+                if (!isResetting) handleSearch();
+            });
+        }
+        if (cbSortFilter != null) {
+            cbSortFilter.setOnAction(e -> {
+                if (!isResetting) handleSearch();
+            });
+        }
 
         // Refresh filter button - clear search and reset table
         btnRefreshFilter.setOnAction(e -> handleRefreshFilter());
@@ -133,13 +172,40 @@ public class DiscountForSellingModalController implements ModalController {
      */
     private void handleSearch() {
         String keyword = txtSearchDiscount.getText().trim();
+        String typeMode = (cbTypeFilter == null || cbTypeFilter.getValue() == null)
+                ? "Tất cả loại" : cbTypeFilter.getValue();
+        String eligibleMode = (cbEligibleFilter == null || cbEligibleFilter.getValue() == null)
+                ? "Tất cả" : cbEligibleFilter.getValue();
+        String sortMode = (cbSortFilter == null || cbSortFilter.getValue() == null)
+                ? "Mặc định" : cbSortFilter.getValue();
 
         TaskUtil.executeSecure(loadingOverlay, PermissionKey.INVOICE_INSERT,
                 () -> discountService.filterDiscountsByKeywordForInvoice(keyword),
                 result -> {
                     if (result.isSuccess()) {
                         ArrayList<DiscountForInvoiceDTO> res = result.getData();
-                        tbvDiscount.setItems(FXCollections.observableArrayList(res));
+                        java.util.List<DiscountForInvoiceDTO> filtered = new ArrayList<>();
+                        if (res != null) {
+                            for (DiscountForInvoiceDTO d : res) {
+                                if ("Phần trăm".equals(typeMode) && d.getType() != DiscountType.PERCENTAGE.getCode()) {
+                                    continue;
+                                }
+                                if ("Giảm cứng".equals(typeMode) && d.getType() != DiscountType.FIXED_AMOUNT.getCode()) {
+                                    continue;
+                                }
+                                if ("Đủ điều kiện đơn hiện tại".equals(eligibleMode) && price != null
+                                        && !isValid(d.getDetailDiscountList())) {
+                                    continue;
+                                }
+                                filtered.add(d);
+                            }
+                        }
+                        if ("Mã KM A → Z".equals(sortMode)) {
+                            filtered.sort((a, b) -> String.valueOf(a.getCode()).compareToIgnoreCase(String.valueOf(b.getCode())));
+                        } else if ("Tên chương trình A → Z".equals(sortMode)) {
+                            filtered.sort((a, b) -> String.valueOf(a.getName()).compareToIgnoreCase(String.valueOf(b.getName())));
+                        }
+                        tbvDiscount.setItems(FXCollections.observableArrayList(filtered));
                         tbvDiscount.getSelectionModel().clearSelection();
                     }
 
@@ -151,9 +217,13 @@ public class DiscountForSellingModalController implements ModalController {
      * Làm mới bộ lọc - xóa ô tìm kiếm và đặt lại bảng
      */
     private void handleRefreshFilter() {
+        isResetting = true;
         txtSearchDiscount.clear();
-        tbvDiscount.setItems(FXCollections.observableArrayList());
-        tbvDiscount.getSelectionModel().clearSelection();
+        if (cbTypeFilter != null) cbTypeFilter.getSelectionModel().selectFirst();
+        if (cbEligibleFilter != null) cbEligibleFilter.getSelectionModel().selectFirst();
+        if (cbSortFilter != null) cbSortFilter.getSelectionModel().selectFirst();
+        javafx.application.Platform.runLater(() -> isResetting = false);
+        handleSearch();
         Stage currentStage = (Stage) btnRefreshFilter.getScene().getWindow();
         NotificationUtils.showToast(currentStage, AppMessages.GENERAL_REFRESH_SUCCESS);
     }
@@ -166,16 +236,16 @@ public class DiscountForSellingModalController implements ModalController {
         selectedDiscount = tbvDiscount.getSelectionModel().getSelectedItem();
 
         if (selectedDiscount == null) {
-            NotificationUtils.showErrorAlert(AppMessages.text("discount-for-selling-modal-controller.vui-long-chon-ma-khuyen-mai"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("discount-for-selling-modal-controller.voucher.selection-required"), AppMessages.DIALOG_TITLE);
             return;
         }
 
         if (!isValid(selectedDiscount.getDetailDiscountList())) {
-            NotificationUtils.showErrorAlert(AppMessages.text("discount-for-selling-modal-controller.vui-long-mua-them-toi-thieu") +
+            NotificationUtils.showErrorAlert(AppMessages.text("discount-for-selling-modal-controller.voucher.minimum-spend.prefix") +
                     ValidationUtils.getInstance().formatCurrency(
                             selectedDiscount.getDetailDiscountList().getFirst().getTotalPriceInvoice().subtract(price))
                     +
-                    AppMessages.text("discount-for-selling-modal-controller.d-de-dung-voucher-nay"), AppMessages.text("dialog.title"));
+                    AppMessages.text("discount-for-selling-modal-controller.voucher.minimum-spend.suffix"), AppMessages.text("dialog.title"));
             return;
         }
         isSelectSuccess = true;

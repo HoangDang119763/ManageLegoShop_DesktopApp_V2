@@ -22,7 +22,7 @@
                 <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="modal-header">
                     <children>
                         <FontAwesomeIcon fill="#0D7377" glyphName="TRUCK" size="1.25em" />
-                        <Label fx:id="modalName" styleClass="modal-title" text="Thông tin nhà cung cấp" />
+                        <Label fx:id="modalName" styleClass="modal-title" text="%view.suppliermodal.information.supplier" />
                         <Region HBox.hgrow="ALWAYS" />
                         <Button fx:id="closeBtn" focusTraversable="false" mnemonicParsing="false" styleClass="modal-close-btn">
                             <graphic>
@@ -52,31 +52,31 @@
                             </rowConstraints>
                             <children>
                                 <VBox spacing="5.0">
-                                    <Label styleClass="form-label" text="Mã nhà cung cấp" />
+                                    <Label styleClass="form-label" text="%view.suppliermodal.code.supplier" />
                                     <TextField fx:id="txtSupplierId" editable="false" styleClass="app-input, app-input-readonly" />
                                 </VBox>
                                 <VBox spacing="5.0" GridPane.columnIndex="1">
-                                    <Label styleClass="form-label" text="Trạng thái" />
-                                    <ComboBox fx:id="cbSelectStatus" maxWidth="1.7976931348623157E308" promptText="Chọn trạng thái" styleClass="app-combo" />
+                                    <Label styleClass="form-label" text="%view.suppliermodal.status" />
+                                    <ComboBox fx:id="cbSelectStatus" maxWidth="1.7976931348623157E308" promptText="%view.suppliermodal.select.status" styleClass="app-combo" />
                                 </VBox>
 
                                 <VBox spacing="5.0" GridPane.columnSpan="2" GridPane.rowIndex="1">
-                                    <Label styleClass="form-label" text="Tên công ty *" />
-                                    <TextField fx:id="txtCompanyName" promptText="Nhập tên đầy đủ của nhà cung cấp" styleClass="app-input" />
+                                    <Label styleClass="form-label" text="%view.suppliermodal.company.name" />
+                                    <TextField fx:id="txtCompanyName" promptText="%view.suppliermodal.import.name.of.supplier" styleClass="app-input" />
                                 </VBox>
 
                                 <VBox spacing="5.0" GridPane.rowIndex="2">
-                                    <Label styleClass="form-label" text="Số điện thoại *" />
-                                    <TextField fx:id="txtPhone" promptText="Số liên hệ" styleClass="app-input" />
+                                    <Label styleClass="form-label" text="%view.suppliermodal.phone" />
+                                    <TextField fx:id="txtPhone" promptText="%view.suppliermodal.number" styleClass="app-input" />
                                 </VBox>
                                 <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
-                                    <Label styleClass="form-label" text="Email" />
-                                    <TextField fx:id="txtEmail" promptText="Địa chỉ email" styleClass="app-input" />
+                                    <Label styleClass="form-label" text="%view.suppliermodal.email" />
+                                    <TextField fx:id="txtEmail" promptText="%view.suppliermodal.address.email" styleClass="app-input" />
                                 </VBox>
 
                                 <VBox spacing="5.0" GridPane.columnSpan="2" GridPane.rowIndex="3">
-                                    <Label styleClass="form-label" text="Địa chỉ *" />
-                                    <TextField fx:id="txtAddress" promptText="Nhập địa chỉ trụ sở" styleClass="app-input" />
+                                    <Label styleClass="form-label" text="%view.suppliermodal.address" />
+                                    <TextField fx:id="txtAddress" promptText="%view.suppliermodal.import.address.number" styleClass="app-input" />
                                 </VBox>
                             </children>
                         </GridPane>
@@ -87,7 +87,7 @@
             <bottom>
                 <HBox alignment="CENTER_RIGHT" spacing="10.0" styleClass="modal-footer">
                     <children>
-                        <Button fx:id="saveBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="Lưu dữ liệu">
+                        <Button fx:id="saveBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="%view.suppliermodal.save.data">
                             <graphic>
                                 <FontAwesomeIcon glyphName="SAVE" size="1.05em" styleClass="btn-icon" />
                             </graphic>

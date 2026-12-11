@@ -225,7 +225,7 @@ public class AuthorizeModalController {
                     if (requireViewBeforeOthers && viewPermissionCheckBox != null
                             && cb != viewPermissionCheckBox && !viewPermissionCheckBox.isSelected()) {
                         NotificationUtils.showErrorAlert(
-                                AppMessages.text("authorize-modal-controller.vui-long-bat-quyen-xem-truoc-khi-chon"),
+                                AppMessages.text("authorize-modal-controller.view.permission-required"),
                                 AppMessages.text("dialog.title"));
                         cb.setSelected(false);
                         return;
@@ -274,14 +274,14 @@ public class AuthorizeModalController {
 
     private void handleSave() {
         if (!UiUtils.gI().showConfirmAlert(
-                AppMessages.text("authorize-modal-controller.ban-chac-chan-luu-phan-quyen-nay"),
+                AppMessages.text("authorize-modal-controller.save.confirmation"),
                 AppMessages.text("dialog.title.confirm"))) {
             return;
         }
 
         if (role == null) {
             NotificationUtils.showErrorAlert(
-                    AppMessages.text("authorize-modal-controller.chuc-vu-khong-hop-le"),
+                    AppMessages.text("authorize-modal-controller.role.invalid"),
                     AppMessages.text("dialog.title"));
             return;
         }

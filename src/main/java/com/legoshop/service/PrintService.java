@@ -19,6 +19,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public class PrintService {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(PrintService.class);
     private static final PrintService INSTANCE = new PrintService();
     private static final String FONT_PATH = "src/main/resources/fonts/arial-unicode-ms.ttf";
     private static final BaseColor PRIMARY_COLOR = new BaseColor(31, 125, 132); // Màu #1f7d84
@@ -40,7 +41,7 @@ public class PrintService {
             InvoicePDFDTO invoice = invBus.getInvoiceForPDF(invoiceId);
 
             if (invoice == null) {
-                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("print-service.khong-tim-thay-hoa-don-hoac-chua-hoan"));
+                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("print-service.invoice.not-found-or-incomplete"));
             }
 
             String filePath;
@@ -64,11 +65,11 @@ public class PrintService {
 
             createInvoicePDF(invoice, filePath);
 
-            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("print-service.xuat-pdf-thanh-cong"));
+            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("print-service.pdf.export.success"));
         } catch (Exception e) {
             System.err.println("Lỗi khi in hóa đơn: " + e.getMessage());
-            e.printStackTrace();
-            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("print-service.loi-khi-in-hoa-don") + e.getMessage());
+            log.error("Operation failed", e);
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("print-service.invoice.print.failed") + e.getMessage());
         }
     }
 
@@ -91,13 +92,13 @@ public class PrintService {
             headerTable.setWidthPercentage(100);
             headerTable.setWidths(new float[] { 70, 30 });
 
-            PdfPCell titleCell = new PdfPCell(new Phrase("HÓA ĐƠN BÁN HÀNG", titleFont));
+            PdfPCell titleCell = new PdfPCell(new Phrase(AppMessages.text("ui.print.invoice.sales"), titleFont));
             titleCell.setBorder(Rectangle.NO_BORDER);
             titleCell.setVerticalAlignment(Element.ALIGN_BOTTOM);
             titleCell.setPaddingBottom(10f);
             headerTable.addCell(titleCell);
 
-            PdfPCell invoiceIdCell = new PdfPCell(new Phrase("Mã số: #" + invoice.getId(), boldFont));
+            PdfPCell invoiceIdCell = new PdfPCell(new Phrase(AppMessages.text("ui.print.code.number") + invoice.getId(), boldFont));
             invoiceIdCell.setBorder(Rectangle.NO_BORDER);
             invoiceIdCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
             invoiceIdCell.setVerticalAlignment(Element.ALIGN_BOTTOM);
@@ -123,19 +124,19 @@ public class PrintService {
             infoTable.setWidthPercentage(100);
             infoTable.setWidths(new float[] { 18, 32, 20, 30 });
 
-            addInfoCell(infoTable, "Khách hàng:", labelFont);
+            addInfoCell(infoTable, AppMessages.text("ui.print.customer"), labelFont);
             addInfoCell(infoTable, invoice.getCustomerName(), normalFont);
-            addInfoCell(infoTable, "Người lập:", labelFont);
+            addInfoCell(infoTable, AppMessages.text("ui.print.created.by"), labelFont);
             addInfoCell(infoTable, invoice.getEmployeeName(), normalFont);
 
-            addInfoCell(infoTable, "Ngày tạo:", labelFont);
+            addInfoCell(infoTable, AppMessages.text("ui.print.created.date"), labelFont);
             addInfoCell(infoTable, invoice.getCreatedAt().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")),
                     normalFont);
 
             String discountStr = (invoice.getDiscountCode() != null)
                     ? invoice.getDiscountCode() + " (-" + formatCurrency(invoice.getDiscountAmount()) + ")"
-                    : "Không có";
-            addInfoCell(infoTable, "Khuyến mãi:", labelFont);
+                    : AppMessages.text("ui.print.none");
+            addInfoCell(infoTable, AppMessages.text("ui.print.promotion"), labelFont);
             addInfoCell(infoTable, discountStr, normalFont);
 
             document.add(infoTable);
@@ -147,7 +148,7 @@ public class PrintService {
             // STT: 8%, Tên: 42%, SL: 10%, Đơn giá: 20%, Thành tiền: 20%
             dataTable.setWidths(new float[] { 8, 42, 10, 20, 20 });
 
-            String[] headers = { "STT", "Sản phẩm", "SL", "Đơn giá", "Thành tiền" };
+            String[] headers = { "STT", AppMessages.text("ui.main.product"), "SL", AppMessages.text("ui.print.unit.price"), AppMessages.text("ui.print.amount") };
             for (String h : headers) {
                 PdfPCell hCell = new PdfPCell(new Phrase(h, headerFont));
                 hCell.setBackgroundColor(PRIMARY_COLOR);
@@ -174,17 +175,17 @@ public class PrintService {
             footerWrapper.setWidths(new float[] { 60, 40 });
 
             PdfPCell noteCell = new PdfPCell(
-                    new Phrase("Cảm ơn quý khách đã mua sắm!", new Font(baseFont, 11, Font.ITALIC, BaseColor.GRAY)));
+                    new Phrase(AppMessages.text("ui.print.on.quarter.completed"), new Font(baseFont, 11, Font.ITALIC, BaseColor.GRAY)));
             noteCell.setBorder(Rectangle.NO_BORDER);
             footerWrapper.addCell(noteCell);
 
             PdfPTable summaryTable = new PdfPTable(2);
-            addSummaryRow(summaryTable, "Tổng cộng:", formatCurrency(invoice.getTotalPrice()), normalFont, false);
-            addSummaryRow(summaryTable, "Giảm giá:", "-" + formatCurrency(invoice.getDiscountAmount()), normalFont,
+            addSummaryRow(summaryTable, AppMessages.text("ui.print.total"), formatCurrency(invoice.getTotalPrice()), normalFont, false);
+            addSummaryRow(summaryTable, AppMessages.text("ui.print.discount"), "-" + formatCurrency(invoice.getDiscountAmount()), normalFont,
                     false);
 
             BigDecimal finalAmt = invoice.getTotalPrice().subtract(invoice.getDiscountAmount()).max(BigDecimal.ZERO);
-            addSummaryRow(summaryTable, "Thành tiền:", formatCurrency(finalAmt),
+            addSummaryRow(summaryTable, AppMessages.text("ui.print.amount.2"), formatCurrency(finalAmt),
                     new Font(baseFont, 16, Font.BOLD, PRIMARY_COLOR), true);
 
             PdfPCell summaryCell = new PdfPCell(summaryTable);
@@ -203,7 +204,7 @@ public class PrintService {
 
         } catch (Exception e) {
             System.err.println("Lỗi xử lý PDF: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Operation failed", e);
         }
     }
 
@@ -248,6 +249,6 @@ public class PrintService {
     }
 
     private String formatCurrency(BigDecimal amount) {
-        return (amount == null) ? "0đ" : String.format("%,.0f", amount.doubleValue()) + "đ";
+        return (amount == null) ? AppMessages.text("ui.print.message") : String.format("%,.0f", amount.doubleValue()) + AppMessages.text("ui.print.message.2");
     }
 }

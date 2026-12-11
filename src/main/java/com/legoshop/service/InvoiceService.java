@@ -35,6 +35,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public class InvoiceService extends BaseService<InvoiceDTO, Integer> {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(InvoiceService.class);
     private static final InvoiceService INSTANCE = new InvoiceService();
 
     public static InvoiceService getInstance() {
@@ -140,11 +141,20 @@ public class InvoiceService extends BaseService<InvoiceDTO, Integer> {
 
     public BUSResult filterInvoicesPagedForManage(String keyword, int statusId, int employeeId, int customerId,
             int pageIndex, int pageSize) {
+        return filterInvoicesPagedForManage(keyword, statusId, employeeId, customerId,
+                null, null, null, null, 0, pageIndex, pageSize);
+    }
+
+    public BUSResult filterInvoicesPagedForManage(String keyword, int statusId, int employeeId, int customerId,
+            java.time.LocalDate fromDate, java.time.LocalDate toDate,
+            BigDecimal minTotal, BigDecimal maxTotal, int discountFilter,
+            int pageIndex, int pageSize) {
         int finalPageIndex = Math.max(0, pageIndex);
         int finalPageSize = (pageSize <= 0) ? DEFAULT_PAGE_SIZE : pageSize;
         int finalStatusId = (statusId <= 0) ? -1 : statusId;
         int finalEmployeeId = (employeeId <= 0) ? -1 : employeeId;
         int finalCustomerId = (customerId <= 0) ? -1 : customerId;
+        int finalDiscountFilter = (discountFilter == 1 || discountFilter == 2) ? discountFilter : 0;
 
         int finalSearchId = -1;
         try {
@@ -158,6 +168,7 @@ public class InvoiceService extends BaseService<InvoiceDTO, Integer> {
         // Gọi DAL với JOIN để lấy dữ liệu hoàn chỉnh
         PagedResponse<InvoiceDisplayDTO> pagedData = InvoiceRepository.getInstance()
                 .filterInvoicesPagedForManage(finalSearchId, finalStatusId, finalEmployeeId, finalCustomerId,
+                        fromDate, toDate, minTotal, maxTotal, finalDiscountFilter,
                         finalPageIndex, finalPageSize);
 
         return new BUSResult(BUSOperationResult.SUCCESS, null, pagedData);
@@ -389,7 +400,7 @@ public class InvoiceService extends BaseService<InvoiceDTO, Integer> {
             // Commit transaction
             conn.commit();
 
-            finalMessage = "Bán hàng thành công!";
+            finalMessage = AppMessages.text("ui.invoice.sales.success");
             finalResult = new BUSResult(BUSOperationResult.SUCCESS, finalMessage);
 
         } catch (Exception e) {
@@ -398,28 +409,28 @@ public class InvoiceService extends BaseService<InvoiceDTO, Integer> {
                 try {
                     conn.rollback();
                 } catch (SQLException ex) {
-                    ex.printStackTrace();
+                    log.error("Operation failed", ex);
                 }
             }
 
             // Return appropriate error message
             String errCode = e.getMessage();
             if ("INVOICE_MASTER_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.loi-khi-tao-phieu-ban"));
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.invoice.create.failed"));
             } else if ("DETAIL_INVOICE_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.loi-khi-tao-chi-tiet-phieu-ban"));
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.line.create.failed"));
             } else if ("INSUFFICIENT_STOCK".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.so-luong-san-pham-khong-du-de-ban"));
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.stock.insufficient"));
             } else if ("UPDATE_STOCK_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.loi-khi-cap-nhat-ton-kho-san-pham"));
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.stock.update.failed"));
             } else if ("UPDATE_PRICE_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.loi-khi-cap-nhat-gia-ban-moi"));
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.sale-price.update.failed"));
             } else if ("UPDATE_PUSHED_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.loi-khi-cap-nhat-trang-thai-day-gia"));
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.price-push-status.update.failed"));
             } else if ("SET_STOCK_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.loi-khi-cap-nhat-ton-kho-tu-lo"));
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.batch-stock.update.failed"));
             } else if ("UPDATE_IMPORT_STATUS_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.loi-khi-cap-nhat-trang-thai-phieu-nhap"));
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.receipt-status.update.failed"));
             } else {
                 finalResult = new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.DB_ERROR + ": " + errCode);
             }
@@ -429,7 +440,7 @@ public class InvoiceService extends BaseService<InvoiceDTO, Integer> {
                     conn.setAutoCommit(true);
                     conn.close();
                 } catch (SQLException e) {
-                    e.printStackTrace();
+                    log.error("Operation failed", e);
                 }
             }
         }

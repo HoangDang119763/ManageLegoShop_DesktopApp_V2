@@ -1,5 +1,7 @@
 package com.legoshop.service;
 
+import com.legoshop.util.AppMessages;
+
 import com.legoshop.dto.BUSResult;
 import com.legoshop.dto.DetailDiscountDTO;
 import com.legoshop.dto.DiscountDTO;
@@ -28,11 +30,11 @@ public final class DiscountWorkbook {
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final List<String> IMPORT_HEADERS = List.of(
-            "Mã KM", "Tên chương trình", "Loại (0: % / 1: Tiền cố định)",
-            "Ngày bắt đầu (dd/MM/yyyy)", "Ngày kết thúc (dd/MM/yyyy)",
-            "Hóa đơn tối thiểu", "Mức giảm");
+            AppMessages.text("ui.discountworkbook.code.2"), AppMessages.text("ui.discountworkbook.name"), AppMessages.text("ui.discountworkbook.type.0.1.money.yes"),
+            AppMessages.text("ui.discountworkbook.start.date"), AppMessages.text("ui.discountworkbook.end.date"),
+            AppMessages.text("ui.discountworkbook.invoice.minimum"), AppMessages.text("ui.discountworkbook.message"));
     private static final List<String> EXPORT_HEADERS = List.of(
-            "Mã KM", "Tên chương trình", "Loại KM", "Ngày bắt đầu", "Ngày kết thúc");
+            AppMessages.text("ui.discountworkbook.code.2"), AppMessages.text("ui.discountworkbook.name"), AppMessages.text("ui.discountworkbook.type"), AppMessages.text("ui.statistic.start.date"), AppMessages.text("ui.statistic.end.date"));
 
     private DiscountWorkbook() {
     }
@@ -42,8 +44,8 @@ public final class DiscountWorkbook {
             LocalDate start = LocalDate.now().plusDays(1);
             LocalDate end = start.plusDays(14);
             List<List<String>> sampleRows = List.of(
-                    List.of("SALE2026", "Khuyến mãi cuối tuần", "1", start.format(DATE_FMT), end.format(DATE_FMT), "100000", "15000"),
-                    List.of("SALE2026", "Khuyến mãi cuối tuần", "1", start.format(DATE_FMT), end.format(DATE_FMT), "300000", "50000")
+                    List.of("SALE2026", AppMessages.text("ui.discountworkbook.promotion.last"), "1", start.format(DATE_FMT), end.format(DATE_FMT), "100000", "15000"),
+                    List.of("SALE2026", AppMessages.text("ui.discountworkbook.promotion.last"), "1", start.format(DATE_FMT), end.format(DATE_FMT), "300000", "50000")
             );
             ExcelService.getInstance().<List<String>>exportRows(
                     file.getAbsolutePath(),
@@ -56,9 +58,9 @@ public final class DiscountWorkbook {
                     },
                     true);
             openFileIfSupported(file);
-            return new BUSResult(BUSOperationResult.SUCCESS, "Đã lưu file mẫu khuyến mãi: " + file.getName());
+            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("ui.discountworkbook.saved.template.promotion") + file.getName());
         } catch (IOException e) {
-            return new BUSResult(BUSOperationResult.FAIL, "Lỗi tạo file mẫu khuyến mãi: " + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("ui.discountworkbook.error.create.file.template.promotion") + e.getMessage());
         }
     }
 
@@ -66,7 +68,7 @@ public final class DiscountWorkbook {
         try {
             List<DiscountDTO> discounts = DiscountService.getInstance().getAll();
             if (discounts == null || discounts.isEmpty()) {
-                return new BUSResult(BUSOperationResult.FAIL, "Không có dữ liệu khuyến mãi để xuất.");
+                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("ui.discountworkbook.no.data.promotion.export"));
             }
             ExcelService.getInstance().<DiscountDTO>exportRows(
                     file.getAbsolutePath(),
@@ -81,16 +83,16 @@ public final class DiscountWorkbook {
                     },
                     true);
             openFileIfSupported(file);
-            return new BUSResult(BUSOperationResult.SUCCESS, "Xuất danh sách khuyến mãi thành công!");
+            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("ui.discountworkbook.export.success"));
         } catch (IOException e) {
-            return new BUSResult(BUSOperationResult.FAIL, "Lỗi xuất Excel khuyến mãi: " + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("ui.discountworkbook.error.export.excel.promotion") + e.getMessage());
         }
     }
 
     public static BUSResult importFile(File file) {
         try (var workbook = WorkbookFactory.create(file)) {
             if (workbook.getNumberOfSheets() == 0 || workbook.getSheetAt(0).getRow(0) == null) {
-                return new BUSResult(BUSOperationResult.INVALID_DATA, "File Excel không hợp lệ hoặc không có tiêu đề.");
+                return new BUSResult(BUSOperationResult.INVALID_DATA, AppMessages.text("ui.customerworkbook.excel.invalid.or.none"));
             }
             var sheet = workbook.getSheetAt(0);
             var formatter = new DataFormatter(Locale.ROOT);
@@ -98,7 +100,7 @@ public final class DiscountWorkbook {
             for (int i = 0; i < IMPORT_HEADERS.size(); i++) {
                 if (!IMPORT_HEADERS.get(i).equals(formatter.formatCellValue(header.getCell(i)).trim())) {
                     return new BUSResult(BUSOperationResult.INVALID_DATA,
-                            "Tiêu đề cột không đúng mẫu (cần: " + String.join(", ", IMPORT_HEADERS) + ").");
+                            AppMessages.text("ui.customerworkbook.header.column.no.correct.template.required") + String.join(", ", IMPORT_HEADERS) + ").");
                 }
             }
 
@@ -132,7 +134,7 @@ public final class DiscountWorkbook {
                 } catch (Exception ex) {
                     skipped++;
                     if (errors.size() < 5) {
-                        errors.add("Dòng " + (row.getRowNum() + 1) + ": Dữ liệu không hợp lệ (" + ex.getMessage() + ").");
+                        errors.add(AppMessages.text("ui.customerworkbook.row") + (row.getRowNum() + 1) + AppMessages.text("ui.discountworkbook.data.invalid") + ex.getMessage() + ").");
                     }
                 }
             }
@@ -146,20 +148,20 @@ public final class DiscountWorkbook {
                 } else {
                     skipped++;
                     if (errors.size() < 5) {
-                        errors.add("Mã " + entry.getKey() + ": " + res.getMessage());
+                        errors.add(AppMessages.text("ui.discountworkbook.code") + entry.getKey() + ": " + res.getMessage());
                     }
                 }
             }
 
             if (imported == 0) {
-                String detail = errors.isEmpty() ? "File không có dữ liệu hợp lệ." : String.join("\n", errors);
+                String detail = errors.isEmpty() ? AppMessages.text("ui.customerworkbook.no.data.valid") : String.join("\n", errors);
                 return new BUSResult(BUSOperationResult.INVALID_DATA, detail);
             }
-            String msg = "Đã nhập " + imported + " chương trình khuyến mãi"
-                    + (skipped > 0 ? " (bỏ qua " + skipped + " dòng/mã lỗi hoặc trùng)." : ".");
+            String msg = AppMessages.text("ui.customerworkbook.imported") + imported + AppMessages.text("ui.discountworkbook.promotion")
+                    + (skipped > 0 ? AppMessages.text("ui.customerworkbook.skip") + skipped + AppMessages.text("ui.discountworkbook.row.code.error.or.duplicate") : ".");
             return new BUSResult(BUSOperationResult.SUCCESS, msg);
         } catch (IOException e) {
-            return new BUSResult(BUSOperationResult.FAIL, "Lỗi đọc file Excel: " + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("ui.customerworkbook.error.read.file.excel") + e.getMessage());
         }
     }
 

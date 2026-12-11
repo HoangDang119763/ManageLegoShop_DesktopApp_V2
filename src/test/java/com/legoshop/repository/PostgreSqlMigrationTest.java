@@ -3,6 +3,36 @@ package com.legoshop.repository;
 import com.legoshop.service.ImportService;
 import com.legoshop.service.InvoiceService;
 import com.legoshop.service.StatusService;
+import com.legoshop.service.AccountService;
+import com.legoshop.service.CategoryService;
+import com.legoshop.service.CustomerService;
+import com.legoshop.service.CustomerWorkbook;
+import com.legoshop.service.DepartmentService;
+import com.legoshop.service.DiscountService;
+import com.legoshop.service.DiscountWorkbook;
+import com.legoshop.service.EmployeeService;
+import com.legoshop.service.PositionService;
+import com.legoshop.service.PrintService;
+import com.legoshop.service.ProductService;
+import com.legoshop.service.StatisticService;
+import com.legoshop.service.RolePermissionService;
+import com.legoshop.service.RoleService;
+import com.legoshop.service.SupplierService;
+import com.legoshop.service.SupplierWorkbook;
+import com.legoshop.dto.AccountDTO;
+import com.legoshop.dto.CategoryDTO;
+import com.legoshop.dto.CustomerDTO;
+import com.legoshop.dto.DepartmentDTO;
+import com.legoshop.dto.DetailDiscountDTO;
+import com.legoshop.dto.DiscountDTO;
+import com.legoshop.dto.EmployeeDTO;
+import com.legoshop.dto.EmployeeSessionDTO;
+import com.legoshop.dto.PositionDTO;
+import com.legoshop.dto.RoleDTO;
+import com.legoshop.dto.SupplierDTO;
+import com.legoshop.enums.BUSOperationResult;
+import com.legoshop.enums.DiscountType;
+import com.legoshop.enums.ViewBy;
 import com.legoshop.dto.DetailImportDTO;
 import com.legoshop.dto.DetailInvoiceDTO;
 import com.legoshop.dto.UpdateStockInfoDTO;
@@ -15,19 +45,266 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.junit.jupiter.api.parallel.Isolated;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.MountableFile;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @EnabledIfEnvironmentVariable(named = "RUN_POSTGRES_TESTS", matches = "true")
+@Testcontainers
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+@Execution(ExecutionMode.SAME_THREAD)
+@Isolated("The legacy JDBC bridge is shared across Spring test contexts")
 @SpringBootTest(classes = DesktopSpringConfiguration.class,
         webEnvironment = SpringBootTest.WebEnvironment.NONE)
 class PostgreSqlMigrationTest {
+    @Container
+    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:17-alpine")
+            .withDatabaseName("lego_shop_test")
+            .withUsername("lego_test")
+            .withPassword("lego_test")
+            .withTmpFs(java.util.Map.of("/var/lib/postgresql/data", "rw"))
+            .withReuse(false)
+            .withCopyFileToContainer(MountableFile.forClasspathResource("db/bootstrap/01_schema.sql"),
+                    "/docker-entrypoint-initdb.d/01_schema.sql")
+            .withCopyFileToContainer(MountableFile.forClasspathResource("db/bootstrap/03_triggers.sql"),
+                    "/docker-entrypoint-initdb.d/03_triggers.sql")
+            .withCopyFileToContainer(MountableFile.forClasspathResource("db/bootstrap/04_seed_data.sql"),
+                    "/docker-entrypoint-initdb.d/04_seed_data.sql")
+            .withCopyFileToContainer(MountableFile.forClasspathResource("db/bootstrap/05_sync_identity.sql"),
+                    "/docker-entrypoint-initdb.d/05_sync_identity.sql");
+
+    @DynamicPropertySource
+    static void databaseProperties(DynamicPropertyRegistry properties) {
+        properties.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+        properties.add("spring.datasource.username", POSTGRES::getUsername);
+        properties.add("spring.datasource.password", POSTGRES::getPassword);
+    }
+
+    @org.junit.jupiter.api.BeforeEach
+    void loadStatusCache() {
+        StatusService.getInstance().loadCache();
+    }
+
+    @Test
+    void categoryLifecycleRejectsDuplicatesAndPreservesSystemCategory() {
+        var service = CategoryService.getInstance();
+        var category = new CategoryDTO(0, "Integration Category", 9);
+        assertSuccess(service.insert(category));
+        assertEquals("Integration Category", service.getById(category.getId()).getName());
+        assertEquals(BUSOperationResult.CONFLICT,
+                service.insert(new CategoryDTO(0, category.getName(), 9)).getCode());
+        category.setName("Updated Integration Category");
+        assertSuccess(service.update(category));
+        assertEquals(category.getName(), service.getById(category.getId()).getName());
+        assertFalse(service.delete(1).isSuccess());
+        assertSuccess(service.delete(category.getId()));
+        assertFalse(service.isCategoryActive(category.getId()));
+    }
+
+    @Test
+    void customerLifecyclePersistsUpdatesAndDeletesUnreferencedCustomer() {
+        var service = CustomerService.getInstance();
+        var customer = new CustomerDTO(0, "Pham", "Anh", "0901002001", "Test Street", null, 13);
+        assertSuccess(service.insert(customer));
+        assertEquals(BUSOperationResult.CONFLICT, service.insert(new CustomerDTO(customer)).getCode());
+        customer.setAddress("Updated Street");
+        assertSuccess(service.update(customer));
+        assertEquals("Updated Street", service.getById(customer.getId()).getAddress());
+        assertSuccess(service.delete(customer.getId()));
+        assertNull(service.getById(customer.getId()));
+    }
+
+    @Test
+    void supplierLifecyclePersistsUpdatesAndDeletesUnreferencedSupplier() {
+        var service = SupplierService.getInstance();
+        var supplier = new SupplierDTO(0, "Integration Supplier", "0901002002",
+                "Test Street", "supplier-integration@example.com", 11);
+        assertSuccess(service.insert(supplier));
+        assertEquals(BUSOperationResult.CONFLICT, service.insert(new SupplierDTO(supplier)).getCode());
+        supplier.setAddress("Updated Street");
+        assertSuccess(service.update(supplier));
+        assertEquals("Updated Street", service.getById(supplier.getId()).getAddress());
+        assertSuccess(service.delete(supplier.getId()));
+        assertNull(service.getById(supplier.getId()));
+    }
+
+    @Test
+    void rolePermissionsCanBeGrantedAndRevoked() {
+        var roles = RoleService.getInstance();
+        var permissions = RolePermissionService.getInstance();
+        var role = new RoleDTO(0, "Integration Role");
+        role.setDescription("Test role");
+        assertSuccess(roles.insert(role));
+        int roleId = roles.getAll().stream().filter(row -> row.getName().equals(role.getName()))
+                .findFirst().orElseThrow().getId();
+        int permissionId = PermissionRepository.getInstance().getAll().getFirst().getId();
+        assertFalse(permissions.hasPermission(roleId, permissionId));
+        assertSuccess(permissions.togglePermission(roleId, permissionId, true));
+        assertTrue(permissions.hasPermission(roleId, permissionId));
+        assertSuccess(permissions.togglePermission(roleId, permissionId, false));
+        assertFalse(permissions.hasPermission(roleId, permissionId));
+        assertSuccess(roles.delete(roleId));
+        assertNull(roles.getById(roleId));
+    }
+
+    @Test
+    void employeeAndAccountCommitTogetherAndSupportAuthentication() {
+        var employees = EmployeeService.getInstance();
+        var accounts = AccountService.getInstance();
+        var employee = new EmployeeDTO(0, "Pham", "Integration", "0901002003",
+                "employee-integration@example.com", LocalDate.of(1995, 1, 1), 1);
+        employee.setDepartmentId(1);
+        employee.setPositionId(1);
+        employee.setGender("Nam");
+        String initialPassword = "123456";
+        var account = new AccountDTO(0, "integrationemployee", initialPassword, 4, 2);
+        assertSuccess(employees.insertEmployeeFull(employee, account));
+        var stored = AccountRepository.getInstance().getByUsername(account.getUsername());
+        assertNotNull(stored);
+        assertNotEquals(initialPassword, stored.getPassword());
+        assertEquals(employee.getEmail(), employees.getByAccountId(stored.getId()).getEmail());
+        assertFalse(accounts.authenticate(account.getUsername(), "wrong-password", 30).isSuccess());
+        var login = accounts.authenticate(account.getUsername(), initialPassword, 30);
+        assertSuccess(login);
+        var session = (EmployeeSessionDTO) login.getData();
+        try {
+            assertTrue(AccountSessionRepository.isActive(stored.getId(), session.getSessionId()));
+        } finally {
+            AccountSessionRepository.release(stored.getId(), session.getSessionId());
+        }
+    }
+
+    @Test
+    void employeeInsertRollsBackTheAccountWhenThePositionDoesNotExist() {
+        var employee = new EmployeeDTO(0, "Pham", "Rollback", "0901002004",
+                "employee-rollback@example.com", LocalDate.of(1995, 1, 1), 1);
+        employee.setDepartmentId(1);
+        employee.setPositionId(Integer.MAX_VALUE);
+        employee.setGender("Nam");
+        var account = new AccountDTO(0, "rollbackemployee", "123456", 4, 2);
+
+        assertFalse(EmployeeService.getInstance().insertEmployeeFull(employee, account).isSuccess());
+        assertTrue(account.getId() > 0, "The account insert must run before the employee insert fails");
+        assertNull(AccountRepository.getInstance().getByUsername(account.getUsername()));
+        assertNull(EmployeeService.getInstance().getByAccountId(account.getId()));
+    }
+
+    @Test
+    void maintainsDepartmentAndPositionReferenceData() {
+        var departments = DepartmentService.getInstance();
+        var department = new DepartmentDTO(0, "Integration Department");
+        assertSuccess(departments.insert(department));
+        assertTrue(departments.isDepartmentActive(department.getId()));
+        assertEquals(BUSOperationResult.CONFLICT,
+                departments.insert(new DepartmentDTO(0, "integration department")).getCode());
+        assertSuccess(departments.delete(department.getId()));
+        assertFalse(departments.isDepartmentActive(department.getId()));
+
+        var positions = PositionService.getInstance();
+        var position = new PositionDTO(0, "Integration Position");
+        position.setMinExperience(0);
+        position.setMaxExperience(4);
+        position.setWage(BigDecimal.ZERO);
+        assertEquals(BUSOperationResult.INVALID_DATA, positions.insert(position).getCode());
+        position.setWage(BigDecimal.valueOf(10_000_000));
+        assertSuccess(positions.insert(position));
+        assertEquals(0, position.getWage().compareTo(positions.getById(position.getId()).getWage()));
+        assertSuccess(positions.delete(position.getId()));
+        assertNull(positions.getById(position.getId()));
+    }
+
+    @Test
+    void discountPersistsItsTierAndRejectsDuplicateCodes() {
+        var service = DiscountService.getInstance();
+        var discount = new DiscountDTO("INTEGRATION10", "Integration Discount", DiscountType.PERCENTAGE.getCode(),
+                LocalDate.now().plusDays(2), LocalDate.now().plusDays(5));
+        var tier = new DetailDiscountDTO(discount.getCode(), BigDecimal.valueOf(100_000), BigDecimal.TEN);
+        assertSuccess(service.insertFullDiscount(discount, new ArrayList<>(List.of(tier))));
+        var stored = service.getById(discount.getCode());
+        assertNotNull(stored);
+        assertEquals(discount.getStartDate(), stored.getStartDate());
+        var tiers = DetailDiscountRepository.getInstance().getAllDetailDiscountByDiscountCode(discount.getCode());
+        assertEquals(1, tiers.size());
+        assertEquals(0, tier.getDiscountAmount().compareTo(tiers.getFirst().getDiscountAmount()));
+        assertEquals(BUSOperationResult.CONFLICT,
+                service.insertFullDiscount(discount, new ArrayList<>(List.of(tier))).getCode());
+        assertSuccess(service.deleteFullDiscount(discount.getCode()));
+        assertNull(service.getById(discount.getCode()));
+        assertTrue(DetailDiscountRepository.getInstance().getAllDetailDiscountByDiscountCode(discount.getCode()).isEmpty());
+    }
+
+    @Test
+    void productLifecycleUpdatesPriceAndBlocksDeletingStockedProduct() {
+        var service = ProductService.getInstance();
+        var product = new ProductDTO(null, "Integration Product", 0, BigDecimal.valueOf(20_000),
+                BigDecimal.ZERO, 6, null, null, 2);
+        assertSuccess(service.insert(product));
+        assertEquals(0, service.getById(product.getId()).getStockQuantity());
+        product.setSellingPrice(BigDecimal.valueOf(25_000));
+        assertSuccess(service.update(product));
+        assertEquals(0, product.getSellingPrice().compareTo(service.getById(product.getId()).getSellingPrice()));
+        assertEquals(BUSOperationResult.CONFLICT, service.delete("1").getCode());
+        assertSuccess(service.delete(product.getId()));
+        assertNull(service.getById(product.getId()));
+    }
+
+    @Test
+    void reportsSeededRevenueAndReturnsZeroOutsideTheSalesPeriod() {
+        var statistics = StatisticService.getInstance();
+        var april = statistics.getRevenueStatistic(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30), ViewBy.MONTH);
+        assertTrue(april.getTotalRevenue().signum() > 0);
+        assertEquals(1, april.getRevenueTimeline().size());
+        var empty = statistics.getRevenueStatistic(LocalDate.of(2000, 1, 1), LocalDate.of(2000, 1, 31), ViewBy.MONTH);
+        assertEquals(0, empty.getTotalRevenue().signum());
+    }
+
+    @Test
+    void exportsSeededMasterDataToReadableWorkbooks(@org.junit.jupiter.api.io.TempDir java.nio.file.Path directory)
+            throws Exception {
+        var customers = directory.resolve("customers.xlsx").toFile();
+        var suppliers = directory.resolve("suppliers.xlsx").toFile();
+        var discounts = directory.resolve("discounts.xlsx").toFile();
+        assertSuccess(CustomerWorkbook.export(customers));
+        assertSuccess(SupplierWorkbook.export(suppliers));
+        assertSuccess(DiscountWorkbook.export(discounts));
+        for (var file : List.of(customers, suppliers, discounts)) {
+            try (var workbook = org.apache.poi.ss.usermodel.WorkbookFactory.create(file)) {
+                assertNotNull(workbook.getSheetAt(0).getRow(0), file.getName());
+                assertNotNull(workbook.getSheetAt(0).getRow(1), file.getName());
+            }
+        }
+    }
+
+    @Test
+    void exportsPersistedInvoiceToTemporaryPdf(@org.junit.jupiter.api.io.TempDir java.nio.file.Path directory)
+            throws Exception {
+        var invoice = InvoiceRepository.getInstance().getAll().getFirst();
+        var file = directory.resolve("invoice.pdf");
+        assertSuccess(PrintService.getInstance().printInvoiceForm(invoice.getId(), file.toFile()));
+        try (var input = java.nio.file.Files.newInputStream(file)) {
+            assertArrayEquals("%PDF-".getBytes(java.nio.charset.StandardCharsets.US_ASCII), input.readNBytes(5));
+        }
+    }
+
+    private static void assertSuccess(com.legoshop.dto.BUSResult result) {
+        assertTrue(result.isSuccess(), result::getMessage);
+    }
     @Test
     void importsCategoryWorkbookAndMapsProductNamesAgainstIt(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
             throws Exception {

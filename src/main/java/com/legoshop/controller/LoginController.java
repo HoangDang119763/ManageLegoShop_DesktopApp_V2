@@ -90,7 +90,7 @@ public class LoginController {
         boolean saved = DatabaseSetupDialog.showAndWait(owner);
         if (saved) {
             NotificationUtils.showInfoAlert(
-                    "Đã lưu cấu hình kết nối cơ sở dữ liệu mới.\nVui lòng khởi động lại ứng dụng để áp dụng kết nối mới.",
+                    AppMessages.text("ui.login.saved.configuration.connection.yes.number"),
                     AppMessages.DIALOG_TITLE);
         }
     }
@@ -119,7 +119,7 @@ public class LoginController {
                     handleRememberMe(username, password);
                     Stage navigateStage = UiUtils.gI().openStage1(
                             "/GUI/NavigatePermission.fxml",
-                            "Danh sách chức năng");
+                            AppMessages.text("ui.hrmain.list"));
 
                     if (navigateStage != null) {
                         loginBtn.getScene().getWindow().hide();

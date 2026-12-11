@@ -1,1 +1,1 @@
-SELECT *, COUNT(*) OVER() as total_count FROM discount WHERE (? = '' OR code LIKE ? OR name LIKE ?) ORDER BY code DESC LIMIT ? OFFSET ?
+SELECT *, COUNT(*) OVER() as total_count FROM discount WHERE (? = '' OR LOWER(code) LIKE ? OR LOWER(name) LIKE ?) AND (? = -1 OR type = ?) AND (? = 0 OR (? = 1 AND CURRENT_DATE BETWEEN startDate AND endDate) OR (? = 2 AND startDate > CURRENT_DATE) OR (? = 3 AND endDate < CURRENT_DATE)) AND (CAST(? AS date) IS NULL OR endDate >= CAST(? AS date)) AND (CAST(? AS date) IS NULL OR startDate <= CAST(? AS date)) ORDER BY code DESC LIMIT ? OFFSET ?

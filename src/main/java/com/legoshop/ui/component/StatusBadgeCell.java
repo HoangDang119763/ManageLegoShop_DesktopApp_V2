@@ -1,5 +1,7 @@
 package com.legoshop.ui.component;
 
+import com.legoshop.util.AppMessages;
+
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
@@ -60,7 +62,7 @@ public final class StatusBadgeCell {
                 }
                 pill.getStyleClass().removeAll("badge-success", "badge-warning", "badge-danger", "badge-neutral");
                 if (item <= 0) {
-                    pill.setText("Hết hàng");
+                    pill.setText(AppMessages.text("ui.statusbadgecell.out.of.stock"));
                     pill.getStyleClass().add("badge-danger");
                 } else if (item <= 5) {
                     pill.setText(String.valueOf(item));
@@ -77,15 +79,15 @@ public final class StatusBadgeCell {
 
     private static String resolveStatusClass(String statusText) {
         String normalized = statusText.toLowerCase(Locale.ROOT);
-        if (normalized.contains("ngừng") || normalized.contains("hủy") || normalized.contains("khóa")
-                || normalized.contains("vô hiệu") || normalized.contains("hết") || normalized.contains("nghỉ")) {
+        if (normalized.contains(AppMessages.text("ui.statusbadgecell.message.6")) || normalized.contains(AppMessages.text("ui.statusbadgecell.cancel")) || normalized.contains(AppMessages.text("ui.statusbadgecell.message.3"))
+                || normalized.contains(AppMessages.text("ui.statusbadgecell.message.9")) || normalized.contains(AppMessages.text("ui.statusbadgecell.message")) || normalized.contains(AppMessages.text("ui.statusbadgecell.message.5"))) {
             return "badge-danger";
         }
-        if (normalized.contains("chờ") || normalized.contains("tạm") || normalized.contains("sắp")) {
+        if (normalized.contains(AppMessages.text("ui.statusbadgecell.for")) || normalized.contains(AppMessages.text("ui.statusbadgecell.message.8")) || normalized.contains(AppMessages.text("ui.statusbadgecell.message.7"))) {
             return "badge-warning";
         }
-        if (normalized.contains("đang") || normalized.contains("hoạt động") || normalized.contains("hoàn thành")
-                || normalized.contains("kích hoạt") || normalized.contains("áp dụng")) {
+        if (normalized.contains(AppMessages.text("ui.statusbadgecell.in.progress")) || normalized.contains(AppMessages.text("ui.statusbadgecell.active")) || normalized.contains(AppMessages.text("ui.statusbadgecell.message.2"))
+                || normalized.contains(AppMessages.text("ui.statusbadgecell.message.4")) || normalized.contains(AppMessages.text("ui.statusbadgecell.correct"))) {
             return "badge-success";
         }
         return "badge-neutral";

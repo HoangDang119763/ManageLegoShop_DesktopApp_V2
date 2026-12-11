@@ -1,5 +1,7 @@
 package com.legoshop.ui.component;
 
+import com.legoshop.util.AppMessages;
+
 import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -10,9 +12,9 @@ import javafx.scene.layout.HBox;
  * Primary (Thêm), Secondary (Sửa), Danger (Xóa).
  */
 public class ManagementToolbar extends HBox {
-    private final Button addButton = button("Thêm", "PLUS", "btn-primary");
-    private final Button editButton = button("Sửa", "PENCIL", "btn-secondary");
-    private final Button deleteButton = button("Xóa", "TRASH", "btn-danger");
+    private final Button addButton = button(AppMessages.text("ui.managementtoolbar.add"), "PLUS", "btn-primary");
+    private final Button editButton = button(AppMessages.text("ui.managementtoolbar.edit"), "PENCIL", "btn-secondary");
+    private final Button deleteButton = button(AppMessages.text("ui.managementtoolbar.delete"), "TRASH", "btn-danger");
 
     public ManagementToolbar() {
         setAlignment(Pos.CENTER_RIGHT);

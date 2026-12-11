@@ -33,19 +33,19 @@
                             <children>
                         <HBox alignment="CENTER" layoutX="10.0" layoutY="133.0" prefHeight="61.0" prefWidth="422.0" spacing="10.0">
                            <children>
-                              <Label prefHeight="22.0" prefWidth="170.0" text="Nhân viên" textFill="#30bac4">
+                              <Label prefHeight="22.0" prefWidth="170.0" text="%view.accountmodal.employee" textFill="#30bac4">
                                  <font>
                                     <Font name="Arial Bold" size="18.0" />
                                  </font>
                               </Label>
-                              <Label text=":" textFill="#30bac4">
+                              <Label text="%view.accountmodal.symbol" textFill="#30bac4">
                                  <font>
                                     <Font size="20.0" />
                                  </font>
                               </Label>
                               <HBox alignment="CENTER" maxHeight="31.2" maxWidth="200.8" prefHeight="38.0" prefWidth="200.8" spacing="5.0">
                                  <children>
-                                    <ComboBox fx:id="cbSelectEmployee" prefHeight="31.2" prefWidth="200.8" promptText="Chọn nhân viên" />
+                                    <ComboBox fx:id="cbSelectEmployee" prefHeight="31.2" prefWidth="200.8" promptText="%view.accountmodal.select.employee" />
                                     <Button fx:id="addEmployeeSubBtn" maxHeight="31.2" minWidth="32.0" mnemonicParsing="false" prefHeight="31.2" styleClass="action-btn-sub">
                                        <graphic>
                                           <FontAwesomeIcon glyphName="PLUS" size="1.2em" styleClass="action-icon-sub" />
@@ -57,17 +57,17 @@
                         </HBox>
                                 <HBox alignment="CENTER" prefHeight="61.0" prefWidth="422.0" spacing="10.0">
                                     <children>
-                                        <Label prefHeight="22.0" prefWidth="170.0" text="Tài khoản" textFill="#30bac4">
+                                        <Label prefHeight="22.0" prefWidth="170.0" text="%view.accountmodal.account" textFill="#30bac4">
                                             <font>
                                                 <Font name="Arial Bold" size="18.0" />
                                             </font>
                                         </Label>
-                                        <Label text=":" textFill="#30bac4">
+                                        <Label text="%view.accountmodal.symbol" textFill="#30bac4">
                                             <font>
                                                 <Font size="20.0" />
                                             </font>
                                         </Label>
-                                        <TextField fx:id="txtUsername" promptText="Nhập tài khoản" styleClass="textfield-1">
+                                        <TextField fx:id="txtUsername" promptText="%view.accountmodal.import.account" styleClass="textfield-1">
                                             <font>
                                                 <Font size="16.0" />
                                             </font>
@@ -76,32 +76,32 @@
                                 </HBox>
                                 <HBox alignment="CENTER" layoutX="10.0" layoutY="10.0" prefHeight="61.0" prefWidth="422.0" spacing="10.0">
                                     <children>
-                                        <Label prefHeight="22.0" prefWidth="170.0" text="Mật khẩu mới" textFill="#30bac4">
+                                        <Label prefHeight="22.0" prefWidth="170.0" text="%view.accountmodal.password.new" textFill="#30bac4">
                                             <font>
                                                 <Font name="Arial Bold" size="18.0" />
                                             </font>
                                         </Label>
-                                        <Label text=":" textFill="#30bac4">
+                                        <Label text="%view.accountmodal.symbol" textFill="#30bac4">
                                             <font>
                                                 <Font size="20.0" />
                                             </font>
                                         </Label>
-                              <PasswordField fx:id="txtPassword" promptText="Nhập mật khẩu mới" styleClass="textfield-1" />
+                              <PasswordField fx:id="txtPassword" promptText="%view.accountmodal.import.password.new" styleClass="textfield-1" />
                                     </children>
                                 </HBox>
                                 <HBox alignment="CENTER" layoutX="10.0" layoutY="10.0" prefHeight="61.0" prefWidth="422.0" spacing="10.0">
                                     <children>
-                                        <Label prefHeight="22.0" prefWidth="170.0" text="Xác nhận mật khẩu" textFill="#30bac4">
+                                        <Label prefHeight="22.0" prefWidth="170.0" text="%view.accountmodal.confirm.password.2" textFill="#30bac4">
                                             <font>
                                                 <Font name="Arial Bold" size="18.0" />
                                             </font>
                                         </Label>
-                                        <Label text=":" textFill="#30bac4">
+                                        <Label text="%view.accountmodal.symbol" textFill="#30bac4">
                                             <font>
                                                 <Font size="20.0" />
                                             </font>
                                         </Label>
-                              <PasswordField fx:id="txtRePassword" promptText="Xác nhận lại mật khẩu" styleClass="textfield-1" />
+                              <PasswordField fx:id="txtRePassword" promptText="%view.accountmodal.confirm.password" styleClass="textfield-1" />
                                     </children>
                                 </HBox>
                             </children>
@@ -114,8 +114,8 @@
                     <children>
                         <HBox alignment="CENTER" layoutX="80.0" prefHeight="60.0" prefWidth="286.0" spacing="60.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="80.0" AnchorPane.rightAnchor="80.79999999999995" AnchorPane.topAnchor="0.0">
                             <children>
-                                <Button fx:id="closeBtn" mnemonicParsing="false" prefHeight="26.0" prefWidth="140.0" styleClass="action-btn" stylesheets="@../css/base.css" text="Thoát" />
-                                <Button fx:id="saveBtn" mnemonicParsing="false" prefHeight="26.0" prefWidth="140.0" styleClass="action-btn" stylesheets="@../css/base.css" text="Lưu" />
+                                <Button fx:id="closeBtn" mnemonicParsing="false" prefHeight="26.0" prefWidth="140.0" styleClass="action-btn" stylesheets="@../css/base.css" text="%view.accountmodal.exit" />
+                                <Button fx:id="saveBtn" mnemonicParsing="false" prefHeight="26.0" prefWidth="140.0" styleClass="action-btn" stylesheets="@../css/base.css" text="%view.accountmodal.save" />
                             </children>
                         </HBox>
                     </children>

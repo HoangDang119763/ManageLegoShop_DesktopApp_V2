@@ -70,9 +70,15 @@ public class ProductController implements ScreenController {
     @FXML
     private TextField txtEndPrice;
     @FXML
+    private TextField txtMinStock;
+    @FXML
+    private TextField txtMaxStock;
+    @FXML
     private ComboBox<StatusDTO> cbStatusFilter;
     @FXML
     private ComboBox<String> cbStockFilter;
+    @FXML
+    private ComboBox<String> cbSortFilter;
     @FXML
     private ComboBox<CategoryDTO> cbCategoryFilter;
     @FXML
@@ -84,6 +90,8 @@ public class ProductController implements ScreenController {
     private StatusDTO statusFilter = null;
     private BigDecimal startPrice = null;
     private BigDecimal endPrice = null;
+    private Integer minStock = null;
+    private Integer maxStock = null;
     private ProductDisplayDTO selectedProduct;
     private boolean isResetting = false;
 
@@ -123,14 +131,25 @@ public class ProductController implements ScreenController {
     // =====================
     private void loadComboBox() {
         ArrayList<StatusDTO> statusList = statusService.getAllByType(StatusType.PRODUCT);
-        StatusDTO allStatus = new StatusDTO(-1, "Tất cả trạng thái");
+        StatusDTO allStatus = new StatusDTO(-1, AppMessages.text("ui.category.all.status"));
         cbStatusFilter.getItems().add(allStatus);
         cbStatusFilter.getItems().addAll(statusList);
 
-        cbStockFilter.getItems().setAll("Tất cả", "Còn hàng", "Hết hàng");
+        cbStockFilter.getItems().setAll(AppMessages.text("ui.category.all"), AppMessages.text("ui.product.in.stock.0"), AppMessages.text("ui.product.low.stock.1.5"), AppMessages.text("ui.product.out.of.stock.0"));
         cbStockFilter.getSelectionModel().selectFirst();
 
-        CategoryDTO allCategory = new CategoryDTO(-1, "Tất cả thể loại");
+        if (cbSortFilter != null) {
+            cbSortFilter.getItems().setAll(
+                    AppMessages.text("ui.product.default.code"),
+                    AppMessages.text("ui.product.sale.price.ascending"),
+                    AppMessages.text("ui.product.sale.price.descending"),
+                    AppMessages.text("ui.product.stock.ascending"),
+                    AppMessages.text("ui.product.stock.descending"),
+                    AppMessages.text("ui.product.name"));
+            cbSortFilter.getSelectionModel().selectFirst();
+        }
+
+        CategoryDTO allCategory = new CategoryDTO(-1, AppMessages.text("ui.importproduct.all.category"));
         cbCategoryFilter.getItems().setAll(allCategory);
         cbCategoryFilter.setValue(allCategory);
         SearchableDropdown.attachPaged(cbCategoryFilter, allCategory, CategoryDTO::getName, (kw, page, size) -> {
@@ -199,15 +218,13 @@ public class ProductController implements ScreenController {
         int statusId = (cbStatusFilter.getValue() == null) ? -1 : cbStatusFilter.getValue().getId();
         int categoryId = (cbCategoryFilter.getValue() == null) ? -1 : cbCategoryFilter.getValue().getId();
         int stockFilter = resolveStockFilter();
+        String sortBy = resolveSortFilter();
         StackPane overlay = showOverlay ? loadingOverlay : null;
         // Sử dụng method DISPLAY version - JOIN category & status, không cần gọi BUS lẻ
         int pageSize = paginationController.getPageSize();
         TaskUtil.executeSecure(overlay, PermissionKey.PRODUCT_LIST_VIEW,
                 () -> productService.filterProductsPagedForManageDisplay(keyword, categoryId, statusId, startPrice,
-                        endPrice,
-                        stockFilter,
-                        pageIndex,
-                        pageSize),
+                        endPrice, stockFilter, minStock, maxStock, sortBy, pageIndex, pageSize),
                 result -> {
                     // Lấy dữ liệu ProductDisplayDTO đã được JOIN
                     PagedResponse<ProductDisplayDTO> res = result.getPagedData();
@@ -226,7 +243,24 @@ public class ProductController implements ScreenController {
     public void setupListeners() {
         cbCategoryFilter.setOnAction(event -> handleCategoryFilterChange());
         cbStatusFilter.setOnAction(event -> handleStatusFilterChange());
-        cbStockFilter.setOnAction(event -> applyFilters());
+        cbStockFilter.setOnAction(event -> {
+            if (!isResetting) {
+                applyFilters();
+            }
+        });
+        if (cbSortFilter != null) {
+            cbSortFilter.setOnAction(event -> {
+                if (!isResetting) {
+                    applyFilters();
+                }
+            });
+        }
+        if (txtMinStock != null) {
+            UiUtils.gI().applySearchDebounce(txtMinStock, 500, this::handleStockRangeChange);
+        }
+        if (txtMaxStock != null) {
+            UiUtils.gI().applySearchDebounce(txtMaxStock, 500, this::handleStockRangeChange);
+        }
         UiUtils.gI().applySearchDebounce(txtSearch, 500, () -> handleKeywordChange());
         txtStartPrice.textProperty().addListener((observable, oldValue, newValue) -> handlePriceChange());
         txtEndPrice.textProperty().addListener((observable, oldValue, newValue) -> handlePriceChange());
@@ -257,7 +291,7 @@ public class ProductController implements ScreenController {
     private void handleAdd() {
         ProductModalController modalController = new ModalBuilder<ProductModalController>("/GUI/ProductModal.fxml",
                 ProductModalController.class)
-                .setTitle("Thêm sản phẩm")
+                .setTitle(AppMessages.text("ui.product.add.product"))
                 .modeAdd()
                 .open();
         if (modalController != null && modalController.isSaved()) {
@@ -275,7 +309,7 @@ public class ProductController implements ScreenController {
         selectedProduct = product;
         ProductModalController modalController = new ModalBuilder<ProductModalController>("/GUI/ProductModal.fxml",
                 ProductModalController.class)
-                .setTitle("Sửa sản phẩm")
+                .setTitle(AppMessages.text("ui.product.edit.product"))
                 .modeEdit()
                 .configure(c -> c.setProduct(product.getId()))
                 .open();
@@ -293,7 +327,7 @@ public class ProductController implements ScreenController {
         }
         selectedProduct = product;
         new ModalBuilder<ProductModalController>("/GUI/ProductModal.fxml", ProductModalController.class)
-                .setTitle("Xem chi tiết sản phẩm")
+                .setTitle(AppMessages.text("ui.product.view.details.product"))
                 .modeDetail()
                 .configure(c -> c.setProduct(product.getId()))
                 .open();
@@ -306,7 +340,7 @@ public class ProductController implements ScreenController {
     }
 
     private void importProducts() {
-        var chooser = productWorkbookChooser("Nhập sản phẩm");
+        var chooser = productWorkbookChooser(AppMessages.text("ui.product.import.product"));
         var file = chooser.showOpenDialog(btnImportExcel.getScene().getWindow());
         if (file == null) return;
 
@@ -320,7 +354,7 @@ public class ProductController implements ScreenController {
     }
 
     private void downloadProductTemplate() {
-        var chooser = productWorkbookChooser("Lưu mẫu nhập sản phẩm");
+        var chooser = productWorkbookChooser(AppMessages.text("ui.product.save.template.import.product"));
         chooser.setInitialFileName("MauNhapSanPham.xlsx");
         var file = chooser.showSaveDialog(btnProductTemplate.getScene().getWindow());
         if (file == null) return;
@@ -347,7 +381,7 @@ public class ProductController implements ScreenController {
     private void handleExportExcel() {
         Stage currentStage = (Stage) btnExportExcel.getScene().getWindow();
         java.io.File targetFile = FileDialogUtils.chooseSaveExcel(
-                currentStage, "Lưu danh sách sản phẩm", "DanhSachSanPham.xlsx");
+                currentStage, AppMessages.text("ui.product.save.list.product"), "DanhSachSanPham.xlsx");
         if (targetFile == null) {
             return;
         }
@@ -366,6 +400,8 @@ public class ProductController implements ScreenController {
     // 4️⃣ FILTER HANDLERS
     // =====================
     private void handlePriceChange() {
+        if (isResetting)
+            return;
         try {
             String startText = txtStartPrice.getText().trim();
             startPrice = startText.isEmpty() ? null : new BigDecimal(startText);
@@ -375,6 +411,21 @@ public class ProductController implements ScreenController {
 
             applyFilters();
         } catch (NumberFormatException e) {
+        }
+    }
+
+    private void handleStockRangeChange() {
+        if (isResetting)
+            return;
+        try {
+            String minText = txtMinStock != null ? txtMinStock.getText().trim() : "";
+            minStock = minText.isEmpty() ? null : Integer.parseInt(minText);
+
+            String maxText = txtMaxStock != null ? txtMaxStock.getText().trim() : "";
+            maxStock = maxText.isEmpty() ? null : Integer.parseInt(maxText);
+
+            applyFilters();
+        } catch (NumberFormatException ignored) {
         }
     }
 
@@ -418,15 +469,26 @@ public class ProductController implements ScreenController {
 
         cbStatusFilter.getSelectionModel().selectFirst();
         cbStockFilter.getSelectionModel().selectFirst();
+        if (cbSortFilter != null) {
+            cbSortFilter.getSelectionModel().selectFirst();
+        }
         cbCategoryFilter.getSelectionModel().selectFirst();
         txtSearch.clear();
         txtStartPrice.clear();
         txtEndPrice.clear();
+        if (txtMinStock != null) {
+            txtMinStock.clear();
+        }
+        if (txtMaxStock != null) {
+            txtMaxStock.clear();
+        }
         keyword = "";
         categoryFilter = null;
         statusFilter = null;
         startPrice = null;
         endPrice = null;
+        minStock = null;
+        maxStock = null;
 
         applyFilters();
 
@@ -438,9 +500,24 @@ public class ProductController implements ScreenController {
             return 0;
         }
         return switch (cbStockFilter.getValue()) {
-            case "Còn hàng" -> 1;
-            case "Hết hàng" -> 2;
+            case String label when AppMessages.text("ui.product.in.stock.0").equals(label) -> 1;
+            case String label when AppMessages.text("ui.product.out.of.stock.0").equals(label) -> 2;
+            case String label when AppMessages.text("ui.product.low.stock.1.5").equals(label) -> 3;
             default -> 0;
+        };
+    }
+
+    private String resolveSortFilter() {
+        if (cbSortFilter == null || cbSortFilter.getValue() == null) {
+            return "ID_ASC";
+        }
+        return switch (cbSortFilter.getValue()) {
+            case String label when AppMessages.text("ui.product.sale.price.ascending").equals(label) -> "PRICE_ASC";
+            case String label when AppMessages.text("ui.product.sale.price.descending").equals(label) -> "PRICE_DESC";
+            case String label when AppMessages.text("ui.product.stock.ascending").equals(label) -> "STOCK_ASC";
+            case String label when AppMessages.text("ui.product.stock.descending").equals(label) -> "STOCK_DESC";
+            case String label when AppMessages.text("ui.product.name").equals(label) -> "NAME_ASC";
+            default -> "ID_ASC";
         };
     }
 

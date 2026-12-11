@@ -29,9 +29,9 @@
         <Separator orientation="VERTICAL" prefHeight="24.0" />
         <HBox alignment="CENTER" spacing="6.0">
             <children>
-                <Label styleClass="form-label" text="Đến trang:" />
+                <Label styleClass="form-label" text="%view.paginationcontrol.to.page" />
                 <TextField fx:id="txtJumpPage" alignment="CENTER" prefHeight="32.0" prefWidth="58.0" styleClass="txtJumpPage" />
-                <Label fx:id="lblTotalPages" styleClass="page-total-label" text="/ 1 trang" />
+                <Label fx:id="lblTotalPages" styleClass="page-total-label" text="%view.paginationcontrol.1.page" />
             </children>
             <HBox.margin>
                 <Insets left="2.0" />
@@ -40,7 +40,7 @@
         <Separator orientation="VERTICAL" prefHeight="24.0" />
         <HBox alignment="CENTER" spacing="6.0">
             <children>
-                <Label styleClass="form-label" text="Hiển thị:" />
+                <Label styleClass="form-label" text="%view.paginationcontrol.display" />
                 <ComboBox fx:id="cbPageSize" focusTraversable="false" prefHeight="32.0" prefWidth="84.0" styleClass="combo-box" />
             </children>
         </HBox>

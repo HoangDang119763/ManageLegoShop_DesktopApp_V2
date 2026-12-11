@@ -15,6 +15,7 @@ import com.legoshop.ui.UiUtils;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -34,6 +35,10 @@ public class CusForSellingModalController implements ModalController {
     // Search & Filter
     @FXML
     private TextField txtSearchCustomer;
+    @FXML
+    private TextField txtAddressFilter;
+    @FXML
+    private ComboBox<String> cbSortFilter;
     @FXML
     private Button btnRefreshFilter;
     @FXML
@@ -60,6 +65,7 @@ public class CusForSellingModalController implements ModalController {
     @Getter
     private CustomerForInvoiceDTO selectedCustomer = null;
     private SessionManagerService session;
+    private boolean isResetting = false;
 
     // ==================== LIFECYCLE ====================
     @FXML
@@ -69,6 +75,7 @@ public class CusForSellingModalController implements ModalController {
 
         // Setup table columns
         setupTableColumns();
+        loadFilterCombos();
 
         // Setup listeners
         setupListeners();
@@ -76,8 +83,15 @@ public class CusForSellingModalController implements ModalController {
         // Hide buttons without permission
         hideButtonWithoutPermission();
 
-        // DO NOT load initial data - use lazy loading (only load when user searches)
-        // Ngăn tải dữ liệu ngay khi mở modal - chỉ tải khi người dùng tìm kiếm
+        // Auto-load customers on open
+        handleSearch();
+    }
+
+    private void loadFilterCombos() {
+        if (cbSortFilter != null) {
+            cbSortFilter.getItems().setAll("Mặc định", "Tên A → Z", "Tên Z → A");
+            cbSortFilter.getSelectionModel().selectFirst();
+        }
     }
 
     @Override
@@ -113,6 +127,19 @@ public class CusForSellingModalController implements ModalController {
     private void setupListeners() {
         // Search input - real-time filtering without pagination
         txtSearchCustomer.setOnAction(e -> handleSearch());
+        UiUtils.gI().applySearchDebounce(txtSearchCustomer, 400, () -> {
+            if (!isResetting) handleSearch();
+        });
+        if (txtAddressFilter != null) {
+            UiUtils.gI().applySearchDebounce(txtAddressFilter, 400, () -> {
+                if (!isResetting) handleSearch();
+            });
+        }
+        if (cbSortFilter != null) {
+            cbSortFilter.setOnAction(e -> {
+                if (!isResetting) handleSearch();
+            });
+        }
 
         // Refresh filter button - clear search and reset table
         btnRefreshFilter.setOnAction(e -> handleRefreshFilter());
@@ -133,17 +160,44 @@ public class CusForSellingModalController implements ModalController {
      */
     private void handleSearch() {
         String keyword = txtSearchCustomer.getText().trim();
+        String addrKw = (txtAddressFilter == null || txtAddressFilter.getText() == null)
+                ? "" : txtAddressFilter.getText().trim().toLowerCase(java.util.Locale.ROOT);
+        String sortMode = (cbSortFilter == null || cbSortFilter.getValue() == null)
+                ? "Mặc định" : cbSortFilter.getValue();
 
         TaskUtil.executeSecure(loadingOverlay, PermissionKey.CUSTOMER_LIST_VIEW,
                 () -> CustomerService.getInstance().filterCustomersByKeywordForInvoice(keyword),
                 result -> {
                     if (result.isSuccess()) {
                         ArrayList<CustomerForInvoiceDTO> res = result.getData();
-                        tblCustomer.setItems(FXCollections.observableArrayList(res));
+                        java.util.List<CustomerForInvoiceDTO> filtered = new ArrayList<>();
+                        if (res != null) {
+                            for (CustomerForInvoiceDTO c : res) {
+                                if (!addrKw.isEmpty()) {
+                                    String addr = c.getAddress() != null ? c.getAddress().toLowerCase(java.util.Locale.ROOT) : "";
+                                    if (!addr.contains(addrKw)) {
+                                        continue;
+                                    }
+                                }
+                                filtered.add(c);
+                            }
+                        }
+                        if ("Tên A → Z".equals(sortMode)) {
+                            filtered.sort((a, b) -> fullNameOf(a).compareToIgnoreCase(fullNameOf(b)));
+                        } else if ("Tên Z → A".equals(sortMode)) {
+                            filtered.sort((a, b) -> fullNameOf(b).compareToIgnoreCase(fullNameOf(a)));
+                        }
+                        tblCustomer.setItems(FXCollections.observableArrayList(filtered));
                         tblCustomer.getSelectionModel().clearSelection();
                     }
 
                 });
+    }
+
+    private String fullNameOf(CustomerForInvoiceDTO c) {
+        String f = c.getFirstName() != null ? c.getFirstName() : "";
+        String l = c.getLastName() != null ? c.getLastName() : "";
+        return (f + " " + l).trim();
     }
 
     /**
@@ -151,9 +205,12 @@ public class CusForSellingModalController implements ModalController {
      * Làm mới bộ lọc - xóa ô tìm kiếm và đặt lại bảng
      */
     private void handleRefreshFilter() {
+        isResetting = true;
         txtSearchCustomer.clear();
-        tblCustomer.setItems(FXCollections.observableArrayList());
-        tblCustomer.getSelectionModel().clearSelection();
+        if (txtAddressFilter != null) txtAddressFilter.clear();
+        if (cbSortFilter != null) cbSortFilter.getSelectionModel().selectFirst();
+        javafx.application.Platform.runLater(() -> isResetting = false);
+        handleSearch();
         Stage currentStage = (Stage) btnRefreshFilter.getScene().getWindow();
         NotificationUtils.showToast(currentStage, AppMessages.GENERAL_REFRESH_SUCCESS);
     }
@@ -166,7 +223,7 @@ public class CusForSellingModalController implements ModalController {
         selectedCustomer = tblCustomer.getSelectionModel().getSelectedItem();
 
         if (selectedCustomer == null) {
-            NotificationUtils.showErrorAlert(AppMessages.text("cus-for-selling-modal-controller.vui-long-chon-khach-hang"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("cus-for-selling-modal-controller.customer.selection-required"), AppMessages.DIALOG_TITLE);
             return;
         }
 
@@ -181,7 +238,7 @@ public class CusForSellingModalController implements ModalController {
     private void handleAddCustomer() {
         CustomerModalController modalController = new ModalBuilder<CustomerModalController>(
                 "/GUI/CustomerModal.fxml", CustomerModalController.class)
-                .setTitle("Thêm khách hàng")
+                .setTitle(AppMessages.text("ui.cusforsellingmodal.add.customer"))
                 .modeAdd()
                 .open();
 

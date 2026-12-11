@@ -76,7 +76,7 @@ public class DetailDiscountModalController implements ModalController {
         ValidationUtils validator = ValidationUtils.getInstance();
 
         if (totalPriceInvoice.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("detail-discount-modal-controller.tong-tien-hoa-don-toi-thieu-khong-duoc"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("detail-discount-modal-controller.threshold.required"), AppMessages.text("dialog.title"));
             clearAndFocus(txtTotalPriceInvoice);
             isValid = false;
         } else if (isValid) {
@@ -84,20 +84,20 @@ public class DetailDiscountModalController implements ModalController {
                 BigDecimal totalPrice = new BigDecimal(totalPriceInvoice);
                 if (!validator.formatCurrency(totalPrice, 12, 2, false)) {
                     NotificationUtils.showErrorAlert(
-                            AppMessages.text("detail-discount-modal-controller.tong-tien-hoa-don-toi-thieu-khong-hop"),
+                            AppMessages.text("detail-discount-modal-controller.threshold.invalid"),
                             AppMessages.text("dialog.title"));
                     clearAndFocus(txtTotalPriceInvoice);
                     isValid = false;
                 }
             } catch (NumberFormatException e) {
-                NotificationUtils.showErrorAlert(AppMessages.text("detail-discount-modal-controller.tong-tien-hoa-don-toi-thieu-phai-la"), AppMessages.text("dialog.title"));
+                NotificationUtils.showErrorAlert(AppMessages.text("detail-discount-modal-controller.threshold.numeric-required"), AppMessages.text("dialog.title"));
                 clearAndFocus(txtTotalPriceInvoice);
                 isValid = false;
             }
         }
 
         if (isValid && discountAmount.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("detail-discount-modal-controller.so-tien-giam-gia-khong-duoc-de-trong"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("detail-discount-modal-controller.amount.required"), AppMessages.text("dialog.title"));
             clearAndFocus(txtDiscountAmount);
             isValid = false;
         } else if (isValid) {
@@ -106,7 +106,7 @@ public class DetailDiscountModalController implements ModalController {
                 if (typeDiscount == DiscountType.PERCENTAGE.getCode()) {
                     // Giảm theo phần trăm: từ >0 đến <100
                     if (discount.compareTo(BigDecimal.ZERO) <= 0 || discount.compareTo(BigDecimal.valueOf(100)) >= 0) {
-                        NotificationUtils.showErrorAlert(AppMessages.text("detail-discount-modal-controller.phan-tram-giam-gia-phai-lon-hon-0"),
+                        NotificationUtils.showErrorAlert(AppMessages.text("detail-discount-modal-controller.percentage.out-of-range"),
                                 AppMessages.text("dialog.title"));
                         clearAndFocus(txtDiscountAmount);
                         isValid = false;
@@ -115,17 +115,17 @@ public class DetailDiscountModalController implements ModalController {
                     // Giảm cứng: số tiền, không âm, > 0
                     if (!validator.formatCurrency(discount, 10, 2, false)) {
                         NotificationUtils.showErrorAlert(
-                                AppMessages.text("detail-discount-modal-controller.so-tien-giam-gia-khong-hop-le-toi"),
+                                AppMessages.text("detail-discount-modal-controller.amount.invalid"),
                                 AppMessages.text("dialog.title"));
                         clearAndFocus(txtDiscountAmount);
                         isValid = false;
                     }
                 } else {
-                    NotificationUtils.showErrorAlert(AppMessages.text("detail-discount-modal-controller.loai-khuyen-mai-khong-hop-le"), AppMessages.text("dialog.title"));
+                    NotificationUtils.showErrorAlert(AppMessages.text("detail-discount-modal-controller.type.invalid"), AppMessages.text("dialog.title"));
                     isValid = false;
                 }
             } catch (NumberFormatException e) {
-                NotificationUtils.showErrorAlert(AppMessages.text("detail-discount-modal-controller.so-tien-giam-gia-phai-la-so"), AppMessages.text("dialog.title"));
+                NotificationUtils.showErrorAlert(AppMessages.text("detail-discount-modal-controller.amount.numeric-required"), AppMessages.text("dialog.title"));
                 clearAndFocus(txtDiscountAmount);
                 isValid = false;
             }
@@ -165,11 +165,11 @@ public class DetailDiscountModalController implements ModalController {
                 typeDiscount == DiscountType.PERCENTAGE.getCode() ? DiscountType.PERCENTAGE.getDisplayName()
                         : DiscountType.FIXED_AMOUNT.getDisplayName());
         if (typeModal == 0) {
-            modalName.setText("Thêm chi tiết khuyến mãi");
+            modalName.setText(AppMessages.text("ui.detaildiscountmodal.add.details.promotion"));
         } else {
             if (detailDiscount == null)
                 handleClose();
-            modalName.setText("Sửa chi tiết khuyến mãi");
+            modalName.setText(AppMessages.text("ui.detaildiscountmodal.edit.details.promotion"));
         }
     }
 

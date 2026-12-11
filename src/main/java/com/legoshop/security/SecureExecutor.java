@@ -23,7 +23,7 @@ public class SecureExecutor {
         int empId = session.employeeLoginId();
 
         if (!session.hasPermission(key)) {
-            String msg = AppMessages.text("secure-executor.khong-co-quyen") + key;
+            String msg = AppMessages.text("secure-executor.permission-denied") + key;
             log.warn("Security violation - User {} tried {}", empId, key);
             throw new SecurityException(msg);
         }

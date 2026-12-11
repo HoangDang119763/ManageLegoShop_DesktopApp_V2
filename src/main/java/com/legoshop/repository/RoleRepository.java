@@ -9,6 +9,7 @@ import java.sql.*;
 import java.time.LocalDateTime;
 
 public class RoleRepository extends BaseRepository<RoleDTO, Integer> {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(RoleRepository.class);
     private static final RoleRepository INSTANCE = new RoleRepository();
 
     private RoleRepository() {
@@ -80,7 +81,7 @@ public class RoleRepository extends BaseRepository<RoleDTO, Integer> {
                     return rs.getInt(1) > 0;
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            log.error("Operation failed", e);
         }
         return false;
     }

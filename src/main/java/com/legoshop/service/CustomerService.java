@@ -208,12 +208,22 @@ public class CustomerService extends BaseService<CustomerDTO, Integer> {
 
     public BUSResult filterCustomersPagedForManageDisplay(
             String keyword, int statusId, int pageIndex, int pageSize) {
+        return filterCustomersPagedForManageDisplay(keyword, statusId, 0, "", null, null, pageIndex, pageSize);
+    }
+
+    public BUSResult filterCustomersPagedForManageDisplay(
+            String keyword, int statusId, int birthMonth, String addressKeyword,
+            java.time.LocalDate updatedFrom, java.time.LocalDate updatedTo,
+            int pageIndex, int pageSize) {
         String cleanKeyword = (keyword == null) ? "" : keyword.trim().toLowerCase();
+        String cleanAddress = (addressKeyword == null) ? "" : addressKeyword.trim();
         int finalStatusId = (statusId <= 0) ? -1 : statusId;
+        int finalBirthMonth = (birthMonth >= 1 && birthMonth <= 12) ? birthMonth : 0;
         int finalPageIndex = Math.max(0, pageIndex);
         int finalPageSize = (pageSize <= 0) ? DEFAULT_PAGE_SIZE : pageSize;
         PagedResponse<CustomerDisplayDTO> pagedData = CustomerRepository.getInstance()
-                .filterCustomersPagedForManageDisplay(cleanKeyword, finalStatusId, finalPageIndex, finalPageSize);
+                .filterCustomersPagedForManageDisplay(cleanKeyword, finalStatusId, finalBirthMonth, cleanAddress,
+                        updatedFrom, updatedTo, finalPageIndex, finalPageSize);
 
         return new BUSResult(BUSOperationResult.SUCCESS, null, pagedData);
     }

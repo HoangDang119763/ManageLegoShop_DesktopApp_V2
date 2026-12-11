@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DiscountService extends BaseService<DiscountDTO, String> {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(DiscountService.class);
     private static final DiscountService INSTANCE = new DiscountService();
 
     private DiscountService() {
@@ -98,7 +99,7 @@ public class DiscountService extends BaseService<DiscountDTO, String> {
         // bằng)
         if (!isValidDetailDiscountAmountLogic(details))
             return new BUSResult(BUSOperationResult.INVALID_DATA,
-                    AppMessages.text("discount-service.so-tien-giam-gia-khong-hop-le-moc"));
+                    AppMessages.text("discount-service.tier.amount-order.invalid"));
 
         // 3. Kiểm tra trùng Code
         if (DiscountRepository.getInstance().existsByCode(obj.getCode(), null))
@@ -130,7 +131,7 @@ public class DiscountService extends BaseService<DiscountDTO, String> {
                 try {
                     conn.rollback();
                 } catch (SQLException ex) {
-                    ex.printStackTrace();
+                    log.error("Operation failed", ex);
                 }
             }
 
@@ -144,7 +145,7 @@ public class DiscountService extends BaseService<DiscountDTO, String> {
                 try {
                     conn.close();
                 } catch (SQLException e) {
-                    e.printStackTrace();
+                    log.error("Operation failed", e);
                 }
             }
         }
@@ -188,7 +189,7 @@ public class DiscountService extends BaseService<DiscountDTO, String> {
                 try {
                     conn.rollback();
                 } catch (SQLException ex) {
-                    ex.printStackTrace();
+                    log.error("Operation failed", ex);
                 }
             }
 
@@ -204,7 +205,7 @@ public class DiscountService extends BaseService<DiscountDTO, String> {
                 try {
                     conn.close();
                 } catch (SQLException e) {
-                    e.printStackTrace();
+                    log.error("Operation failed", e);
                 }
             }
         }
@@ -249,7 +250,7 @@ public class DiscountService extends BaseService<DiscountDTO, String> {
         // bằng)
         if (!isValidDetailDiscountAmountLogic(details))
             return new BUSResult(BUSOperationResult.INVALID_DATA,
-                    AppMessages.text("discount-service.so-tien-giam-gia-khong-hop-le-moc"));
+                    AppMessages.text("discount-service.tier.amount-order.invalid"));
 
         Connection conn = null;
         BUSResult finalResult = null;
@@ -286,14 +287,14 @@ public class DiscountService extends BaseService<DiscountDTO, String> {
                     conn.rollback();
 
                 } catch (SQLException ex) {
-                    ex.printStackTrace();
+                    log.error("Operation failed", ex);
                 }
             }
 
             if (e.getMessage() != null && e.getMessage().contains("FAIL")) {
                 finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.UNKNOWN_ERROR);
             } else {
-                e.printStackTrace(); // In stack trace để xem lỗi SQL cụ thể nếu có
+                log.error("Operation failed", e);
                 finalResult = new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.DB_ERROR);
             }
         } finally {
@@ -302,7 +303,7 @@ public class DiscountService extends BaseService<DiscountDTO, String> {
                     conn.close();
 
                 } catch (SQLException e) {
-                    e.printStackTrace();
+                    log.error("Operation failed", e);
                 }
             }
         }
@@ -383,12 +384,20 @@ public class DiscountService extends BaseService<DiscountDTO, String> {
      * [OPTIMIZED] Filter discounts with pagination for manage display
      */
     public BUSResult filterDiscountsPagedForManage(String keyword, int pageIndex, int pageSize) {
+        return filterDiscountsPagedForManage(keyword, -1, 0, null, null, pageIndex, pageSize);
+    }
+
+    public BUSResult filterDiscountsPagedForManage(String keyword, int typeFilter, int activeStatus,
+            java.time.LocalDate fromDate, java.time.LocalDate toDate, int pageIndex, int pageSize) {
         int finalPageIndex = Math.max(0, pageIndex);
         int finalPageSize = (pageSize <= 0) ? DEFAULT_PAGE_SIZE : pageSize;
         String searchKeyword = (keyword == null) ? "" : keyword.trim();
+        int finalType = (typeFilter == 0 || typeFilter == 1) ? typeFilter : -1;
+        int finalStatus = (activeStatus >= 1 && activeStatus <= 3) ? activeStatus : 0;
 
         PagedResponse<DiscountDTO> pagedData = DiscountRepository.getInstance()
-                .filterDiscountsPagedForManage(searchKeyword, finalPageIndex, finalPageSize);
+                .filterDiscountsPagedForManage(searchKeyword, finalType, finalStatus, fromDate, toDate,
+                        finalPageIndex, finalPageSize);
 
         return new BUSResult(BUSOperationResult.SUCCESS, null, pagedData);
     }

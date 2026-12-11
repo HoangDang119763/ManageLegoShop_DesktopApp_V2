@@ -30,8 +30,8 @@
                         <Image url="@../images/icon/stotelogo.png" />
                      </image>
                   </ImageView>
-                  <Label styleClass="login-brand-title" text="Lego Store Application" />
-                  <Label alignment="CENTER" styleClass="login-brand-subtitle" text="Hệ thống quản lý bán hàng, kho và nhân sự" textAlignment="CENTER" wrapText="true" />
+                  <Label styleClass="login-brand-title" text="%view.loginui.lego" />
+                  <Label alignment="CENTER" styleClass="login-brand-subtitle" text="%view.loginui.sales.warehouse.and" textAlignment="CENTER" wrapText="true" />
                </children>
             </VBox>
 
@@ -48,7 +48,7 @@
                               <FontAwesomeIcon glyphName="DATABASE" size="1.05em" styleClass="db-config-icon" />
                            </graphic>
                            <tooltip>
-                              <Tooltip text="Cấu hình kết nối cơ sở dữ liệu" />
+                              <Tooltip text="%view.loginui.configuration.connection.database" />
                            </tooltip>
                         </Button>
                         <Button fx:id="closeBtn" minHeight="32.0" minWidth="32.0" mnemonicParsing="false" prefHeight="32.0" prefWidth="32.0" styleClass="close">
@@ -66,38 +66,38 @@
                      <children>
                         <VBox spacing="4.0">
                            <children>
-                              <Label styleClass="login-heading" text="Đăng nhập" />
-                              <Label styleClass="login-subheading" text="Nhập thông tin tài khoản để truy cập hệ thống" />
+                              <Label styleClass="login-heading" text="%view.loginui.login" />
+                              <Label styleClass="login-subheading" text="%view.loginui.import.information.account" />
                            </children>
                         </VBox>
 
                         <VBox spacing="12.0">
                            <children>
                               <VBox spacing="5.0">
-                                 <Label styleClass="form-label" text="Tên đăng nhập" />
+                                 <Label styleClass="form-label" text="%view.loginui.username" />
                                  <HBox styleClass="login-input-wrap">
                                     <children>
                                        <FontAwesomeIcon glyphName="USER" size="1.2em" styleClass="login-input-icon" />
-                                       <TextField fx:id="txtUsername" promptText="Nhập tên đăng nhập..." styleClass="login-input-field" HBox.hgrow="ALWAYS" />
+                                       <TextField fx:id="txtUsername" promptText="%view.loginui.import.username" styleClass="login-input-field" HBox.hgrow="ALWAYS" />
                                     </children>
                                  </HBox>
                               </VBox>
 
                               <VBox spacing="5.0">
-                                 <Label styleClass="form-label" text="Mật khẩu" />
+                                 <Label styleClass="form-label" text="%view.loginui.password" />
                                  <HBox styleClass="login-input-wrap">
                                     <children>
                                        <FontAwesomeIcon glyphName="LOCK" size="1.25em" styleClass="login-input-icon" />
-                                       <PasswordField fx:id="txtPassword" promptText="Nhập mật khẩu..." styleClass="login-input-field" HBox.hgrow="ALWAYS" />
+                                       <PasswordField fx:id="txtPassword" promptText="%view.loginui.import.password" styleClass="login-input-field" HBox.hgrow="ALWAYS" />
                                     </children>
                                  </HBox>
                               </VBox>
 
-                              <CheckBox fx:id="ckbRememberMe" mnemonicParsing="false" styleClass="login-checkbox" text="Nhớ tài khoản đăng nhập" />
+                              <CheckBox fx:id="ckbRememberMe" mnemonicParsing="false" styleClass="login-checkbox" text="%view.loginui.account.login" />
                            </children>
                         </VBox>
 
-                        <Button fx:id="loginBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" styleClass="login-btn" text="Đăng nhập" />
+                        <Button fx:id="loginBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" styleClass="login-btn" text="%view.loginui.login" />
                         <Region VBox.vgrow="ALWAYS" />
                      </children>
                   </VBox>

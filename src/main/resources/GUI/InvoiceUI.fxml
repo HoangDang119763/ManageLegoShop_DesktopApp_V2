@@ -7,6 +7,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TableColumn?>
@@ -31,24 +32,54 @@
 
                 <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="filter-bar">
                     <children>
-                        <SearchField fx:id="searchField" prefWidth="320.0" promptText="Tìm theo mã HĐ, nhân viên, khách hàng..." />
-                        <FilterPopoverButton text="Bộ lọc">
+                        <SearchField fx:id="searchField" prefWidth="320.0" promptText="%view.invoiceui.search.by.code.employee.customer" />
+                        <FilterPopoverButton text="%view.invoiceui.filter">
                             <VBox spacing="5.0">
                                 <children>
-                                    <Label styleClass="filter-field-label" text="Trạng thái" />
-                                    <ComboBox fx:id="cbStatusFilter" maxWidth="1.7976931348623157E308" promptText="Trạng thái" styleClass="app-combo" />
+                                    <Label styleClass="filter-field-label" text="%view.invoiceui.status" />
+                                    <ComboBox fx:id="cbStatusFilter" maxWidth="1.7976931348623157E308" promptText="%view.invoiceui.status" styleClass="app-combo" />
                                 </children>
                             </VBox>
                             <VBox spacing="5.0">
                                 <children>
-                                    <Label styleClass="filter-field-label" text="Nhân viên" />
-                                    <ComboBox fx:id="cbEmployeeFilter" maxWidth="1.7976931348623157E308" promptText="Tất cả nhân viên" styleClass="app-combo" />
+                                    <Label styleClass="filter-field-label" text="%view.invoiceui.employee" />
+                                    <ComboBox fx:id="cbEmployeeFilter" maxWidth="1.7976931348623157E308" promptText="%view.invoiceui.all.employee" styleClass="app-combo" />
                                 </children>
                             </VBox>
                             <VBox spacing="5.0">
                                 <children>
-                                    <Label styleClass="filter-field-label" text="Khách hàng" />
-                                    <ComboBox fx:id="cbCustomerFilter" maxWidth="1.7976931348623157E308" promptText="Tất cả khách hàng" styleClass="app-combo" />
+                                    <Label styleClass="filter-field-label" text="%view.invoiceui.customer" />
+                                    <ComboBox fx:id="cbCustomerFilter" maxWidth="1.7976931348623157E308" promptText="%view.invoiceui.all.customer" styleClass="app-combo" />
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="Ngày lập hóa đơn" />
+                                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                        <children>
+                                            <DatePicker fx:id="dpFromDate" promptText="Từ ngày" styleClass="app-date-picker" HBox.hgrow="ALWAYS" />
+                                            <Label styleClass="page-subtitle" text="–" />
+                                            <DatePicker fx:id="dpToDate" promptText="Đến ngày" styleClass="app-date-picker" HBox.hgrow="ALWAYS" />
+                                        </children>
+                                    </HBox>
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="Khoảng tổng tiền (VNĐ)" />
+                                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                        <children>
+                                            <TextField fx:id="txtMinTotal" promptText="Từ" styleClass="app-input" HBox.hgrow="ALWAYS" />
+                                            <Label styleClass="page-subtitle" text="–" />
+                                            <TextField fx:id="txtMaxTotal" promptText="Đến" styleClass="app-input" HBox.hgrow="ALWAYS" />
+                                        </children>
+                                    </HBox>
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="Áp dụng khuyến mãi" />
+                                    <ComboBox fx:id="cbDiscountFilter" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
                                 </children>
                             </VBox>
                         </FilterPopoverButton>
@@ -58,7 +89,7 @@
                                 <FontAwesomeIcon glyphName="FILTER" size="1.05em" styleClass="btn-icon" />
                             </graphic>
                         </Button>
-                        <Button fx:id="refreshBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Làm mới">
+                        <Button fx:id="refreshBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.invoiceui.refresh">
                             <graphic>
                                 <FontAwesomeIcon glyphName="REFRESH" size="1.05em" styleClass="btn-icon" />
                             </graphic>
@@ -74,13 +105,13 @@
                                     <children>
                                         <TableView fx:id="tblInvoice" styleClass="app-table" tableMenuButtonVisible="true" VBox.vgrow="ALWAYS">
                                             <columns>
-                                                <TableColumn fx:id="tlb_col_id" minWidth="68.0" prefWidth="72.0" styleClass="col-center" text="Mã HĐ" />
-                                                <TableColumn fx:id="tlb_col_createDate" minWidth="145.0" prefWidth="155.0" styleClass="col-center" text="Ngày tạo" />
-                                                <TableColumn fx:id="tlb_col_employeeName" minWidth="135.0" prefWidth="150.0" styleClass="col-left" text="Nhân viên" />
-                                                <TableColumn fx:id="tlb_col_customerName" minWidth="140.0" prefWidth="155.0" styleClass="col-left" text="Khách hàng" />
-                                                <TableColumn fx:id="tlb_col_totalPrice" minWidth="110.0" prefWidth="120.0" styleClass="col-right" text="Tổng tiền" />
-                                                <TableColumn fx:id="tlb_col_status" minWidth="125.0" prefWidth="135.0" styleClass="col-center" text="Trạng thái" />
-                                                <TableColumn fx:id="tlb_col_actions" minWidth="68.0" prefWidth="72.0" sortable="false" styleClass="col-center" text="PDF" />
+                                                <TableColumn fx:id="tlb_col_id" minWidth="68.0" prefWidth="72.0" styleClass="col-center" text="%view.invoiceui.code" />
+                                                <TableColumn fx:id="tlb_col_createDate" minWidth="145.0" prefWidth="155.0" styleClass="col-center" text="%view.invoiceui.created.date" />
+                                                <TableColumn fx:id="tlb_col_employeeName" minWidth="135.0" prefWidth="150.0" styleClass="col-left" text="%view.invoiceui.employee" />
+                                                <TableColumn fx:id="tlb_col_customerName" minWidth="140.0" prefWidth="155.0" styleClass="col-left" text="%view.invoiceui.customer" />
+                                                <TableColumn fx:id="tlb_col_totalPrice" minWidth="110.0" prefWidth="120.0" styleClass="col-right" text="%view.invoiceui.total.money" />
+                                                <TableColumn fx:id="tlb_col_status" minWidth="125.0" prefWidth="135.0" styleClass="col-center" text="%view.invoiceui.status" />
+                                                <TableColumn fx:id="tlb_col_actions" minWidth="68.0" prefWidth="72.0" sortable="false" styleClass="col-center" text="%view.invoiceui.pdf" />
                                             </columns>
                                             <columnResizePolicy>
                                                 <TableView fx:constant="UNCONSTRAINED_RESIZE_POLICY" />
@@ -105,7 +136,7 @@
                                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                                     <children>
                                         <FontAwesomeIcon fill="#0D7377" glyphName="FILE_TEXT_ALT" size="1.3em" />
-                                        <Label styleClass="modal-title" text="Chi tiết hóa đơn" />
+                                        <Label styleClass="modal-title" text="%view.invoiceui.details.invoice" />
                                     </children>
                                 </HBox>
 
@@ -126,28 +157,28 @@
                                         <RowConstraints />
                                     </rowConstraints>
                                     <children>
-                                        <Label styleClass="form-label" text="Mã HĐ:" />
+                                        <Label styleClass="form-label" text="%view.invoiceui.code.2" />
                                         <TextField fx:id="id" editable="false" styleClass="app-input, app-input-readonly" GridPane.columnIndex="1" />
 
-                                        <Label styleClass="form-label" text="Trạng thái:" GridPane.columnIndex="2" />
+                                        <Label styleClass="form-label" text="%view.invoiceui.status.2" GridPane.columnIndex="2" />
                                         <TextField fx:id="status" editable="false" styleClass="app-input, app-input-readonly" GridPane.columnIndex="3" />
 
-                                        <Label styleClass="form-label" text="Mã NV:" GridPane.rowIndex="1" />
+                                        <Label styleClass="form-label" text="%view.invoiceui.code.5" GridPane.rowIndex="1" />
                                         <TextField fx:id="employeeId" editable="false" styleClass="app-input, app-input-readonly" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-                                        <Label styleClass="form-label" text="Mã KH:" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                                        <Label styleClass="form-label" text="%view.invoiceui.code.3" GridPane.columnIndex="2" GridPane.rowIndex="1" />
                                         <TextField fx:id="customerId" editable="false" styleClass="app-input, app-input-readonly" GridPane.columnIndex="3" GridPane.rowIndex="1" />
 
-                                        <Label styleClass="form-label" text="Mã KM:" GridPane.rowIndex="2" />
+                                        <Label styleClass="form-label" text="%view.invoiceui.code.4" GridPane.rowIndex="2" />
                                         <TextField fx:id="discountCode" editable="false" styleClass="app-input, app-input-readonly" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
-                                        <Label styleClass="form-label" text="Giảm giá:" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+                                        <Label styleClass="form-label" text="%view.invoiceui.discount" GridPane.columnIndex="2" GridPane.rowIndex="2" />
                                         <TextField fx:id="discountAmount" editable="false" styleClass="app-input, app-input-readonly" GridPane.columnIndex="3" GridPane.rowIndex="2" />
 
-                                        <Label styleClass="form-label" text="Ngày lập:" GridPane.rowIndex="3" />
+                                        <Label styleClass="form-label" text="%view.invoiceui.day" GridPane.rowIndex="3" />
                                         <TextField fx:id="createDate" editable="false" styleClass="app-input, app-input-readonly" GridPane.columnIndex="1" GridPane.columnSpan="3" GridPane.rowIndex="3" />
 
-                                        <Label styleClass="form-label" text="Tổng tiền:" GridPane.rowIndex="4" />
+                                        <Label styleClass="form-label" text="%view.invoiceui.total.money.2" GridPane.rowIndex="4" />
                                         <TextField fx:id="totalPrice" editable="false" style="-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #005A60;" styleClass="app-input, app-input-readonly" GridPane.columnIndex="1" GridPane.columnSpan="3" GridPane.rowIndex="4" />
                                     </children>
                                 </GridPane>
@@ -156,11 +187,11 @@
                                     <children>
                                         <TableView fx:id="tblDetailInvoice" minHeight="160.0" styleClass="app-table" tableMenuButtonVisible="true" VBox.vgrow="ALWAYS">
                                             <columns>
-                                                <TableColumn fx:id="tlb_col_productId" minWidth="72.0" prefWidth="76.0" styleClass="col-center" text="Mã SP" />
-                                                <TableColumn fx:id="tlb_col_quantity" minWidth="52.0" prefWidth="56.0" styleClass="col-center" text="SL" />
-                                                <TableColumn fx:id="tlb_col_price" minWidth="98.0" prefWidth="105.0" styleClass="col-right" text="Đơn giá" />
-                                                <TableColumn fx:id="tlb_col_totalPriceP" minWidth="108.0" prefWidth="115.0" styleClass="col-right" text="Thành tiền" />
-                                                <TableColumn fx:id="tlb_col_costPrice" minWidth="98.0" prefWidth="105.0" styleClass="col-right" text="Giá vốn" />
+                                                <TableColumn fx:id="tlb_col_productId" minWidth="72.0" prefWidth="76.0" styleClass="col-center" text="%view.invoiceui.code.6" />
+                                                <TableColumn fx:id="tlb_col_quantity" minWidth="52.0" prefWidth="56.0" styleClass="col-center" text="%view.invoiceui.quantity" />
+                                                <TableColumn fx:id="tlb_col_price" minWidth="98.0" prefWidth="105.0" styleClass="col-right" text="%view.invoiceui.unit.price" />
+                                                <TableColumn fx:id="tlb_col_totalPriceP" minWidth="108.0" prefWidth="115.0" styleClass="col-right" text="%view.invoiceui.amount" />
+                                                <TableColumn fx:id="tlb_col_costPrice" minWidth="98.0" prefWidth="105.0" styleClass="col-right" text="%view.invoiceui.price" />
                                             </columns>
                                             <columnResizePolicy>
                                                 <TableView fx:constant="UNCONSTRAINED_RESIZE_POLICY" />

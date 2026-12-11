@@ -167,15 +167,24 @@ public class SupplierService extends BaseService<SupplierDTO, Integer> {
 
     public BUSResult filterSuppliersPagedForManageDisplay(
             String keyword, int statusId, int pageIndex, int pageSize) {
+        return filterSuppliersPagedForManageDisplay(keyword, statusId, "", 0, 0, pageIndex, pageSize);
+    }
+
+    public BUSResult filterSuppliersPagedForManageDisplay(
+            String keyword, int statusId, String addressKeyword, int importHistory, int emailFilter,
+            int pageIndex, int pageSize) {
         String cleanKeyword = (keyword == null) ? "" : keyword.trim().toLowerCase();
+        String cleanAddr = (addressKeyword == null) ? "" : addressKeyword.trim();
         int finalStatusId = (statusId <= 0) ? -1 : statusId;
+        int finalImportHistory = (importHistory == 1 || importHistory == 2) ? importHistory : 0;
+        int finalEmailFilter = (emailFilter == 1 || emailFilter == 2) ? emailFilter : 0;
         int finalPageIndex = Math.max(0, pageIndex);
         int finalPageSize = (pageSize <= 0) ? DEFAULT_PAGE_SIZE : pageSize;
 
         // Gọi DAL với JOIN để lấy dữ liệu hoàn chỉnh
         PagedResponse<SupplierDisplayDTO> pagedData = SupplierRepository.getInstance()
-                .filterSuppliersPagedForManageDisplay(cleanKeyword, finalStatusId, finalPageIndex,
-                        finalPageSize);
+                .filterSuppliersPagedForManageDisplay(cleanKeyword, finalStatusId, cleanAddr,
+                        finalImportHistory, finalEmailFilter, finalPageIndex, finalPageSize);
 
         return new BUSResult(BUSOperationResult.SUCCESS, null, pagedData);
     }

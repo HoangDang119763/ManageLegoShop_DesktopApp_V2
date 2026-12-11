@@ -5,6 +5,7 @@
 <?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
@@ -37,11 +38,11 @@
                         <Image url="@../images/icon/logo.png" />
                      </image>
                   </ImageView>
-                  <Label styleClass="app-brand-title" text="Lego Store — Tạo phiếu nhập hàng" />
+                  <Label styleClass="app-brand-title" text="%view.importproduct.lego.purchase.order.row" />
                   <Region HBox.hgrow="ALWAYS" />
                   <HBox alignment="CENTER" spacing="6.0">
                      <children>
-                        <Button fx:id="btnExitImportingForm" minHeight="30.0" mnemonicParsing="false" prefHeight="30.0" styleClass="topbar-back-btn" text="Quay lại">
+                        <Button fx:id="btnExitImportingForm" minHeight="30.0" mnemonicParsing="false" prefHeight="30.0" styleClass="topbar-back-btn" text="%view.importproduct.back">
                            <graphic>
                               <FontAwesomeIcon glyphName="ARROW_LEFT" size="0.95em" styleClass="topbar-back-icon" />
                            </graphic>
@@ -79,19 +80,19 @@
                               <FontAwesomeIcon fill="#0D7377" glyphName="TH_LARGE" size="1.45em" />
                               <VBox spacing="1.0">
                                  <children>
-                                    <Label styleClass="section-title" text="Danh sách sản phẩm" />
-                                    <Label styleClass="page-subtitle" text="Nhấn vào sản phẩm để thêm vào phiếu nhập kho" />
+                                    <Label styleClass="section-title" text="%view.importproduct.list.product" />
+                                    <Label styleClass="page-subtitle" text="%view.importproduct.product.add" />
                                  </children>
                               </VBox>
                               <Region HBox.hgrow="ALWAYS" />
                               <HBox alignment="CENTER_RIGHT" spacing="8.0">
                                  <children>
-                                    <Button fx:id="btnDownloadTemplate" mnemonicParsing="false" prefHeight="34.0" styleClass="btn-neutral" text="Template">
+                                    <Button fx:id="btnDownloadTemplate" mnemonicParsing="false" prefHeight="34.0" styleClass="btn-neutral" text="%view.importproduct.label.2">
                                        <graphic>
                                           <FontAwesomeIcon fill="#4A6062" glyphName="DOWNLOAD" size="1.0em" />
                                        </graphic>
                                     </Button>
-                                    <Button fx:id="btnImportFromExcel" mnemonicParsing="false" prefHeight="34.0" styleClass="btn-secondary" text="Nhập Excel">
+                                    <Button fx:id="btnImportFromExcel" mnemonicParsing="false" prefHeight="34.0" styleClass="btn-secondary" text="%view.importproduct.import.excel">
                                        <graphic>
                                           <FontAwesomeIcon fill="#0D7377" glyphName="UPLOAD" size="1.0em" />
                                        </graphic>
@@ -103,24 +104,57 @@
 
                         <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="filter-bar">
                            <children>
-                              <SearchField fx:id="searchField" prefWidth="280.0" promptText="Tìm theo mã, tên sản phẩm..." HBox.hgrow="ALWAYS" />
-                              <FilterPopoverButton text="Bộ lọc">
+                              <SearchField fx:id="searchField" prefWidth="280.0" promptText="%view.importproduct.search.by.code.name.product" HBox.hgrow="ALWAYS" />
+                              <FilterPopoverButton popoverWidth="310.0" text="%view.importproduct.filter">
                                  <VBox spacing="5.0">
                                     <children>
-                                       <Label styleClass="filter-field-label" text="Thể loại" />
-                                       <ComboBox fx:id="cbCategoryFilter" maxWidth="1.7976931348623157E308" prefHeight="36.0" promptText="Thể loại" styleClass="app-combo" />
+                                       <Label styleClass="filter-field-label" text="%view.importproduct.category" />
+                                       <ComboBox fx:id="cbCategoryFilter" maxWidth="1.7976931348623157E308" prefHeight="36.0" promptText="%view.importproduct.category" styleClass="app-combo" />
                                     </children>
                                  </VBox>
                                  <VBox spacing="5.0">
                                     <children>
-                                       <Label styleClass="filter-field-label" text="Sắp xếp giá" />
-                                       <ComboBox fx:id="cbPriceSortOrder" maxWidth="1.7976931348623157E308" prefHeight="36.0" promptText="Sắp xếp giá" styleClass="app-combo" />
+                                       <Label styleClass="filter-field-label" text="Tình trạng tồn kho" />
+                                       <ComboBox fx:id="cbStockFilter" maxWidth="1.7976931348623157E308" prefHeight="36.0" styleClass="app-combo" />
+                                    </children>
+                                 </VBox>
+                                 <VBox spacing="5.0">
+                                    <children>
+                                       <Label styleClass="filter-field-label" text="Khoảng giá nhập (VNĐ)" />
+                                       <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                          <children>
+                                             <TextField fx:id="txtMinPrice" promptText="Từ" styleClass="app-input" HBox.hgrow="ALWAYS" />
+                                             <Label styleClass="page-subtitle" text="–" />
+                                             <TextField fx:id="txtMaxPrice" promptText="Đến" styleClass="app-input" HBox.hgrow="ALWAYS" />
+                                          </children>
+                                       </HBox>
+                                    </children>
+                                 </VBox>
+                                 <VBox spacing="5.0">
+                                    <children>
+                                       <Label styleClass="filter-field-label" text="Sắp xếp theo" />
+                                       <ComboBox fx:id="cbPriceSortOrder" maxWidth="1.7976931348623157E308" prefHeight="36.0" promptText="%view.importproduct.sort.price" styleClass="app-combo" />
                                     </children>
                                  </VBox>
                               </FilterPopoverButton>
-                              <Button fx:id="btnClearProduct" mnemonicParsing="false" prefHeight="36.0" styleClass="btn-neutral" text="Làm mới">
+                              <Button fx:id="btnClearProduct" minWidth="-Infinity" mnemonicParsing="false" prefHeight="36.0" styleClass="btn-neutral" text="%view.importproduct.refresh">
                                  <graphic>
                                     <FontAwesomeIcon fill="#4A6062" glyphName="REFRESH" size="1.0em" />
+                                 </graphic>
+                              </Button>
+                           </children>
+                        </HBox>
+
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                           <padding>
+                              <Insets left="4.0" right="4.0" />
+                           </padding>
+                           <children>
+                              <CheckBox fx:id="cbSelectAll" focusTraversable="false" mnemonicParsing="false" styleClass="pos-card-checkbox" text="Chọn tất cả trên trang" />
+                              <Region HBox.hgrow="ALWAYS" />
+                              <Button fx:id="btnAddSelected" managed="false" minWidth="-Infinity" mnemonicParsing="false" prefHeight="32.0" styleClass="btn, btn-primary" text="Thêm đã chọn (0)" visible="false">
+                                 <graphic>
+                                    <FontAwesomeIcon fill="WHITE" glyphName="PLUS_CIRCLE" size="1.0em" />
                                  </graphic>
                               </Button>
                            </children>
@@ -165,9 +199,9 @@
                         <HBox alignment="CENTER_LEFT" spacing="10.0">
                            <children>
                               <FontAwesomeIcon fill="#0D7377" glyphName="TRUCK" size="1.4em" />
-                              <Label styleClass="section-title" text="Phiếu nhập hàng" />
+                              <Label styleClass="section-title" text="%view.importproduct.purchase.order.row" />
                               <Region HBox.hgrow="ALWAYS" />
-                              <Label styleClass="modal-label" text="Mã PN:" />
+                              <Label styleClass="modal-label" text="%view.importproduct.code.2" />
                               <TextField fx:id="txtImportId" alignment="CENTER" editable="false" prefHeight="28.0" prefWidth="64.0" styleClass="pos-doc-id" />
                            </children>
                         </HBox>
@@ -185,11 +219,11 @@
                               <RowConstraints />
                            </rowConstraints>
                            <children>
-                              <Label styleClass="modal-label" text="Nhân viên" />
+                              <Label styleClass="modal-label" text="%view.importproduct.employee" />
                               <TextField fx:id="txtEmployeeFullName" editable="false" prefHeight="34.0" styleClass="modal-readonly-field" GridPane.columnIndex="1" GridPane.columnSpan="2" />
 
-                              <Label styleClass="modal-label" text="Nhà cung cấp" GridPane.rowIndex="1" />
-                              <TextField fx:id="txtSupplierName" editable="false" prefHeight="34.0" styleClass="modal-readonly-field" text="Chọn nhà cung cấp..." GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                              <Label styleClass="modal-label" text="%view.importproduct.supplier" GridPane.rowIndex="1" />
+                              <TextField fx:id="txtSupplierName" editable="false" prefHeight="34.0" styleClass="modal-readonly-field" text="%view.importproduct.select.supplier" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                               <Button fx:id="btnGetSupInfo" mnemonicParsing="false" styleClass="btn-secondary, pos-picker-btn" GridPane.columnIndex="2" GridPane.rowIndex="1">
                                  <graphic>
                                     <FontAwesomeIcon fill="#0D7377" glyphName="TRUCK" size="1.05em" />
@@ -198,14 +232,56 @@
                            </children>
                         </GridPane>
 
+                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                           <children>
+                              <Label styleClass="form-label" text="Danh sách sản phẩm nhập" />
+                              <Region HBox.hgrow="ALWAYS" />
+                              <FilterPopoverButton fx:id="btnBulkAssign" popoverTitle="Gán nhanh" popoverWidth="350.0" text="Gán nhanh">
+                                 <VBox spacing="5.0">
+                                    <children>
+                                       <Label styleClass="filter-field-label" text="Lợi nhuận chung (%)" />
+                                       <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                          <children>
+                                             <TextField fx:id="txtBulkProfit" promptText="VD: 20" styleClass="app-input" HBox.hgrow="ALWAYS" />
+                                             <Button fx:id="btnApplyBulkProfit" minWidth="104.0" mnemonicParsing="false" prefHeight="34.0" prefWidth="104.0" styleClass="btn, btn-secondary" text="Áp dụng" />
+                                          </children>
+                                       </HBox>
+                                    </children>
+                                 </VBox>
+                                 <VBox spacing="5.0">
+                                    <children>
+                                       <Label styleClass="filter-field-label" text="Giá nhập chung (VNĐ)" />
+                                       <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                          <children>
+                                             <TextField fx:id="txtBulkImportPrice" promptText="VD: 15000" styleClass="app-input" HBox.hgrow="ALWAYS" />
+                                             <Button fx:id="btnApplyBulkPrice" minWidth="104.0" mnemonicParsing="false" prefHeight="34.0" prefWidth="104.0" styleClass="btn, btn-secondary" text="Áp dụng" />
+                                          </children>
+                                       </HBox>
+                                    </children>
+                                 </VBox>
+                                 <VBox spacing="5.0">
+                                    <children>
+                                       <Label styleClass="filter-field-label" text="Số lượng chung (SL)" />
+                                       <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                          <children>
+                                             <TextField fx:id="txtBulkQuantity" promptText="VD: 10" styleClass="app-input" HBox.hgrow="ALWAYS" />
+                                             <Button fx:id="btnApplyBulkQty" minWidth="104.0" mnemonicParsing="false" prefHeight="34.0" prefWidth="104.0" styleClass="btn, btn-secondary" text="Áp dụng" />
+                                          </children>
+                                       </HBox>
+                                    </children>
+                                 </VBox>
+                              </FilterPopoverButton>
+                           </children>
+                        </HBox>
+
                         <TableView fx:id="tbvDetailImportProduct" minHeight="160.0" styleClass="app-table" VBox.vgrow="ALWAYS">
                            <columns>
-                              <TableColumn fx:id="tlb_col_productId" minWidth="55.0" prefWidth="58.0" text="Mã" />
-                              <TableColumn fx:id="tlb_col_productName" minWidth="160.0" prefWidth="175.0" text="Tên sản phẩm" />
-                              <TableColumn fx:id="tlb_col_quantity" minWidth="52.0" prefWidth="56.0" text="SL" />
-                              <TableColumn fx:id="tlb_col_profitPercent" minWidth="68.0" prefWidth="72.0" text="LN %" />
-                              <TableColumn fx:id="tlb_col_importPrice" minWidth="98.0" prefWidth="108.0" text="Giá nhập" />
-                              <TableColumn fx:id="tlb_col_totalPrice" minWidth="108.0" prefWidth="118.0" text="Thành tiền" />
+                              <TableColumn fx:id="tlb_col_productId" minWidth="55.0" prefWidth="58.0" text="%view.importproduct.code" />
+                              <TableColumn fx:id="tlb_col_productName" minWidth="160.0" prefWidth="175.0" text="%view.importproduct.name.product" />
+                              <TableColumn fx:id="tlb_col_quantity" minWidth="52.0" prefWidth="56.0" text="%view.importproduct.quantity" />
+                              <TableColumn fx:id="tlb_col_profitPercent" minWidth="68.0" prefWidth="72.0" text="%view.importproduct.label" />
+                              <TableColumn fx:id="tlb_col_importPrice" minWidth="98.0" prefWidth="108.0" text="%view.importproduct.purchase.price" />
+                              <TableColumn fx:id="tlb_col_totalPrice" minWidth="108.0" prefWidth="118.0" text="%view.importproduct.amount" />
                            </columns>
                            <columnResizePolicy>
                               <TableView fx:constant="UNCONSTRAINED_RESIZE_POLICY" />
@@ -216,9 +292,9 @@
                            <children>
                               <HBox alignment="CENTER_LEFT" spacing="8.0">
                                  <children>
-                                    <Label styleClass="pos-summary-total-label" text="TỔNG TIỀN NHẬP" />
+                                    <Label styleClass="pos-summary-total-label" text="%view.importproduct.total.money.import" />
                                     <Region HBox.hgrow="ALWAYS" />
-                                    <TextField fx:id="lbTotalImportPrice" alignment="CENTER_RIGHT" editable="false" prefWidth="210.0" styleClass="pos-summary-total" text="0 VNĐ" />
+                                    <TextField fx:id="lbTotalImportPrice" alignment="CENTER_RIGHT" editable="false" prefWidth="210.0" styleClass="pos-summary-total" text="%view.importproduct.0.currency" />
                                  </children>
                               </HBox>
                            </children>
@@ -228,19 +304,19 @@
                            <children>
                               <HBox spacing="10.0">
                                  <children>
-                                    <Button fx:id="btnImportListProductClear" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="36.0" styleClass="btn-neutral" text="Nhập mới" HBox.hgrow="ALWAYS">
+                                    <Button fx:id="btnImportListProductClear" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="36.0" styleClass="btn-neutral" text="%view.importproduct.import.new" HBox.hgrow="ALWAYS">
                                        <graphic>
                                           <FontAwesomeIcon fill="#4A6062" glyphName="FILE_ALT" size="1.0em" />
                                        </graphic>
                                     </Button>
-                                    <Button fx:id="btnImportListProductRemove" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="36.0" styleClass="btn-danger" text="Xóa sản phẩm" HBox.hgrow="ALWAYS">
+                                    <Button fx:id="btnImportListProductRemove" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="36.0" styleClass="btn-danger" text="%view.importproduct.delete.product" HBox.hgrow="ALWAYS">
                                        <graphic>
-                                          <FontAwesomeIcon fill="#DC2626" glyphName="TRASH" size="1.0em" />
+                                          <FontAwesomeIcon glyphName="TRASH" size="1.0em" styleClass="btn-icon" />
                                        </graphic>
                                     </Button>
                                  </children>
                               </HBox>
-                              <Button fx:id="btnSubmitImport" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="42.0" styleClass="btn-primary" text="TẠO PHIẾU NHẬP">
+                              <Button fx:id="btnSubmitImport" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="42.0" styleClass="btn-primary" text="%view.importproduct.purchase.order">
                                  <graphic>
                                     <FontAwesomeIcon fill="WHITE" glyphName="TRUCK" size="1.25em" />
                                  </graphic>

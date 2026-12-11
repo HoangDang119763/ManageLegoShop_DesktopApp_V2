@@ -153,7 +153,7 @@ public class AccountService extends BaseService<AccountDTO, Integer> {
             session.setPermissions(PermissionService.getInstance().getPermissionKeysByRoleId(session.getRoleId()));
             session.setAllowedModuleIds(
                     RolePermissionService.getInstance().getAllowedModuleIdsByRoleId(session.getRoleId()));
-            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.LOGIN_SUCCESS + AppMessages.text("account-service.chao")
+            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.LOGIN_SUCCESS + AppMessages.text("account-service.greeting")
                     + session.getFullName(), session);
         } catch (RuntimeException error) {
             AccountSessionRepository.release(session.getAccountId(), token);

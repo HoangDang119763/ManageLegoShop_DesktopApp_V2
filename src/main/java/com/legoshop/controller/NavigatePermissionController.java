@@ -39,9 +39,9 @@ public class NavigatePermissionController {
         String name = session != null && session.getLoggedName() != null ? session.getLoggedName() : "";
         String role = session != null && session.getPositionName() != null ? session.getPositionName() : "";
         if (!name.isBlank() && !role.isBlank()) {
-            lblWelcomeUser.setText("Xin chào, " + name + " (" + role + ")");
+            lblWelcomeUser.setText(AppMessages.text("ui.navigatepermission.welcome") + name + " (" + role + ")");
         } else if (!name.isBlank()) {
-            lblWelcomeUser.setText("Xin chào, " + name);
+            lblWelcomeUser.setText(AppMessages.text("ui.navigatepermission.welcome") + name);
         }
     }
 
@@ -68,7 +68,7 @@ public class NavigatePermissionController {
     }
 
     private void ExitForm() {
-        UiUtils.gI().openStage("/GUI/LoginUI.fxml", "Đăng nhập");
+        UiUtils.gI().openStage("/GUI/LoginUI.fxml", AppMessages.text("ui.app.login"));
         Platform.runLater(this::handleClose);
     }
 
@@ -77,7 +77,7 @@ public class NavigatePermissionController {
             NotificationUtils.showErrorAlert(AppMessages.UNAUTHORIZED, AppMessages.DIALOG_TITLE);
             return;
         }
-        openScreen("/GUI/SellingProduct.fxml", "Bán hàng");
+        openScreen("/GUI/SellingProduct.fxml", AppMessages.text("ui.main.sales"));
     }
 
     @FXML
@@ -86,7 +86,7 @@ public class NavigatePermissionController {
             NotificationUtils.showErrorAlert(AppMessages.UNAUTHORIZED, AppMessages.DIALOG_TITLE);
             return;
         }
-        openScreen("/GUI/HrMainUI.fxml", "Nhân viên và tài khoản");
+        openScreen("/GUI/HrMainUI.fxml", AppMessages.text("ui.navigatepermission.employee.and.account"));
     }
 
     @FXML

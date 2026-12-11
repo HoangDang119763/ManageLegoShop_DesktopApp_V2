@@ -1,5 +1,7 @@
 package com.legoshop.ui;
 
+import com.legoshop.util.AppMessages;
+
 import com.legoshop.controller.LoginController;
 import com.legoshop.ui.navigation.ViewLoader;
 import javafx.animation.FadeTransition;
@@ -29,6 +31,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class UiUtils {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(UiUtils.class);
     private static final UiUtils INSTANCE = new UiUtils();
 
     private double xOffset = 0;
@@ -53,7 +56,7 @@ public class UiUtils {
     public FXMLLoader createFXMLLoader(String fxmlFile) {
         return viewLoader != null
                 ? viewLoader.createLoader(fxmlFile)
-                : new FXMLLoader(getClass().getResource(fxmlFile));
+                : new FXMLLoader(getClass().getResource(fxmlFile), com.legoshop.util.AppMessages.bundle());
     }
 
     public <S, T> void addTooltipToColumn(TableColumn<S, T> column, int maxLength,
@@ -297,7 +300,7 @@ public class UiUtils {
 
             return controller;
         } catch (IOException e) {
-            e.printStackTrace();
+            log.error("Operation failed", e);
             return null;
         }
     }
@@ -330,7 +333,7 @@ public class UiUtils {
             stage.requestFocus();
 
         } catch (IOException e) {
-            e.printStackTrace();
+            log.error("Operation failed", e);
         }
     }
 
@@ -349,7 +352,7 @@ public class UiUtils {
             stage.show();
             return stage; // Trả về stage để Controller gọi xong có thể dùng ngay
         } catch (IOException e) {
-            e.printStackTrace();
+            log.error("Operation failed", e);
             return null;
         }
     }
@@ -379,7 +382,7 @@ public class UiUtils {
 
         } catch (IOException e) {
             System.err.println("error");
-            e.printStackTrace();
+            log.error("Operation failed", e);
         }
     }
 
@@ -403,7 +406,7 @@ public class UiUtils {
                         Label lblName = new Label(name);
                         lblName.setStyle("-fx-text-fill: black;");
 
-                        Label lblStatus = new Label(" (Ngừng dùng/Vô hiệu)");
+                        Label lblStatus = new Label(AppMessages.text("ui.uiutils.correct"));
                         lblStatus.setStyle("-fx-text-fill: #444444; -fx-font-style: italic; -fx-font-size: 0.9em;");
 
                         HBox container = new HBox(lblName, lblStatus);

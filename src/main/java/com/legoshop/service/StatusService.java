@@ -1,5 +1,7 @@
 package com.legoshop.service;
 
+import com.legoshop.util.AppMessages;
+
 import com.legoshop.repository.StatusRepository;
 import com.legoshop.dto.StatusDTO;
 import com.legoshop.enums.StatusType;
@@ -103,9 +105,9 @@ public class StatusService extends BaseService<StatusDTO, Integer> {
                 String type = status.getType() != null ? status.getType().toLowerCase() : "";
 
                 matchesSearch = switch (searchBy != null ? searchBy : "") {
-                    case "Mã trạng thái" -> id.contains(finalKey);
-                    case "Tên trạng thái" -> name.contains(finalKey);
-                    case "Loại" -> type.contains(finalKey);
+                    case String label when AppMessages.text("ui.status.code.status").equals(label) -> id.contains(finalKey);
+                    case String label when AppMessages.text("ui.status.name.status").equals(label) -> name.contains(finalKey);
+                    case String label when AppMessages.text("ui.status.type").equals(label) -> type.contains(finalKey);
                     default -> true;
                 };
             }

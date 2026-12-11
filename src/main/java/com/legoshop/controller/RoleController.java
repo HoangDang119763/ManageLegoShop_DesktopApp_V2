@@ -56,11 +56,16 @@ public class RoleController implements ScreenController {
     @FXML
     private ComboBox<String> cbSearchBy;
     @FXML
+    private ComboBox<String> cbPermissionFilter;
+    @FXML
+    private ComboBox<String> cbSortFilter;
+    @FXML
     private PaginationController paginationController;
 
     private static final int PAGE_SIZE = 14;
     private List<RoleDTO> filteredRoles = new ArrayList<>();
-    private String searchBy = "Mã vai trò";
+    private String searchBy = "Tất cả (Mã, Tên & Mô tả)";
+    private boolean isResetting = false;
     private String keyword = "";
     private RoleDTO selectedRole;
     private boolean canView = true;
@@ -104,7 +109,7 @@ public class RoleController implements ScreenController {
 
         int currentRoleId = SessionManagerService.getInstance().employeeRoleId();
         RowActionCell.Builder<RoleDTO> actions = RowActionCell.<RoleDTO>builder()
-                .onCustom(canAuthorizeRole, "SLIDERS", "Phân quyền", "row-action-view",
+                .onCustom(canAuthorizeRole, "SLIDERS", AppMessages.text("ui.role.permissions"), "row-action-view",
                         row -> row.getId() != currentRoleId,
                         this::handleAuthorize)
                 .onEdit(canEditRole, this::handleEdit)
@@ -116,14 +121,37 @@ public class RoleController implements ScreenController {
     }
 
     private void loadComboBox() {
-        cbSearchBy.getItems().addAll("Mã vai trò", "Tên vai trò");
+        cbSearchBy.getItems().addAll("Tất cả (Mã, Tên & Mô tả)", AppMessages.text("ui.role.code.role"), AppMessages.text("ui.role.name.role"));
         cbSearchBy.getSelectionModel().selectFirst();
+
+        if (cbPermissionFilter != null) {
+            cbPermissionFilter.getItems().setAll("Tất cả", "Đã gán quyền (> 0)", "Chưa gán quyền (= 0)");
+            cbPermissionFilter.getSelectionModel().selectFirst();
+        }
+        if (cbSortFilter != null) {
+            cbSortFilter.getItems().setAll("Mặc định (Mã vai trò)", "Số quyền giảm dần", "Số quyền tăng dần", "Tên A → Z");
+            cbSortFilter.getSelectionModel().selectFirst();
+        }
     }
 
     @Override
     public void setupListeners() {
-        cbSearchBy.setOnAction(event -> handleSearchByChange());
-        txtSearch.textProperty().addListener((observable, oldValue, newValue) -> handleKeywordChange());
+        cbSearchBy.setOnAction(event -> {
+            if (!isResetting) handleSearchByChange();
+        });
+        if (cbPermissionFilter != null) {
+            cbPermissionFilter.setOnAction(event -> {
+                if (!isResetting) applyFilters();
+            });
+        }
+        if (cbSortFilter != null) {
+            cbSortFilter.setOnAction(event -> {
+                if (!isResetting) applyFilters();
+            });
+        }
+        txtSearch.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (!isResetting) handleKeywordChange();
+        });
 
         refreshBtn.setOnAction(event -> {
             resetFilters();
@@ -183,17 +211,55 @@ public class RoleController implements ScreenController {
         }
 
         String kw = keyword.toLowerCase(Locale.ROOT);
+        String permMode = (cbPermissionFilter == null || cbPermissionFilter.getValue() == null)
+                ? "Tất cả" : cbPermissionFilter.getValue();
+        String sortMode = (cbSortFilter == null || cbSortFilter.getValue() == null)
+                ? "Mặc định (Mã vai trò)" : cbSortFilter.getValue();
+
+        java.util.Map<Integer, Integer> permCounts = new java.util.HashMap<>();
+        for (RoleDTO r : allRoles) {
+            permCounts.put(r.getId(), RolePermissionService.getInstance().countByRoleId(r.getId()));
+        }
 
         filteredRoles = allRoles.stream().filter(r -> {
-            if (kw.isEmpty()) {
-                return true;
+            if (!kw.isEmpty()) {
+                boolean match;
+                if (AppMessages.text("ui.role.code.role").equals(searchBy)) {
+                    match = String.valueOf(r.getId()).contains(kw);
+                } else if (AppMessages.text("ui.role.name.role").equals(searchBy)) {
+                    String name = r.getName() != null ? r.getName().toLowerCase(Locale.ROOT) : "";
+                    match = name.contains(kw);
+                } else {
+                    String name = r.getName() != null ? r.getName().toLowerCase(Locale.ROOT) : "";
+                    String desc = r.getDescription() != null ? r.getDescription().toLowerCase(Locale.ROOT) : "";
+                    match = String.valueOf(r.getId()).contains(kw) || name.contains(kw) || desc.contains(kw);
+                }
+                if (!match) {
+                    return false;
+                }
             }
-            if ("Mã vai trò".equals(searchBy)) {
-                return String.valueOf(r.getId()).contains(kw);
+            int count = permCounts.getOrDefault(r.getId(), 0);
+            if ("Đã gán quyền (> 0)".equals(permMode) && count <= 0) {
+                return false;
             }
-            String name = r.getName() != null ? r.getName().toLowerCase(Locale.ROOT) : "";
-            return name.contains(kw);
+            if ("Chưa gán quyền (= 0)".equals(permMode) && count != 0) {
+                return false;
+            }
+            return true;
         }).collect(Collectors.toList());
+
+        switch (sortMode) {
+            case "Số quyền giảm dần" -> filteredRoles.sort((a, b) -> Integer.compare(
+                    permCounts.getOrDefault(b.getId(), 0), permCounts.getOrDefault(a.getId(), 0)));
+            case "Số quyền tăng dần" -> filteredRoles.sort((a, b) -> Integer.compare(
+                    permCounts.getOrDefault(a.getId(), 0), permCounts.getOrDefault(b.getId(), 0)));
+            case "Tên A → Z" -> filteredRoles.sort((a, b) -> {
+                String na = a.getName() != null ? a.getName().toLowerCase(Locale.ROOT) : "";
+                String nb = b.getName() != null ? b.getName().toLowerCase(Locale.ROOT) : "";
+                return na.compareTo(nb);
+            });
+            default -> filteredRoles.sort(java.util.Comparator.comparingInt(RoleDTO::getId));
+        }
 
         if (paginationController != null && paginationController.getCurrentPage() != 0) {
             paginationController.setCurrentPage(0);
@@ -204,11 +270,15 @@ public class RoleController implements ScreenController {
 
     @Override
     public void resetFilters() {
+        isResetting = true;
         cbSearchBy.getSelectionModel().selectFirst();
+        if (cbPermissionFilter != null) cbPermissionFilter.getSelectionModel().selectFirst();
+        if (cbSortFilter != null) cbSortFilter.getSelectionModel().selectFirst();
         txtSearch.clear();
-        searchBy = "Mã vai trò";
+        searchBy = "Tất cả (Mã, Tên & Mô tả)";
         keyword = "";
         applyFilters();
+        Platform.runLater(() -> isResetting = false);
     }
 
     @Override
@@ -241,13 +311,13 @@ public class RoleController implements ScreenController {
 
     private void handleAuthorize(RoleDTO role) {
         if (role == null) {
-            NotificationUtils.showErrorAlert(AppMessages.text("role-controller.vui-long-chon-vai-tro"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("role-controller.role.selection-required"), AppMessages.text("dialog.title"));
             return;
         }
         selectedRole = role;
 
         if (role.getId() == SessionManagerService.getInstance().employeeRoleId()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("authorize-modal-controller.ban-khong-the-cap-nhat-phan-quyen-cua"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("authorize-modal-controller.self-edit.forbidden"), AppMessages.text("dialog.title"));
             return;
         }
 
@@ -257,10 +327,10 @@ public class RoleController implements ScreenController {
                     AuthorizeModalController modalController = UiUtils.gI().openStageWithController(
                             "/GUI/AuthorizeModal.fxml",
                             controller -> controller.setRole(role),
-                            "Phân quyền");
+                            AppMessages.text("ui.role.permissions"));
 
                     if (modalController != null && modalController.isSaved()) {
-                        NotificationUtils.showInfoAlert(AppMessages.text("role-controller.cap-nhat-phan-quyen-thanh-cong"), AppMessages.text("dialog.title"));
+                        NotificationUtils.showInfoAlert(AppMessages.text("role-controller.permissions.update.success"), AppMessages.text("dialog.title"));
                         resetFilters();
                     }
                 });
@@ -268,20 +338,20 @@ public class RoleController implements ScreenController {
 
     private void handleDelete(RoleDTO role) {
         if (role == null) {
-            NotificationUtils.showErrorAlert(AppMessages.text("role-controller.vui-long-chon-vai-tro"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("role-controller.role.selection-required"), AppMessages.text("dialog.title"));
             return;
         }
         selectedRole = role;
 
         if (role.getId() == SessionManagerService.getInstance().employeeRoleId()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("role-controller.ban-khong-the-xoa-vai-tro-cua-chinh"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("role-controller.self-delete.forbidden"), AppMessages.text("dialog.title"));
             return;
         }
 
         int employeeCount = EmployeeService.getInstance().countByRoleId(role.getId());
         if (employeeCount > 0) {
-            String ask = "Hiện có " + employeeCount + " nhân viên sở hữu vai trò này!";
-            if (!UiUtils.gI().showConfirmAlert(AppMessages.text("role-controller.ban-chac-muon-xoa-vai-tro-nay") + ask, AppMessages.text("dialog.title.confirm"))) {
+            String ask = AppMessages.text("ui.role.available") + employeeCount + AppMessages.text("ui.role.employee.number.role");
+            if (!UiUtils.gI().showConfirmAlert(AppMessages.text("role-controller.delete.confirmation") + ask, AppMessages.text("dialog.title.confirm"))) {
                 return;
             }
         }
@@ -290,10 +360,10 @@ public class RoleController implements ScreenController {
                 () -> RoleService.getInstance().delete(role.getId()),
                 result -> {
                     if (result.getCode() == BUSOperationResult.SUCCESS) {
-                        NotificationUtils.showInfoAlert(AppMessages.text("role-controller.xoa-chuc-vu-thanh-cong"), AppMessages.text("dialog.title"));
+                        NotificationUtils.showInfoAlert(AppMessages.text("role-controller.delete.success"), AppMessages.text("dialog.title"));
                         resetFilters();
                     } else {
-                        String message = result.getMessage() != null ? result.getMessage() : "Có lỗi khi xóa chức vụ.";
+                        String message = result.getMessage() != null ? result.getMessage() : AppMessages.text("ui.role.yes.error.delete.position");
                         NotificationUtils.showErrorAlert(message, AppMessages.text("dialog.title"));
                     }
                 });
@@ -306,9 +376,9 @@ public class RoleController implements ScreenController {
                     RoleModalController modalController = UiUtils.gI().openStageWithController(
                             "/GUI/RoleModal.fxml",
                             controller -> controller.setTypeModal(0),
-                            "Thêm chức vụ");
+                            AppMessages.text("ui.role.add.position"));
                     if (modalController != null && modalController.isSaved()) {
-                        NotificationUtils.showInfoAlert(AppMessages.text("role-controller.them-chuc-vu-thanh-cong"), AppMessages.text("dialog.title"));
+                        NotificationUtils.showInfoAlert(AppMessages.text("role-controller.create.success"), AppMessages.text("dialog.title"));
                         resetFilters();
                     }
                 });
@@ -316,7 +386,7 @@ public class RoleController implements ScreenController {
 
     private void handleEdit(RoleDTO role) {
         if (role == null) {
-            NotificationUtils.showErrorAlert(AppMessages.text("role-controller.vui-long-chon-vai-tro"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("role-controller.role.selection-required"), AppMessages.text("dialog.title"));
             return;
         }
         selectedRole = role;
@@ -330,10 +400,10 @@ public class RoleController implements ScreenController {
                                 controller.setRole(role);
                                 controller.setTypeModal(1);
                             },
-                            "Sửa chức vụ");
+                            AppMessages.text("ui.role.edit.position"));
 
                     if (modalController != null && modalController.isSaved()) {
-                        NotificationUtils.showInfoAlert(AppMessages.text("role-controller.sua-chuc-vu-thanh-cong"), AppMessages.text("dialog.title"));
+                        NotificationUtils.showInfoAlert(AppMessages.text("role-controller.update.success"), AppMessages.text("dialog.title"));
                         applyFilters();
                     }
                 });

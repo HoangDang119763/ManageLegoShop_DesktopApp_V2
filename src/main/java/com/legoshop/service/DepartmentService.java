@@ -91,7 +91,7 @@ public class DepartmentService extends BaseService<DepartmentDTO, Integer> {
         boolean duplicated = DepartmentRepository.getInstance().getAll().stream()
                 .anyMatch(d -> d.getName() != null && d.getName().toLowerCase(Locale.ROOT).equals(lower));
         if (duplicated) {
-            return new BUSResult(BUSOperationResult.CONFLICT, AppMessages.text("department-service.ten-phong-ban-da-ton-tai"));
+            return new BUSResult(BUSOperationResult.CONFLICT, AppMessages.text("department-service.name.duplicate"));
         }
 
         if (!DepartmentRepository.getInstance().insert(dto)) {
@@ -119,7 +119,7 @@ public class DepartmentService extends BaseService<DepartmentDTO, Integer> {
                 .anyMatch(d -> d.getId() != dto.getId() && d.getName() != null
                         && d.getName().toLowerCase(Locale.ROOT).equals(lower));
         if (duplicated) {
-            return new BUSResult(BUSOperationResult.CONFLICT, AppMessages.text("department-service.ten-phong-ban-da-ton-tai"));
+            return new BUSResult(BUSOperationResult.CONFLICT, AppMessages.text("department-service.name.duplicate"));
         }
 
         if (!DepartmentRepository.getInstance().update(dto)) {

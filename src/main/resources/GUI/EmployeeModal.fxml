@@ -30,7 +30,7 @@
                 <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="modal-header">
                     <children>
                         <FontAwesomeIcon fill="#0D7377" glyphName="USER" size="1.25em" />
-                        <Label fx:id="modalName" styleClass="modal-title" text="Thông tin nhân viên chi tiết" />
+                        <Label fx:id="modalName" styleClass="modal-title" text="%view.employeemodal.information.employee.details" />
                         <Region HBox.hgrow="ALWAYS" />
                         <Button fx:id="headerCloseBtn" focusTraversable="false" mnemonicParsing="false" styleClass="modal-close-btn">
                             <graphic>
@@ -49,7 +49,7 @@
                     <children>
                         <TabPane fx:id="tabPaneEmployee" styleClass="app-tab-pane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
                             <tabs>
-                                <Tab fx:id="tabPersonal" text="Thông tin cá nhân">
+                                <Tab fx:id="tabPersonal" text="%view.employeemodal.information">
                                     <content>
                                         <VBox spacing="14.0" styleClass="app-card">
                                             <padding>
@@ -58,7 +58,7 @@
                                             <children>
                                                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                     <FontAwesomeIcon fill="#0D7377" glyphName="USER" size="1.2em" />
-                                                    <Label styleClass="section-title" text="Thông tin cơ bản" />
+                                                    <Label styleClass="section-title" text="%view.employeemodal.information.yes" />
                                                 </HBox>
                                                 <Separator />
 
@@ -77,12 +77,12 @@
                                                                 </StackPane>
                                                                 <HBox fx:id="functionImg" alignment="CENTER" spacing="8.0">
                                                                     <children>
-                                                                        <Button fx:id="resetImgBtn" minHeight="34.0" minWidth="-Infinity" prefHeight="34.0" styleClass="btn, btn-neutral" text="Đặt lại">
+                                                                        <Button fx:id="resetImgBtn" minHeight="34.0" minWidth="-Infinity" prefHeight="34.0" styleClass="btn, btn-neutral" text="%view.employeemodal.label.2">
                                                                             <graphic>
                                                                                 <FontAwesomeIcon glyphName="UNDO" size="0.95em" styleClass="btn-icon" />
                                                                             </graphic>
                                                                         </Button>
-                                                                        <Button fx:id="choseImg" minHeight="34.0" minWidth="-Infinity" prefHeight="34.0" styleClass="btn, btn-secondary" text="Chọn ảnh">
+                                                                        <Button fx:id="choseImg" minHeight="34.0" minWidth="-Infinity" prefHeight="34.0" styleClass="btn, btn-secondary" text="%view.employeemodal.select.image">
                                                                             <graphic>
                                                                                 <FontAwesomeIcon glyphName="IMAGE" size="0.95em" styleClass="btn-icon" />
                                                                             </graphic>
@@ -104,41 +104,41 @@
                                                             </rowConstraints>
                                                             <children>
                                                                 <VBox spacing="5.0">
-                                                                    <Label styleClass="form-label" text="Mã nhân viên" />
+                                                                    <Label styleClass="form-label" text="%view.employeemodal.code.employee" />
                                                                     <TextField fx:id="txtEmployeeId" editable="false" styleClass="app-input, app-input-readonly" />
                                                                 </VBox>
                                                                 <VBox spacing="5.0" GridPane.columnIndex="1">
-                                                                    <Label styleClass="form-label" text="Trạng thái" />
+                                                                    <Label styleClass="form-label" text="%view.employeemodal.status" />
                                                                     <ComboBox fx:id="cbStatus" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
                                                                 </VBox>
 
                                                                 <HBox spacing="10.0" GridPane.rowIndex="1">
                                                                     <VBox spacing="5.0" HBox.hgrow="ALWAYS">
-                                                                        <Label styleClass="form-label" text="Họ đệm *" />
+                                                                        <Label styleClass="form-label" text="%view.employeemodal.middle.name" />
                                                                         <TextField fx:id="txtFirstName" styleClass="app-input" />
                                                                     </VBox>
                                                                     <VBox prefWidth="105.0" spacing="5.0">
-                                                                        <Label styleClass="form-label" text="Tên *" />
+                                                                        <Label styleClass="form-label" text="%view.employeemodal.name" />
                                                                         <TextField fx:id="txtLastName" styleClass="app-input" />
                                                                     </VBox>
                                                                 </HBox>
                                                                 <HBox spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
                                                                     <VBox spacing="5.0" HBox.hgrow="ALWAYS">
-                                                                        <Label styleClass="form-label" text="Ngày sinh *" />
+                                                                        <Label styleClass="form-label" text="%view.employeemodal.birth.date" />
                                                                         <DatePicker fx:id="dpDateOfBirth" maxWidth="1.7976931348623157E308" styleClass="app-date-picker" />
                                                                     </VBox>
                                                                     <VBox prefWidth="105.0" spacing="5.0">
-                                                                        <Label styleClass="form-label" text="Giới tính" />
+                                                                        <Label styleClass="form-label" text="%view.employeemodal.gender" />
                                                                         <ComboBox fx:id="cbGender" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
                                                                     </VBox>
                                                                 </HBox>
 
                                                                 <VBox spacing="5.0" GridPane.rowIndex="2">
-                                                                    <Label styleClass="form-label" text="Số điện thoại *" />
+                                                                    <Label styleClass="form-label" text="%view.employeemodal.phone" />
                                                                     <TextField fx:id="txtPhone" styleClass="app-input" />
                                                                 </VBox>
                                                                 <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
-                                                                    <Label styleClass="form-label" text="Email liên hệ *" />
+                                                                    <Label styleClass="form-label" text="%view.employeemodal.email" />
                                                                     <TextField fx:id="txtEmail" styleClass="app-input" />
                                                                 </VBox>
                                                             </children>
@@ -147,7 +147,7 @@
                                                 </HBox>
 
                                                 <HBox alignment="CENTER_RIGHT">
-                                                    <Button fx:id="savePersonalBtn" minHeight="36.0" prefHeight="36.0" styleClass="btn, btn-primary" text="Lưu thông tin">
+                                                    <Button fx:id="savePersonalBtn" minHeight="36.0" prefHeight="36.0" styleClass="btn, btn-primary" text="%view.employeemodal.save.information">
                                                         <graphic>
                                                             <FontAwesomeIcon glyphName="SAVE" size="1.05em" styleClass="btn-icon" />
                                                         </graphic>
@@ -158,7 +158,7 @@
                                     </content>
                                 </Tab>
 
-                                <Tab fx:id="tabAccount" text="Tài khoản hệ thống">
+                                <Tab fx:id="tabAccount" text="%view.employeemodal.account.2">
                                     <content>
                                         <VBox spacing="16.0" styleClass="app-card">
                                             <padding>
@@ -167,11 +167,11 @@
                                             <children>
                                                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                     <FontAwesomeIcon fill="#0D7377" glyphName="SHIELD" size="1.2em" />
-                                                    <Label styleClass="section-title" text="Quản lý tài khoản" />
+                                                    <Label styleClass="section-title" text="%view.employeemodal.account" />
                                                     <Region HBox.hgrow="ALWAYS" />
                                                     <HBox fx:id="detailPassword" alignment="CENTER_LEFT" spacing="5.0">
                                                         <children>
-                                                            <Label styleClass="badge, badge-warning" text="Mật khẩu sau khi reset: 123456" />
+                                                            <Label styleClass="badge, badge-warning" text="%view.employeemodal.password.reset.123456" />
                                                         </children>
                                                     </HBox>
                                                 </HBox>
@@ -188,23 +188,23 @@
                                                     </rowConstraints>
                                                     <children>
                                                         <VBox spacing="5.0">
-                                                            <Label styleClass="form-label" text="Tên đăng nhập" />
+                                                            <Label styleClass="form-label" text="%view.employeemodal.username" />
                                                             <TextField fx:id="txtUsername" editable="false" styleClass="app-input, app-input-readonly" />
                                                         </VBox>
                                                         <VBox spacing="5.0" GridPane.columnIndex="1">
-                                                            <Label styleClass="form-label" text="Vai trò hệ thống *" />
-                                                            <ComboBox fx:id="cbRole" maxWidth="1.7976931348623157E308" promptText="Chọn vai trò..." styleClass="app-combo" />
+                                                            <Label styleClass="form-label" text="%view.employeemodal.role" />
+                                                            <ComboBox fx:id="cbRole" maxWidth="1.7976931348623157E308" promptText="%view.employeemodal.select.role" styleClass="app-combo" />
                                                         </VBox>
 
                                                         <VBox spacing="5.0" GridPane.rowIndex="1">
-                                                            <Label styleClass="form-label" text="Trạng thái tài khoản *" />
+                                                            <Label styleClass="form-label" text="%view.employeemodal.status.account" />
                                                             <ComboBox fx:id="cbAccountStatus" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
                                                         </VBox>
                                                         <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                                                            <Label styleClass="form-label" text="Lần đăng nhập cuối" />
+                                                            <Label styleClass="form-label" text="%view.employeemodal.login.last" />
                                                             <HBox alignment="CENTER_LEFT" minHeight="36.0" styleClass="metadata-card">
                                                                 <children>
-                                                                    <Label fx:id="lblLastLogin" styleClass="form-label" text="--/--/---- --:--:--" />
+                                                                    <Label fx:id="lblLastLogin" styleClass="form-label" text="%view.employeemodal.symbol" />
                                                                 </children>
                                                             </HBox>
                                                         </VBox>
@@ -215,12 +215,12 @@
 
                                                 <HBox alignment="CENTER_RIGHT" spacing="10.0">
                                                     <children>
-                                                        <Button fx:id="btnResetPassword" minHeight="36.0" prefHeight="36.0" styleClass="btn, btn-secondary" text="Reset mật khẩu">
+                                                        <Button fx:id="btnResetPassword" minHeight="36.0" prefHeight="36.0" styleClass="btn, btn-secondary" text="%view.employeemodal.reset.password">
                                                             <graphic>
                                                                 <FontAwesomeIcon glyphName="REFRESH" size="1.05em" styleClass="btn-icon" />
                                                             </graphic>
                                                         </Button>
-                                                        <Button fx:id="saveAccountBtn" minHeight="36.0" prefHeight="36.0" styleClass="btn, btn-primary" text="Lưu tài khoản">
+                                                        <Button fx:id="saveAccountBtn" minHeight="36.0" prefHeight="36.0" styleClass="btn, btn-primary" text="%view.employeemodal.save.account">
                                                             <graphic>
                                                                 <FontAwesomeIcon glyphName="SAVE" size="1.05em" styleClass="btn-icon" />
                                                             </graphic>
@@ -232,7 +232,7 @@
                                     </content>
                                 </Tab>
 
-                                <Tab fx:id="tabJob" text="Đơn vị công tác">
+                                <Tab fx:id="tabJob" text="%view.employeemodal.label.3">
                                     <content>
                                         <ScrollPane fitToWidth="true" hbarPolicy="NEVER" style="-fx-background-color: transparent; -fx-background: transparent;">
                                             <content>
@@ -243,7 +243,7 @@
                                                     <children>
                                                         <HBox alignment="CENTER_LEFT" spacing="8.0">
                                                             <FontAwesomeIcon fill="#0D7377" glyphName="SITEMAP" size="1.2em" />
-                                                            <Label styleClass="section-title" text="Vị trí &amp; định mức lương" />
+                                                            <Label styleClass="section-title" text="%view.employeemodal.label.6" />
                                                         </HBox>
                                                         <Separator />
 
@@ -258,23 +258,23 @@
                                                             </rowConstraints>
                                                             <children>
                                                                 <VBox spacing="5.0">
-                                                                    <Label styleClass="form-label" text="Phòng ban" />
+                                                                    <Label styleClass="form-label" text="%view.employeemodal.department" />
                                                                     <ComboBox fx:id="cbDepartment" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
                                                                 </VBox>
                                                                 <VBox spacing="5.0" GridPane.columnIndex="1">
-                                                                    <Label styleClass="form-label" text="Vị trí" />
+                                                                    <Label styleClass="form-label" text="%view.employeemodal.label.5" />
                                                                     <ComboBox fx:id="cbPosition" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
                                                                 </VBox>
                                                                 <VBox spacing="5.0" GridPane.columnIndex="2">
-                                                                    <Label styleClass="form-label" text="Mức lương" />
-                                                                    <TextField fx:id="txtWage" editable="false" styleClass="app-input, app-input-readonly" text="0" />
+                                                                    <Label styleClass="form-label" text="%view.employeemodal.label.4" />
+                                                                    <TextField fx:id="txtWage" editable="false" styleClass="app-input, app-input-readonly" text="%view.employeemodal.label" />
                                                                 </VBox>
                                                             </children>
                                                         </GridPane>
 
                                                         <HBox fx:id="paginationSection" alignment="CENTER_RIGHT" spacing="12.0">
                                                             <fx:include fx:id="historyPagination" source="PaginationControl.fxml" />
-                                                            <Button fx:id="saveJobBtn" minHeight="36.0" prefHeight="36.0" styleClass="btn, btn-primary" text="Lưu công tác">
+                                                            <Button fx:id="saveJobBtn" minHeight="36.0" prefHeight="36.0" styleClass="btn, btn-primary" text="%view.employeemodal.save">
                                                                 <graphic>
                                                                     <FontAwesomeIcon glyphName="SAVE" size="1.05em" styleClass="btn-icon" />
                                                                 </graphic>
@@ -298,17 +298,17 @@
                         <HBox alignment="CENTER_LEFT" spacing="16.0">
                             <children>
                                 <HBox spacing="5.0">
-                                    <Label styleClass="metadata-label" text="Ngày tạo:" />
-                                    <Label fx:id="lblCreatedAt" styleClass="page-subtitle" text="--/--/----" />
+                                    <Label styleClass="metadata-label" text="%view.employeemodal.created.date" />
+                                    <Label fx:id="lblCreatedAt" styleClass="page-subtitle" text="%view.employeemodal.symbol.2" />
                                 </HBox>
                                 <HBox spacing="5.0">
-                                    <Label styleClass="metadata-label" text="Cập nhật:" />
-                                    <Label fx:id="lblUpdatedAt" styleClass="page-subtitle" text="--/--/----" />
+                                    <Label styleClass="metadata-label" text="%view.employeemodal.update" />
+                                    <Label fx:id="lblUpdatedAt" styleClass="page-subtitle" text="%view.employeemodal.symbol.2" />
                                 </HBox>
                             </children>
                         </HBox>
                         <Region HBox.hgrow="ALWAYS" />
-                        <Button fx:id="closeBtn" minHeight="36.0" prefHeight="36.0" styleClass="btn, btn-neutral" text="Đóng" />
+                        <Button fx:id="closeBtn" minHeight="36.0" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.employeemodal.row" />
                     </children>
                 </HBox>
             </bottom>

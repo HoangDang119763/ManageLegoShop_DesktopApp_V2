@@ -7,9 +7,11 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -24,22 +26,22 @@
             <children>
                 <PageHeader subtitle="Quản lý thông tin liên hệ, ngày sinh và trạng thái khách hàng" title="Quản lý khách hàng">
                     <actions>
-                        <Button fx:id="btnDownloadTemplate" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Template">
+                        <Button fx:id="btnDownloadTemplate" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.customerui.label">
                             <graphic>
                                 <FontAwesomeIcon glyphName="DOWNLOAD" size="1.05em" styleClass="btn-icon" />
                             </graphic>
                         </Button>
-                        <Button fx:id="btnImportExcel" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Nhập Excel">
+                        <Button fx:id="btnImportExcel" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.customerui.import.excel">
                             <graphic>
                                 <FontAwesomeIcon glyphName="UPLOAD" size="1.05em" styleClass="btn-icon" />
                             </graphic>
                         </Button>
-                        <Button fx:id="exportExcel" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Xuất Excel">
+                        <Button fx:id="exportExcel" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.customerui.export.excel">
                             <graphic>
                                 <FontAwesomeIcon glyphName="FILE_EXCEL_ALT" size="1.05em" styleClass="btn-icon" />
                             </graphic>
                         </Button>
-                        <Button fx:id="addBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="Thêm khách hàng">
+                        <Button fx:id="addBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="%view.customerui.add.customer">
                             <graphic>
                                 <FontAwesomeIcon glyphName="PLUS" size="1.05em" styleClass="btn-icon" />
                             </graphic>
@@ -49,17 +51,41 @@
 
                 <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="filter-bar">
                     <children>
-                        <SearchField fx:id="searchField" prefWidth="320.0" promptText="Tìm theo mã, tên, số điện thoại..." />
-                        <FilterPopoverButton text="Bộ lọc">
+                        <SearchField fx:id="searchField" prefWidth="320.0" promptText="%view.customerui.search.by.code.name.phone" />
+                        <FilterPopoverButton popoverWidth="320.0" text="%view.customerui.filter">
                             <VBox spacing="5.0">
                                 <children>
-                                    <Label styleClass="filter-field-label" text="Trạng thái" />
+                                    <Label styleClass="filter-field-label" text="%view.customerui.status" />
                                     <ComboBox fx:id="cbStatusFilter" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="%view.customerui.month" />
+                                    <ComboBox fx:id="cbBirthMonthFilter" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="%view.customerui.address.2" />
+                                    <TextField fx:id="txtAddressFilter" promptText="%view.customerui.import" styleClass="app-input" />
+                                </children>
+                            </VBox>
+                            <VBox spacing="5.0">
+                                <children>
+                                    <Label styleClass="filter-field-label" text="%view.customerui.update" />
+                                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                        <children>
+                                            <DatePicker fx:id="dpUpdatedFrom" promptText="%view.customerui.from.day" styleClass="app-date-picker" HBox.hgrow="ALWAYS" />
+                                            <Label styleClass="page-subtitle" text="%view.customerui.symbol" />
+                                            <DatePicker fx:id="dpUpdatedTo" promptText="%view.customerui.to.day" styleClass="app-date-picker" HBox.hgrow="ALWAYS" />
+                                        </children>
+                                    </HBox>
                                 </children>
                             </VBox>
                         </FilterPopoverButton>
                         <Region HBox.hgrow="ALWAYS" />
-                        <Button fx:id="refreshBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Làm mới">
+                        <Button fx:id="refreshBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.customerui.refresh">
                             <graphic>
                                 <FontAwesomeIcon glyphName="REFRESH" size="1.05em" styleClass="btn-icon" />
                             </graphic>
@@ -71,14 +97,14 @@
                     <children>
                         <TableView fx:id="tblCustomer" styleClass="app-table" tableMenuButtonVisible="true" VBox.vgrow="ALWAYS">
                             <columns>
-                                <TableColumn fx:id="tlb_col_customerId" prefWidth="70.0" styleClass="col-center" text="Mã KH" />
-                                <TableColumn fx:id="tlb_col_fullName" prefWidth="165.0" styleClass="col-left" text="Họ và tên" />
-                                <TableColumn fx:id="tlb_col_phone" prefWidth="120.0" styleClass="col-center" text="Số điện thoại" />
-                                <TableColumn fx:id="tlb_col_address" prefWidth="215.0" styleClass="col-left" text="Địa chỉ" />
-                                <TableColumn fx:id="tlb_col_dob" prefWidth="105.0" styleClass="col-center" text="Ngày sinh" />
-                                <TableColumn fx:id="tlb_col_status" prefWidth="135.0" styleClass="col-center" text="Trạng thái" />
-                                <TableColumn fx:id="tlb_col_updatedAt" prefWidth="145.0" styleClass="col-center" text="Cập nhật cuối" />
-                                <TableColumn fx:id="tlb_col_actions" maxWidth="120.0" minWidth="95.0" prefWidth="105.0" sortable="false" styleClass="col-center" text="Thao tác" />
+                                <TableColumn fx:id="tlb_col_customerId" prefWidth="70.0" styleClass="col-center" text="%view.customerui.code" />
+                                <TableColumn fx:id="tlb_col_fullName" prefWidth="165.0" styleClass="col-left" text="%view.customerui.full.name" />
+                                <TableColumn fx:id="tlb_col_phone" prefWidth="120.0" styleClass="col-center" text="%view.customerui.phone" />
+                                <TableColumn fx:id="tlb_col_address" prefWidth="215.0" styleClass="col-left" text="%view.customerui.address" />
+                                <TableColumn fx:id="tlb_col_dob" prefWidth="105.0" styleClass="col-center" text="%view.customerui.birth.date" />
+                                <TableColumn fx:id="tlb_col_status" prefWidth="135.0" styleClass="col-center" text="%view.customerui.status" />
+                                <TableColumn fx:id="tlb_col_updatedAt" prefWidth="145.0" styleClass="col-center" text="%view.customerui.update.last" />
+                                <TableColumn fx:id="tlb_col_actions" maxWidth="120.0" minWidth="95.0" prefWidth="105.0" sortable="false" styleClass="col-center" text="%view.customerui.label.2" />
                             </columns>
                             <columnResizePolicy>
                                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

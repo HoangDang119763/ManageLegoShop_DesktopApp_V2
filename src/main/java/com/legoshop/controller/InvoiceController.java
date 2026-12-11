@@ -98,6 +98,16 @@ public class InvoiceController implements ScreenController {
     @FXML
     private ComboBox<com.legoshop.dto.CustomerDTO> cbCustomerFilter;
     @FXML
+    private DatePicker dpFromDate;
+    @FXML
+    private DatePicker dpToDate;
+    @FXML
+    private TextField txtMinTotal;
+    @FXML
+    private TextField txtMaxTotal;
+    @FXML
+    private ComboBox<String> cbDiscountFilter;
+    @FXML
     private PaginationController paginationController;
     @FXML
     private StackPane loadingOverlay;
@@ -159,30 +169,35 @@ public class InvoiceController implements ScreenController {
         UiUtils.gI().addTooltipToColumn(tlb_col_customerName, 18);
 
         RowActionCell.Builder<InvoiceDisplayDTO> actions = RowActionCell.<InvoiceDisplayDTO>builder()
-                .onCustom(true, "FILE_PDF_ALT", "Xuất PDF", "row-action-edit", this::handleExportPDF);
+                .onCustom(true, "FILE_PDF_ALT", AppMessages.text("ui.invoice.export.pdf"), "row-action-edit", this::handleExportPDF);
         tlb_col_actions.setCellFactory(actions.build());
     }
 
     private void loadComboBox() {
-        StatusDTO allStatus = new StatusDTO(-1, "Tất cả trạng thái");
+        StatusDTO allStatus = new StatusDTO(-1, AppMessages.text("ui.category.all.status"));
         cbStatusFilter.getItems().add(allStatus);
         cbStatusFilter.getItems().addAll(statusService.getAllByType(StatusType.INVOICE));
         cbStatusFilter.getSelectionModel().selectFirst();
 
         com.legoshop.dto.EmployeeDTO allEmp = new com.legoshop.dto.EmployeeDTO();
         allEmp.setId(-1);
-        allEmp.setFirstName("Tất cả");
-        allEmp.setLastName("nhân viên");
+        allEmp.setFirstName(AppMessages.text("ui.category.all"));
+        allEmp.setLastName(AppMessages.text("ui.import.employee"));
         cbEmployeeFilter.getItems().setAll(allEmp);
         cbEmployeeFilter.getItems().addAll(com.legoshop.service.EmployeeService.getInstance().getAll());
         cbEmployeeFilter.getSelectionModel().selectFirst();
-        SearchableDropdown.attach(cbEmployeeFilter, emp -> emp.getId() == -1 ? "Tất cả nhân viên" : emp.getFullName());
+        SearchableDropdown.attach(cbEmployeeFilter, emp -> emp.getId() == -1 ? AppMessages.text("ui.import.all.employee") : emp.getFullName());
 
-        com.legoshop.dto.CustomerDTO allCus = new com.legoshop.dto.CustomerDTO(-1, "Tất cả", "khách hàng", "", "", null, -1);
+        com.legoshop.dto.CustomerDTO allCus = new com.legoshop.dto.CustomerDTO(-1, AppMessages.text("ui.category.all"), AppMessages.text("ui.invoice.customer"), "", "", null, -1);
         cbCustomerFilter.getItems().setAll(allCus);
         cbCustomerFilter.getItems().addAll(com.legoshop.service.CustomerService.getInstance().getAll());
         cbCustomerFilter.getSelectionModel().selectFirst();
-        SearchableDropdown.attach(cbCustomerFilter, cus -> cus.getId() == -1 ? "Tất cả khách hàng" : cus.getFullName());
+        SearchableDropdown.attach(cbCustomerFilter, cus -> cus.getId() == -1 ? AppMessages.text("ui.invoice.all.customer") : cus.getFullName());
+
+        if (cbDiscountFilter != null) {
+            cbDiscountFilter.getItems().setAll("Tất cả", "Có dùng mã KM", "Không dùng mã KM");
+            cbDiscountFilter.getSelectionModel().selectFirst();
+        }
     }
 
     public void loadSubTable(int invoiceId) {
@@ -237,8 +252,13 @@ public class InvoiceController implements ScreenController {
         });
         UiUtils.gI().applySearchDebounce(txtSearch, 500, this::handleKeywordChange);
         cbStatusFilter.setOnAction(event -> handleStatusFilterChange());
-        cbEmployeeFilter.setOnAction(event -> applyFilters());
-        cbCustomerFilter.setOnAction(event -> applyFilters());
+        cbEmployeeFilter.setOnAction(event -> { if (!isResetting) applyFilters(); });
+        cbCustomerFilter.setOnAction(event -> { if (!isResetting) applyFilters(); });
+        if (dpFromDate != null) dpFromDate.setOnAction(event -> { if (!isResetting) applyFilters(); });
+        if (dpToDate != null) dpToDate.setOnAction(event -> { if (!isResetting) applyFilters(); });
+        if (cbDiscountFilter != null) cbDiscountFilter.setOnAction(event -> { if (!isResetting) applyFilters(); });
+        if (txtMinTotal != null) UiUtils.gI().applySearchDebounce(txtMinTotal, 500, () -> { if (!isResetting) applyFilters(); });
+        if (txtMaxTotal != null) UiUtils.gI().applySearchDebounce(txtMaxTotal, 500, () -> { if (!isResetting) applyFilters(); });
         refreshBtn.setOnAction(event -> {
             resetFilters();
             Stage currentStage = (Stage) refreshBtn.getScene().getWindow();
@@ -285,10 +305,16 @@ public class InvoiceController implements ScreenController {
         int statusId = statusFilter;
         int employeeId = (cbEmployeeFilter == null || cbEmployeeFilter.getValue() == null) ? -1 : cbEmployeeFilter.getValue().getId();
         int customerId = (cbCustomerFilter == null || cbCustomerFilter.getValue() == null) ? -1 : cbCustomerFilter.getValue().getId();
+        java.time.LocalDate fromDate = dpFromDate != null ? dpFromDate.getValue() : null;
+        java.time.LocalDate toDate = dpToDate != null ? dpToDate.getValue() : null;
+        java.math.BigDecimal minTotal = parseBigDecimalOrNull(txtMinTotal);
+        java.math.BigDecimal maxTotal = parseBigDecimalOrNull(txtMaxTotal);
+        int discountFilter = resolveDiscountFilter();
         StackPane overlay = showOverlay ? loadingOverlay : null;
         int pageSize = paginationController.getPageSize();
         TaskUtil.executeSecure(overlay, PermissionKey.INVOICE_LIST_VIEW,
-                () -> invoiceService.filterInvoicesPagedForManage(keyword, statusId, employeeId, customerId, pageIndex, pageSize),
+                () -> invoiceService.filterInvoicesPagedForManage(keyword, statusId, employeeId, customerId,
+                        fromDate, toDate, minTotal, maxTotal, discountFilter, pageIndex, pageSize),
                 result -> {
                     // Lấy dữ liệu InvoiceDisplayDTO đã được JOIN
                     PagedResponse<InvoiceDisplayDTO> res = result.getPagedData();
@@ -321,6 +347,11 @@ public class InvoiceController implements ScreenController {
         cbStatusFilter.getSelectionModel().selectFirst();
         if (cbEmployeeFilter != null) cbEmployeeFilter.getSelectionModel().selectFirst();
         if (cbCustomerFilter != null) cbCustomerFilter.getSelectionModel().selectFirst();
+        if (dpFromDate != null) dpFromDate.setValue(null);
+        if (dpToDate != null) dpToDate.setValue(null);
+        if (txtMinTotal != null) txtMinTotal.clear();
+        if (txtMaxTotal != null) txtMaxTotal.clear();
+        if (cbDiscountFilter != null) cbDiscountFilter.getSelectionModel().selectFirst();
         keyword = "";
         statusFilter = -1;
         clearSubTable();
@@ -328,6 +359,28 @@ public class InvoiceController implements ScreenController {
         applyFilters();
 
         javafx.application.Platform.runLater(() -> isResetting = false);
+    }
+
+    private java.math.BigDecimal parseBigDecimalOrNull(TextField tf) {
+        if (tf == null || tf.getText() == null || tf.getText().trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return new java.math.BigDecimal(tf.getText().trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private int resolveDiscountFilter() {
+        if (cbDiscountFilter == null || cbDiscountFilter.getValue() == null) {
+            return 0;
+        }
+        return switch (cbDiscountFilter.getValue()) {
+            case "Có dùng mã KM" -> 1;
+            case "Không dùng mã KM" -> 2;
+            default -> 0;
+        };
     }
 
     @Override
@@ -358,7 +411,7 @@ public class InvoiceController implements ScreenController {
 
     private void handleExportPDF() {
         if (!isSelectedInvoice()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("invoice-controller.vui-long-chon-hoa-don"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("invoice-controller.invoice.selection-required"), AppMessages.text("dialog.title"));
             return;
         }
         handleExportPDF(selectedInvoice);
@@ -366,13 +419,13 @@ public class InvoiceController implements ScreenController {
 
     private void handleExportPDF(InvoiceDisplayDTO invoice) {
         if (invoice == null) {
-            NotificationUtils.showErrorAlert(AppMessages.text("invoice-controller.vui-long-chon-hoa-don"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("invoice-controller.invoice.selection-required"), AppMessages.text("dialog.title"));
             return;
         }
         selectedInvoice = invoice;
         Stage currentStage = (Stage) tblInvoice.getScene().getWindow();
         java.io.File targetFile = FileDialogUtils.chooseSavePdf(
-                currentStage, "Lưu hóa đơn PDF", "HoaDon_" + invoice.getId() + ".pdf");
+                currentStage, AppMessages.text("ui.invoice.save.invoice.pdf"), "HoaDon_" + invoice.getId() + ".pdf");
         if (targetFile == null) {
             return;
         }
@@ -382,7 +435,7 @@ public class InvoiceController implements ScreenController {
                     if (result.isSuccess()) {
                         NotificationUtils.showToast(currentStage, result.getMessage());
                     } else {
-                        NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.text("excel-file-handler.loi"));
+                        NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.text("excel-file-handler.error.title"));
                     }
                 });
     }

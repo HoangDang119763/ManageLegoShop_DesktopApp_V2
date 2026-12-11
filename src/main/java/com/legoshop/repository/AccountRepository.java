@@ -10,6 +10,7 @@ import java.sql.*;
 import java.util.List;
 
 public class AccountRepository extends BaseRepository<AccountDTO, Integer> {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AccountRepository.class);
     private static final AccountRepository INSTANCE = new AccountRepository();
 
     private AccountRepository() {
@@ -146,7 +147,7 @@ public class AccountRepository extends BaseRepository<AccountDTO, Integer> {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            log.error("Operation failed", e);
         }
         return null;
     }

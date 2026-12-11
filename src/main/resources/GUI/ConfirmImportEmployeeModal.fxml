@@ -22,8 +22,8 @@
                         <FontAwesomeIcon fill="#0D7377" glyphName="FILE_EXCEL_ALT" size="1.4em" />
                         <VBox spacing="2.0">
                             <children>
-                                <Label styleClass="modal-title" text="Xác nhận nhập nhân viên từ Excel" />
-                                <Label styleClass="page-subtitle" text="Kiểm tra dữ liệu trích xuất trước khi lưu. Các dòng có lỗi sẽ không được lưu vào hệ thống." />
+                                <Label styleClass="modal-title" text="%view.confirmimportemployeemodal.confirm.import.employee.from.excel" />
+                                <Label styleClass="page-subtitle" text="%view.confirmimportemployeemodal.check.data.export" />
                             </children>
                         </VBox>
                         <Region HBox.hgrow="ALWAYS" />
@@ -47,26 +47,26 @@
                                 <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
                             </padding>
                             <children>
-                                <Label styleClass="section-title" text="Thống kê file nhập" />
+                                <Label styleClass="section-title" text="%view.confirmimportemployeemodal.statistics.import" />
                                 <Separator />
                                 <VBox spacing="10.0">
                                     <children>
                                         <VBox spacing="3.0" styleClass="metadata-card">
                                             <children>
-                                                <Label styleClass="metadata-label" text="Tổng số dòng" />
-                                                <Label fx:id="lblTotalRows" styleClass="kpi-value" text="0 dòng" />
+                                                <Label styleClass="metadata-label" text="%view.confirmimportemployeemodal.total.number.row" />
+                                                <Label fx:id="lblTotalRows" styleClass="kpi-value" text="%view.confirmimportemployeemodal.0.row" />
                                             </children>
                                         </VBox>
                                         <VBox spacing="3.0" styleClass="metadata-card">
                                             <children>
-                                                <Label styleClass="metadata-label" text="Hợp lệ" />
-                                                <Label fx:id="lblValidRows" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #166534;" text="0 dòng" />
+                                                <Label styleClass="metadata-label" text="%view.confirmimportemployeemodal.valid" />
+                                                <Label fx:id="lblValidRows" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #166534;" text="%view.confirmimportemployeemodal.0.row" />
                                             </children>
                                         </VBox>
                                         <VBox spacing="3.0" styleClass="metadata-card">
                                             <children>
-                                                <Label styleClass="metadata-label" text="Có lỗi" />
-                                                <Label fx:id="lblErrorRows" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #DC2626;" text="0 dòng" />
+                                                <Label styleClass="metadata-label" text="%view.confirmimportemployeemodal.yes.error" />
+                                                <Label fx:id="lblErrorRows" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #DC2626;" text="%view.confirmimportemployeemodal.0.row" />
                                             </children>
                                         </VBox>
                                     </children>
@@ -79,25 +79,25 @@
                             <children>
                                 <TableView fx:id="tvEmployeeConfirm" styleClass="app-table" tableMenuButtonVisible="true" VBox.vgrow="ALWAYS">
                                     <columns>
-                                        <TableColumn fx:id="col_rowNumber" maxWidth="60.0" minWidth="55.0" prefWidth="55.0" text="Dòng" />
-                                        <TableColumn fx:id="col_status" minWidth="240.0" prefWidth="280.0" styleClass="col-left" text="Trạng thái / Chi tiết lỗi" />
-                                        <TableColumn fx:id="col_firstName" minWidth="100.0" prefWidth="120.0" styleClass="col-left" text="Họ đệm" />
-                                        <TableColumn fx:id="col_lastName" minWidth="80.0" prefWidth="90.0" styleClass="col-left" text="Tên" />
-                                        <TableColumn fx:id="col_username" minWidth="100.0" prefWidth="110.0" styleClass="col-left" text="Tài khoản" />
-                                        <TableColumn fx:id="col_gender" minWidth="65.0" prefWidth="65.0" text="G.Tính" />
-                                        <TableColumn fx:id="col_dob" minWidth="90.0" prefWidth="100.0" text="Ngày sinh" />
-                                        <TableColumn fx:id="col_dept" minWidth="90.0" prefWidth="100.0" text="Mã Phòng" />
-                                        <TableColumn fx:id="col_pos" minWidth="90.0" prefWidth="100.0" text="Mã Vị trí" />
-                                        <TableColumn fx:id="col_role" minWidth="90.0" prefWidth="100.0" text="Mã vai trò" />
-                                        <TableColumn fx:id="col_phone" minWidth="100.0" prefWidth="110.0" text="SĐT" />
-                                        <TableColumn fx:id="col_email" minWidth="150.0" prefWidth="160.0" styleClass="col-left" text="Email" />
-                                        <TableColumn fx:id="col_healthIns" minWidth="110.0" prefWidth="120.0" text="Mã BHYT" />
-                                        <TableColumn fx:id="col_socialIns" minWidth="110.0" prefWidth="120.0" text="Mã BHXH" />
-                                        <TableColumn fx:id="col_unemploymentIns" minWidth="115.0" prefWidth="125.0" text="Mã thất nghiệp" />
-                                        <TableColumn fx:id="col_meal" minWidth="60.0" prefWidth="70.0" text="Cơm" />
-                                        <TableColumn fx:id="col_transport" minWidth="60.0" prefWidth="70.0" text="Xe" />
-                                        <TableColumn fx:id="col_accommodation" minWidth="60.0" prefWidth="70.0" text="Ở" />
-                                        <TableColumn fx:id="col_dependents" minWidth="80.0" prefWidth="90.0" text="Phụ thuộc" />
+                                        <TableColumn fx:id="col_rowNumber" maxWidth="60.0" minWidth="55.0" prefWidth="55.0" text="%view.confirmimportemployeemodal.row" />
+                                        <TableColumn fx:id="col_status" minWidth="240.0" prefWidth="280.0" styleClass="col-left" text="%view.confirmimportemployeemodal.status.details.error" />
+                                        <TableColumn fx:id="col_firstName" minWidth="100.0" prefWidth="120.0" styleClass="col-left" text="%view.confirmimportemployeemodal.middle.name" />
+                                        <TableColumn fx:id="col_lastName" minWidth="80.0" prefWidth="90.0" styleClass="col-left" text="%view.confirmimportemployeemodal.name" />
+                                        <TableColumn fx:id="col_username" minWidth="100.0" prefWidth="110.0" styleClass="col-left" text="%view.confirmimportemployeemodal.account" />
+                                        <TableColumn fx:id="col_gender" minWidth="65.0" prefWidth="65.0" text="%view.confirmimportemployeemodal.label.2" />
+                                        <TableColumn fx:id="col_dob" minWidth="90.0" prefWidth="100.0" text="%view.confirmimportemployeemodal.birth.date" />
+                                        <TableColumn fx:id="col_dept" minWidth="90.0" prefWidth="100.0" text="%view.confirmimportemployeemodal.code.3" />
+                                        <TableColumn fx:id="col_pos" minWidth="90.0" prefWidth="100.0" text="%view.confirmimportemployeemodal.code.5" />
+                                        <TableColumn fx:id="col_role" minWidth="90.0" prefWidth="100.0" text="%view.confirmimportemployeemodal.code.role" />
+                                        <TableColumn fx:id="col_phone" minWidth="100.0" prefWidth="110.0" text="%view.confirmimportemployeemodal.label.5" />
+                                        <TableColumn fx:id="col_email" minWidth="150.0" prefWidth="160.0" styleClass="col-left" text="%view.confirmimportemployeemodal.email" />
+                                        <TableColumn fx:id="col_healthIns" minWidth="110.0" prefWidth="120.0" text="%view.confirmimportemployeemodal.code.2" />
+                                        <TableColumn fx:id="col_socialIns" minWidth="110.0" prefWidth="120.0" text="%view.confirmimportemployeemodal.code" />
+                                        <TableColumn fx:id="col_unemploymentIns" minWidth="115.0" prefWidth="125.0" text="%view.confirmimportemployeemodal.code.4" />
+                                        <TableColumn fx:id="col_meal" minWidth="60.0" prefWidth="70.0" text="%view.confirmimportemployeemodal.label" />
+                                        <TableColumn fx:id="col_transport" minWidth="60.0" prefWidth="70.0" text="%view.confirmimportemployeemodal.label.6" />
+                                        <TableColumn fx:id="col_accommodation" minWidth="60.0" prefWidth="70.0" text="%view.confirmimportemployeemodal.label.3" />
+                                        <TableColumn fx:id="col_dependents" minWidth="80.0" prefWidth="90.0" text="%view.confirmimportemployeemodal.label.4" />
                                     </columns>
                                 </TableView>
                             </children>
@@ -109,12 +109,12 @@
             <bottom>
                 <HBox alignment="CENTER_RIGHT" spacing="10.0" styleClass="modal-footer">
                     <children>
-                        <Button fx:id="btnBack" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Hủy &amp; quay lại">
+                        <Button fx:id="btnBack" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.confirmimportemployeemodal.cancel.back">
                             <graphic>
                                 <FontAwesomeIcon glyphName="ARROW_LEFT" size="1.0em" styleClass="btn-icon" />
                             </graphic>
                         </Button>
-                        <Button fx:id="btnFinalSubmit" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="Xác nhận lưu">
+                        <Button fx:id="btnFinalSubmit" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="%view.confirmimportemployeemodal.confirm.save">
                             <graphic>
                                 <FontAwesomeIcon glyphName="CLOUD_UPLOAD" size="1.05em" styleClass="btn-icon" />
                             </graphic>
