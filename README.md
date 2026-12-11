@@ -1,95 +1,228 @@
 # LEGO Shop Management System
 
-A full-featured desktop management application for LEGO retail operations, built with **Java 25**, **JavaFX 25**, **Spring Boot 3.5**, and **PostgreSQL 17**. The system centralizes inventory, Point-of-Sale (POS), purchasing, customers, suppliers, employees, promotions, dynamic role-based access control (RBAC), Excel/PDF reporting, and business analytics in a unified desktop client.
+## Overview
 
-> Designed with a focus on **maintainable layered architecture**, **reusable UI components**, **database integrity**, **high-volume batch processing**, and **frictionless client deployment**.
+**LEGO Shop Management System** is a desktop-based retail management application designed to streamline daily business operations, including sales (POS), purchasing, inventory, customer management, employee administration, promotions, and business analytics.
+
+The application combines **JavaFX 25** with **Spring Boot 3.5.7** in a non-web, layered architecture. Multiple desktop workstations can operate independently while sharing a centralized **PostgreSQL 17** database over an internal network.
+
+The project emphasizes maintainable software architecture, explicit SQL data access, reusable UI components, business rule enforcement, and responsive desktop experiences.
+
+## Table of Contents
+
+- [Key Features](#key-features)
+- [Technical Highlights](#technical-highlights)
+- [System Architecture](#system-architecture)
+- [Technology Stack](#technology-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Configuration](#configuration)
+- [Testing](#testing)
+- [Build and Deployment](#build-and-deployment)
+- [Screenshots](#screenshots)
+- [Project Status](#project-status)
+- [Author & License](#author)
 
 ---
 
 ## Key Features
 
-### Operations & Workflows
-- **Point of Sale (POS) & Invoice Management:** Visual product grid with search/category/price filters, real-time stock validation, discount calculation, master-detail invoice view, and per-row Vietnamese Unicode **PDF invoice export** (iText).
-- **Purchasing & Inventory Management:** Draft-to-approval import workflow with supplier selection, cost & profit-margin tracking, automatic stock/price updates, and state-aware row actions (hide approve/delete when backend rules disallow them).
-- **Master Data Management:** Full CRUD for Products, Categories, Customers, Suppliers, Discounts, Employees, Departments, Positions, and Roles.
-- **Business Analytics Dashboard:** Interactive 6-tab statistics view (KPI cards + charts) covering revenue timelines, product revenue, category revenue, supplier import costs, and employee performance.
+| Module | Capabilities |
+| --- | --- |
+| **Point of Sale (POS)** | Visual product browsing, multi-select bulk add, advanced filtering, stock validation, discount eligibility checks, invoice creation, and Vietnamese PDF receipts |
+| **Inventory** | Stock tracking, low-stock alerts (`1–5`), stock-range filtering, cost/margin management, and transactional inventory updates |
+| **Purchasing** | Supplier-based purchasing, multi-select product cards, bulk quick-assign (`LN%`, import price, quantity), approval workflows, and stock synchronization |
+| **Product Management** | Product catalog, categories, pricing, DB-level sorting, and stock-level filtering |
+| **Customer Management** | Customer records, phone/name search, birth-month lookup, address and updated-date filtering |
+| **Supplier Management** | Supplier records, address filtering, email status, and import-history filtering |
+| **Human Resources** | Employee, department, position, salary-range filtering, account, and role administration |
+| **Promotions** | Percentage and fixed-amount discount programs, effective-period filtering, and invoice threshold rules |
+| **Access Control** | BCrypt authentication, configurable session expiration, forced re-login, and dynamic matrix-style RBAC |
+| **Business Analytics** | 6-tab KPI & chart dashboard covering revenue, purchasing costs, profit, product/category sales, and Excel report export |
+| **Data Import & Export** | Unified Excel templates, configurable batch imports (tested with 20,000+ rows), spreadsheet exports, and PDF invoices via interactive file dialogs |
 
-### UX & Reusable UI Engineering
-- **Unified Design System (`theme.css`):** Consistent Teal brand palette, card layouts, pill status badges, unified loading overlays, and responsive modals across all screens.
-- **Custom Reusable JavaFX Components:**
-  - `FilterPopoverButton`: Scrollable multi-criteria filter popovers across all 9 management modules (e.g., stock levels & low-stock alerts, price/salary/total ranges, date pickers, birth-month lookup, unused-category detection, DB-level sorting).
-  - `SearchableDropdown`: Filterable dropdowns supporting both in-memory lists and **DB-paged infinite scroll** (20 records/page with loaded/total indicator) to handle large datasets without UI overflow.
-  - `PaginationController`: Web-style pagination with fixed page slots, jump-to-page input, total pages display, and dynamic page-size selector (`Auto`, `10`, `20`, `50`).
-  - `RowActionCell` & `StatusBadgeCell`: Permission- and business-state-aware icon actions per table row.
-- **Non-Blocking UI:** Background task runner (`FxTaskRunner` / `TaskUtil`) with shared `LoadingOverlay` keeps the JavaFX thread responsive during queries, imports, and PDF generation.
+---
 
-### Security & Data Engineering
-- **Authentication & Dynamic RBAC:** BCrypt password hashing, configurable session TTL, forced re-login support, and a matrix-style role-permission editor enforcing view-before-write dependency rules.
-- **High-Volume Batch Excel Processing:** Template generation, batch import, and export via Apache POI across **6 modules** (Products, Categories, Employees, Customers, Suppliers, Discounts) with interactive save/open file dialogs — tested with **20,000-row** product imports.
-- **First-Run DB Bootstrap & Self-Healing:** Built-in PostgreSQL setup dialog (triggered automatically on first run and re-openable from the Login screen) can auto-create the database, schema, triggers, and seed data from bundled SQL scripts. On every startup, mandatory system records (roles, permissions, statuses, default admin account) are verified and self-healed idempotently.
+## Technical Highlights
+
+### Non-Web Spring Boot Integration
+Spring Boot is integrated directly into the JavaFX application lifecycle without an embedded HTTP server (`WebApplicationType.NONE`):
+- Spring IoC container and dependency injection.
+- Spring-managed services and repositories.
+- Centralized application configuration.
+- Spring-aware FXML controller loading (`ViewLoader`).
+- Managed database connectivity through HikariCP.
+
+This brings Spring's infrastructure capabilities into a desktop application while avoiding an unnecessary REST/service tier for LAN deployments.
+
+### Data Access and Database Engineering
+The persistence layer uses **Spring JDBC** to retain explicit control over SQL execution and PostgreSQL-specific features:
+- Repository-based data access with externalized SQL resources organized by module (`src/main/resources/sql/`).
+- Parameterized SQL queries with explicit PostgreSQL type casting for nullable filters.
+- Reusable pagination infrastructure (`PagedJdbcQuery`) using PostgreSQL window functions (`COUNT(*) OVER()`).
+- Database constraints, triggers, and identity synchronization scripts.
+- Connection pooling with HikariCP.
+
+### Business Workflow Management
+Core business workflows are encapsulated in dedicated service-layer operations rather than JavaFX controllers:
+- Transactional sales and invoice processing.
+- Purchasing draft-to-approval workflows with state-aware UI actions.
+- Stock availability validation and cost/selling-price synchronization.
+- Permission-checked operations via `SecureExecutor`.
+
+### Authentication and Authorization
+- BCrypt password hashing (`jBCrypt`).
+- Dynamic role-based access control (RBAC) with read-before-write dependency enforcement.
+- Configurable session lifetime (`SESSION_TTL_MINUTES`) and re-authentication support.
+- Permission- and business-state-aware table row actions (`RowActionCell`).
+
+### Batch Processing and Document Generation
+- **Apache POI 5.2.3:** Template generation, configurable batch imports (`IMPORT_BATCH_SIZE`), and exports across 6 modules (Products, Categories, Employees, Customers, Suppliers, Discounts).
+- **iText 5.5.13.4:** Per-row PDF invoice generation with bundled Vietnamese Unicode font (`/fonts/arial-unicode-ms.ttf`).
+- Interactive `FileChooser` save/open dialogs (`FileDialogUtils`) for packaged desktop portability.
+
+### Responsive Desktop UX & Reusable UI Architecture
+Expensive operations (DB queries, Excel batch jobs, PDF generation) run on background threads via `FxTaskRunner` / `TaskUtil` with a shared `LoadingOverlay` to keep the JavaFX Application Thread responsive.
+
+| Component | Responsibility |
+| --- | --- |
+| `FilterPopoverButton` | Scrollable multi-criteria filter & quick-action popovers across all modules |
+| `SearchableDropdown` | Filterable dropdown supporting both in-memory lists and DB-paged infinite scroll (20 rows/page) |
+| `PaginationController` | Web-style pagination with jump-to-page input and dynamic page size (`Auto`, `10`, `20`, `50`) |
+| `ProductCard` | Reusable POS/Import product card with multi-select checkbox, status badge, and stock indicator |
+| `RowActionCell` | Permission- and state-aware icon actions per table row |
+| `StatusBadgeCell` | Consistent pill badge presentation for statuses and stock levels |
+| `PagedTableSupport` | Shared debounced search, filtering, and pagination lifecycle for management tables |
+| `DatabaseSetupDialog` | First-run & Login-accessible PostgreSQL connection and initialization modal |
+| `FxTaskRunner` & `ViewLoader` | Background task execution and Spring-aware centralized FXML loading |
+
+### Database Bootstrap and Client Deployment
+- First-run **PostgreSQL Setup Dialog** (also accessible anytime from the Login screen) to configure host, port, database, username, and password.
+- Optional one-click database, schema, trigger, and seed initialization from bundled `db/bootstrap/` SQL scripts.
+- Idempotent startup **self-healing** of mandatory system records (roles, permissions, statuses, default admin account).
+- Executable Spring Boot fat JAR (`Launcher.java`) ready for standalone Launch4j `.exe` wrapping.
+
+---
+
+## System Architecture
+
+### Deployment Architecture
+
+The system follows a two-tier thick-client architecture. Each workstation runs a complete desktop application communicating directly with a shared PostgreSQL server over the internal network — no separate REST API server is required.
+
+```mermaid
+flowchart TB
+    subgraph LAN["Internal Network"]
+        A["Workstation A<br/>JavaFX + Spring Boot"]
+        B["Workstation B<br/>JavaFX + Spring Boot"]
+        C["Workstation C<br/>JavaFX + Spring Boot"]
+        DB[("Central PostgreSQL Database")]
+        A -->|"JDBC"| DB
+        B -->|"JDBC"| DB
+        C -->|"JDBC"| DB
+    end
+```
+
+### Application Architecture
+
+```mermaid
+flowchart TD
+    UI["Presentation Layer<br/>JavaFX · FXML · CSS"]
+    Controller["Controller Layer"]
+    Service["Business Service Layer"]
+    Repository["Repository Layer"]
+    JDBC["Spring JDBC"]
+    Pool["HikariCP DataSource"]
+    DB[("PostgreSQL")]
+    Security["Authentication & Authorization"]
+    Task["Background Task Execution"]
+    SQL["Externalized SQL Resources"]
+    Messages["i18n Message Resources"]
+
+    UI --> Controller
+    Controller --> Service
+    Controller --> Task
+    Controller -.-> Messages
+    Task --> Service
+    Service -.-> Security
+    Service --> Repository
+    Repository -.-> SQL
+    Repository --> JDBC
+    JDBC --> Pool
+    Pool --> DB
+```
+
+### Layer Responsibilities
+
+| Layer | Responsibility |
+| --- | --- |
+| **Presentation** | FXML views, unified Teal CSS design system, reusable components, and user interactions |
+| **Controller** | UI coordination, form validation, filter/pagination wiring, and service invocation |
+| **Service** | Business workflows, transactions, Excel/PDF processing, and domain rules |
+| **Repository** | Externalized SQL execution, pagination, and JDBC data mapping |
+| **Security** | Authentication, RBAC permission checks, and session management |
+| **Infrastructure** | Configuration persistence, HikariCP pooling, resource loading, and background tasks |
+| **Database** | Persistent storage, relational constraints, triggers, and identity synchronization |
 
 ---
 
 ## Technology Stack
 
-| Layer | Technologies |
+| Category | Technology |
 | --- | --- |
-| **Language & UI** | Java 25, JavaFX 25, FXML, FontAwesomeFX, ControlsFX |
-| **Framework & Data** | Spring Boot 3.5.7 (non-web), Spring JDBC, HikariCP, PostgreSQL 17 |
-| **Documents & Security** | Apache POI 5.2 (Excel), iText 5.5 (PDF), jBCrypt |
-| **Testing & Build** | Maven, JUnit 5, Spring Boot Test, Docker Compose, Launch4j-ready fat JAR |
-
----
-
-## Architecture
-
-```text
-JavaFX / FXML Views + Reusable UI Components (ui/component)
-        |
-Controllers & Background Tasks (controller, ui/task)
-        |
-Services & Domain Workflows (service, security, validation)
-        |
-Repositories & Externalized SQL (repository, resources/sql)
-        |
-PostgreSQL 17 (Constraints, Triggers, Window-Function Pagination)
-```
-
-Spring Boot runs in non-web mode (`WebApplicationType.NONE`) integrated with the JavaFX `Application` lifecycle (`App.java` / `Launcher.java`), managing dependency injection, data sources, and externalized configuration.
+| **Programming Language** | Java 25 |
+| **Desktop Framework** | JavaFX 25, FXML |
+| **Application Framework** | Spring Boot 3.5.7 (non-web) |
+| **Data Access** | Spring JDBC, HikariCP |
+| **Database** | PostgreSQL 17 |
+| **UI Libraries & Styling** | ControlsFX 11.2.1, FontAwesomeFX 8.2, Custom CSS (`theme.css`) |
+| **Authentication** | jBCrypt 0.4 |
+| **Excel & PDF Processing** | Apache POI 5.2.3, iText 5.5.13.4 |
+| **Logging & Utilities** | SLF4J, Logback, Lombok |
+| **Build & Testing** | Maven, JUnit 5, Spring Boot Test, Testcontainers 1.21.4 |
+| **Local DB Environment** | Docker Compose |
 
 ---
 
 ## Project Structure
 
 ```text
-src/main/java/com/legoshop
-├── config          # DatabaseConfigStore, first-run bootstrap & self-healing
-├── controller      # JavaFX screen and modal controllers
-├── dto             # Display, form, and paged response DTOs
-├── enums           # PermissionKey, StatusType, DiscountType, operation results
-├── repository      # JDBC repositories, SqlLoader, PagedJdbcQuery
-├── security        # SessionManagerService, BCrypt, SecureExecutor
-├── service         # Business logic, Excel workbooks, PDF printing, statistics
-├── ui
-│   ├── component   # PageHeader, SearchField, FilterPopoverButton, SearchableDropdown,
-│   │               # PaginationController, PagedTableSupport, RowActionCell, ProductCard, ...
-│   ├── dialog      # DatabaseSetupDialog, ModalBuilder, FileDialogUtils
-│   ├── navigation  # ViewLoader
-│   ├── notification# Toast & alert utilities
-│   └── task        # FxTaskRunner, TaskUtil
-└── validation      # Input & currency/date formatting utilities
-
-src/main/resources
-├── GUI             # FXML screens, modals, and reusable controls
-├── css             # theme.css, base.css, login.css
-├── sql             # Externalized SQL queries organized by module
-├── db/bootstrap    # Bundled schema, triggers, seed, and required system data SQL
-├── fonts           # Bundled Arial Unicode MS font for Vietnamese PDF export
-├── i18n            # Message bundles
-└── images          # UI assets and default product/avatar placeholders
-
-src/test/java       # 12 test suites (Spring integration, FXML smoke/reference, RBAC, Excel, DB)
-Data/postgresql     # Docker init scripts and PostgreSQL verification queries
+ManageLegoShop_DesktopApp_V2/
+├── src/
+│   ├── main/
+│   │   ├── java/com/legoshop/
+│   │   │   ├── config/          # Application config, DB bootstrap & self-healing
+│   │   │   ├── controller/      # JavaFX screen and modal controllers
+│   │   │   ├── dto/             # Data transfer and display models
+│   │   │   ├── enums/           # Business states, PermissionKey, ViewBy, DiscountType
+│   │   │   ├── repository/      # JDBC repositories, SqlLoader, PagedJdbcQuery
+│   │   │   ├── security/        # Authentication, RBAC, SecureExecutor, sessions
+│   │   │   ├── service/         # Business workflows, Excel workbooks, PDF, statistics
+│   │   │   ├── ui/
+│   │   │   │   ├── component/   # Reusable controls (FilterPopoverButton, ProductCard, ...)
+│   │   │   │   ├── dialog/      # DatabaseSetupDialog, ModalBuilder, FileDialogUtils
+│   │   │   │   ├── navigation/  # ViewLoader
+│   │   │   │   ├── notification/# Toast & alert utilities
+│   │   │   │   └── task/        # FxTaskRunner, TaskUtil
+│   │   │   ├── util/            # AppMessages (i18n) and shared helpers
+│   │   │   ├── validation/      # Input validation and currency/date formatting
+│   │   │   ├── App.java         # JavaFX + Spring Boot application bootstrap
+│   │   │   └── Launcher.java    # Fat-JAR entry point
+│   │   └── resources/
+│   │       ├── GUI/             # FXML views and modals
+│   │       ├── css/             # theme.css, base.css, login.css
+│   │       ├── db/bootstrap/    # Bundled schema, triggers, seed, and system data SQL
+│   │       ├── fonts/           # Arial Unicode MS font for Vietnamese PDF export
+│   │       ├── i18n/            # messages.properties
+│   │       ├── images/          # UI icons and default placeholders
+│   │       └── sql/             # Externalized SQL queries organized by module
+│   └── test/java/               # Unit, FXML smoke/reference, Spring & Testcontainers tests
+├── images/                      # Sample product & avatar assets
+├── .env.example
+├── docker-compose.yml
+├── mvnw / mvnw.cmd
+├── pom.xml
+└── README.md
 ```
 
 ---
@@ -99,88 +232,152 @@ Data/postgresql     # Docker init scripts and PostgreSQL verification queries
 ### Prerequisites
 
 - **JDK 25**
-- **Maven 3.9+** (or included Maven wrapper)
+- **Maven 3.9+** (or the included Maven Wrapper)
 - **PostgreSQL 17** (local installation or Docker Desktop)
+- A desktop environment supporting JavaFX
 
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/HoangDang119763/ManageLegoShop_DesktopApp_V2.git
 cd ManageLegoShop_DesktopApp_V2
 ```
 
-### 2. Start PostgreSQL (Optional via Docker)
+### 2. Configure PostgreSQL
 
+Choose either a Docker-based PostgreSQL instance or an existing PostgreSQL server.
+
+**Option A — Docker Compose**
+
+Windows PowerShell:
+```powershell
+Copy-Item .env.example .env
+docker compose up -d postgres
+```
+
+Linux / macOS:
 ```bash
 cp .env.example .env
 docker compose up -d postgres
 ```
 
-> **No Docker?** You can point the app to any local or remote PostgreSQL server via the built-in **PostgreSQL Setup Dialog** on first launch (or click the database icon on the Login screen) and let the app auto-create the database, tables, triggers, and sample data.
+**Option B — Existing PostgreSQL Server**
 
-### 3. Run in development mode
+Launch the application and use the built-in **PostgreSQL Setup Dialog** (opens automatically if no connection is ready, or click the database icon on the Login screen) to enter host, port, database name, username, and password, with optional one-click database & schema initialization.
+
+### 3. Run the application
 
 ```bash
 mvn javafx:run
 ```
 
-### 4. Run automated tests
-
-```bash
-# Run core & Spring Boot tests
-mvn test
-
-# Include JavaFX FXML smoke & reference tests (PowerShell)
-$env:RUN_JAVAFX_TESTS="true"; mvn test
-```
-
-With Docker running, enable the PostgreSQL integration suite in PowerShell:
-
+Or using the Maven Wrapper:
 ```powershell
-$env:RUN_POSTGRES_TESTS = "true"
-mvn test
+.\mvnw.cmd javafx:run    # Windows
+./mvnw javafx:run        # Linux / macOS
 ```
 
-Run only the PostgreSQL suite with `mvn "-Dtest=PostgreSqlMigrationTest" test`.
-Testcontainers creates a disposable PostgreSQL 17 instance on a random port and
-loads the packaged schema, triggers, and seed data. PostgreSQL stores its data in
-a temporary in-memory filesystem. JUnit stops the container when the suite
-finishes, including on assertion failures, so committed test rows are discarded.
+### 4. Sign in
 
-### 5. Build executable package
+The initialized demonstration database provides the following account:
 
-```bash
-mvn package
-java -jar target/Shop-1.0-SNAPSHOT.jar
-```
+| Field | Value |
+| --- | --- |
+| **Username** | `admin` |
+| **Password** | `admin` |
 
-The repackaged Spring Boot fat JAR (`target/Shop-1.0-SNAPSHOT.jar`) launches via `com.legoshop.Launcher` and can be wrapped directly into a standalone Windows `.exe` using Launch4j.
+> Intended for local demonstration only. Change the default password before deploying in a shared environment.
 
 ---
 
-## Environment Configuration
+## Configuration
 
 | Variable | Description | Example |
 | --- | --- | --- |
-| `DB_URL` | PostgreSQL JDBC URL | `jdbc:postgresql://localhost:5432/lego_shop` |
+| `DB_URL` | PostgreSQL JDBC connection URL | `jdbc:postgresql://localhost:5432/lego_shop` |
 | `DB_USERNAME` | Database username | `lego_app` |
-| `DB_PASSWORD` | Database password | `lego_app` |
-| `IMPORT_BATCH_SIZE` | Batch size for Excel imports | `250` |
-| `SESSION_TTL_MINUTES` | Session timeout (minutes) | `30` |
+| `DB_PASSWORD` | Database password | `your-password` |
+| `IMPORT_BATCH_SIZE` | Excel import batch size | `250` |
+| `SESSION_TTL_MINUTES` | Session lifetime in minutes | `30` |
 
-> Runtime database settings saved via the setup dialog are persisted in the user's local configuration store and take precedence when starting the packaged app.
+> Database settings saved via the setup dialog are persisted locally and take precedence at startup. Never commit `.env` or real credentials to version control.
+
+---
+
+## Testing
+
+The project includes automated tests covering application infrastructure, database migrations, JavaFX FXML loading, authorization, and batch Excel processing.
+
+**Run the default test suite:**
+```bash
+mvn test
+```
+
+**Include JavaFX FXML smoke & reference tests:**
+```powershell
+$env:RUN_JAVAFX_TESTS = "true"; mvn test    # Windows PowerShell
+```
+```bash
+RUN_JAVAFX_TESTS=true mvn test              # Linux / macOS
+```
+
+**Include PostgreSQL integration tests (requires Docker):**
+```powershell
+$env:RUN_POSTGRES_TESTS = "true"; mvn test  # Windows PowerShell
+```
+```bash
+RUN_POSTGRES_TESTS=true mvn test            # Linux / macOS
+```
+
+**Run `PostgreSqlMigrationTest` independently:**
+```bash
+mvn "-Dtest=PostgreSqlMigrationTest" test
+```
+
+Testcontainers provisions an isolated PostgreSQL container and initializes the schema, triggers, and seed data automatically without touching any shared database.
 
 ---
 
-## Demo Account & Screenshot
+## Build and Deployment
 
-![Login](image.png)
+### Build executable fat JAR
 
-- **Username:** `admin`
-- **Password:** `admin`
+```bash
+mvn clean package
+java -jar target/Shop-1.0-SNAPSHOT.jar
+```
+
+The packaged application uses `com.legoshop.Launcher` as its entry point and can be wrapped into a standalone Windows `.exe` using **Launch4j** (with a compatible Java runtime installed or bundled).
+
+### Internal Network Deployment
+
+For a multi-workstation installation:
+1. Provision a centralized PostgreSQL server and initialize the database using an authorized account.
+2. Distribute the desktop application to each workstation and configure the shared DB connection via the setup dialog.
+3. Configure employee accounts, roles, and permissions.
+
+> For production/operational deployments, restrict database network access, use least-privilege DB credentials, and maintain regular backups. Because thick clients connect directly to PostgreSQL, application-level RBAC should complement—not replace—database-level access controls.
 
 ---
+
+## Screenshots
+
+> Add your UI screenshots (e.g., Login, Product Management with Filter Popover, POS Selling, Import Order, Statistics Dashboard) to a `docs/screenshots/` folder and embed them here for GitHub preview.
+
+---
+
+## Project Status
+
+Actively maintained as a software engineering portfolio project. Current engineering focus areas:
+- Strengthening transaction isolation and multi-workstation concurrency handling.
+- Expanding automated test coverage across business services and Testcontainers migrations.
+- Continuing to refine reusable JavaFX components and desktop packaging workflows.
+
+## Author
+
+**Hoang Dang**
+- GitHub: [HoangDang119763](https://github.com/HoangDang119763)
 
 ## License
 
-This project is intended for portfolio and educational purposes.
+This project is developed for educational and portfolio purposes.
