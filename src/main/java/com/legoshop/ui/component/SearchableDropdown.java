@@ -1,5 +1,7 @@
 package com.legoshop.ui.component;
 
+import com.legoshop.util.AppMessages;
+
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -70,7 +72,7 @@ public final class SearchableDropdown<T> {
     private final HBox loadingFooter = new HBox(8);
     private final HBox statusFooter = new HBox(6);
     private final Label statusLabel = new Label();
-    private final Label emptyLabel = new Label("Không tìm thấy kết quả");
+    private final Label emptyLabel = new Label(AppMessages.text("ui.searchabledropdown.not.found"));
     private final PauseTransition searchDebounce = new PauseTransition(Duration.millis(250));
 
     private int currentPage = 0;
@@ -161,7 +163,7 @@ public final class SearchableDropdown<T> {
             popup.getScene().getStylesheets().add(themeCss);
         }
 
-        searchField.setPromptText("Tìm kiếm...");
+        searchField.setPromptText(AppMessages.text("ui.searchabledropdown.search"));
         searchField.setPrefWidth(POPUP_MIN_WIDTH);
         searchField.setMinHeight(34);
         searchField.setPrefHeight(34);
@@ -209,7 +211,7 @@ public final class SearchableDropdown<T> {
 
         ProgressIndicator spinner = new ProgressIndicator();
         spinner.setPrefSize(16, 16);
-        Label loadingText = new Label("Đang tải thêm...");
+        Label loadingText = new Label(AppMessages.text("ui.searchabledropdown.loading.add"));
         loadingText.getStyleClass().add("dropdown-loading-label");
         loadingFooter.setAlignment(Pos.CENTER);
         loadingFooter.getStyleClass().add("dropdown-loading-footer");
@@ -444,10 +446,10 @@ public final class SearchableDropdown<T> {
             return;
         }
         String countText = totalItemCount >= 0
-                ? "Hiển thị " + loadedItemCount + " / " + totalItemCount
-                : "Đã tải " + loadedItemCount + " mục";
+                ? AppMessages.text("ui.searchabledropdown.display") + loadedItemCount + " / " + totalItemCount
+                : AppMessages.text("ui.searchabledropdown.loaded") + loadedItemCount + AppMessages.text("ui.searchabledropdown.message");
         if (hasMore) {
-            countText += " • Kéo xuống để tải thêm";
+            countText += AppMessages.text("ui.searchabledropdown.load.add");
         }
         statusLabel.setText(countText);
         statusFooter.setVisible(true);

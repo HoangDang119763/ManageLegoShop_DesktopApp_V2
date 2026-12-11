@@ -18,7 +18,7 @@
                 <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="modal-header">
                     <children>
                         <FontAwesomeIcon fill="#0D7377" glyphName="SHIELD" size="1.25em" />
-                        <Label fx:id="modalName" styleClass="modal-title" text="Thông tin vai trò" />
+                        <Label fx:id="modalName" styleClass="modal-title" text="%view.rolemodal.information.role" />
                         <Region HBox.hgrow="ALWAYS" />
                         <Button fx:id="headerCloseBtn" focusTraversable="false" mnemonicParsing="false" styleClass="modal-close-btn">
                             <graphic>
@@ -36,12 +36,12 @@
                     </padding>
                     <children>
                         <VBox spacing="5.0">
-                            <Label styleClass="form-label" text="Tên vai trò *" />
-                            <TextField fx:id="txtRoleName" promptText="Nhập tên vai trò..." styleClass="app-input" />
+                            <Label styleClass="form-label" text="%view.rolemodal.name.role" />
+                            <TextField fx:id="txtRoleName" promptText="%view.rolemodal.import.name.role" styleClass="app-input" />
                         </VBox>
                         <VBox spacing="5.0">
-                            <Label styleClass="form-label" text="Mô tả" />
-                            <TextField fx:id="txtDescription" promptText="Mô tả phạm vi quyền hạn..." styleClass="app-input" />
+                            <Label styleClass="form-label" text="%view.rolemodal.description" />
+                            <TextField fx:id="txtDescription" promptText="%view.rolemodal.description.permission" styleClass="app-input" />
                         </VBox>
                     </children>
                 </VBox>
@@ -50,8 +50,8 @@
             <bottom>
                 <HBox alignment="CENTER_RIGHT" spacing="10.0" styleClass="modal-footer">
                     <children>
-                        <Button fx:id="closeBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="Đóng" />
-                        <Button fx:id="saveBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="Lưu vai trò">
+                        <Button fx:id="closeBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-neutral" text="%view.rolemodal.row" />
+                        <Button fx:id="saveBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="%view.rolemodal.save.role">
                             <graphic>
                                 <FontAwesomeIcon glyphName="SAVE" size="1.05em" styleClass="btn-icon" />
                             </graphic>

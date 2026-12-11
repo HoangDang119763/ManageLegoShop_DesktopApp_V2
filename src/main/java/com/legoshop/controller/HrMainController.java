@@ -73,7 +73,7 @@ public class HrMainController {
     private void handleBack() {
         UiUtils.gI().openStage(
                 "/GUI/NavigatePermission.fxml",
-                "Danh sách chức năng");
+                AppMessages.text("ui.hrmain.list"));
         if (closeBtn.getScene() != null && closeBtn.getScene().getWindow() != null) {
             Stage stage = (Stage) closeBtn.getScene().getWindow();
             stage.close();
@@ -97,8 +97,8 @@ public class HrMainController {
 
         // 1. Định nghĩa các Module liên quan đến HR
         List<ModuleMetadata> hrModules = Arrays.asList(
-                new ModuleMetadata(0, "Cá nhân", "employee_info.png"), // ID 0: Luôn cho phép
-                new ModuleMetadata(1, "Nhân viên", "employee.png"));
+                new ModuleMetadata(0, AppMessages.text("ui.hrmain.message"), "employee_info.png"), // ID 0: Luôn cho phép
+                new ModuleMetadata(1, AppMessages.text("ui.hrmain.employee"), "employee.png"));
         // 2. Lọc và tạo Button dựa trên quyền thực tế trong Session
         for (ModuleMetadata meta : hrModules) {
             // Module 0 luôn hiện, các module khác theo quyền module
@@ -180,7 +180,7 @@ public class HrMainController {
 
     public void loadFXML(String fxmlFile) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlFile));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlFile), com.legoshop.util.AppMessages.bundle());
             Pane newContent = loader.load();
 
             // Bind kích thước để nội dung luôn lấp đầy mainContent,

@@ -31,6 +31,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public class ImportService extends BaseService<ImportDTO, Integer> {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ImportService.class);
     private static final ImportService INSTANCE = new ImportService();
 
     public static ImportService getInstance() {
@@ -88,6 +89,14 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
 
     public BUSResult filterImportsPagedForManage(String keyword, int statusId, int employeeId, int supplierId,
             int pageIndex, int pageSize) {
+        return filterImportsPagedForManage(keyword, statusId, employeeId, supplierId,
+                null, null, null, null, pageIndex, pageSize);
+    }
+
+    public BUSResult filterImportsPagedForManage(String keyword, int statusId, int employeeId, int supplierId,
+            java.time.LocalDate fromDate, java.time.LocalDate toDate,
+            java.math.BigDecimal minTotal, java.math.BigDecimal maxTotal,
+            int pageIndex, int pageSize) {
         int finalPageIndex = Math.max(0, pageIndex);
         int finalPageSize = (pageSize <= 0) ? 10 : pageSize;
         int finalSearchId = -1;
@@ -105,7 +114,7 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
         // Gọi DAL với JOIN để lấy dữ liệu hoàn chỉnh
         PagedResponse<ImportDisplayDTO> pagedData = ImportRepository.getInstance()
                 .filterImportsPagedForManage(finalSearchId, finalStatusId, finalEmployeeId, finalSupplierId,
-                        finalPageIndex, finalPageSize);
+                        fromDate, toDate, minTotal, maxTotal, finalPageIndex, finalPageSize);
         if (pagedData == null) {
             return new BUSResult(BUSOperationResult.FAIL, AppMessages.UNKNOWN_ERROR);
         }
@@ -155,7 +164,7 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
             // Commit transaction
             conn.commit();
 
-            finalMessage = "Tạo phiếu nhập thành công! (Trạng thái: DRAFT - Chưa duyệt)";
+            finalMessage = AppMessages.text("ui.import.purchase.order.success.status");
             finalResult = new BUSResult(BUSOperationResult.SUCCESS, finalMessage);
 
         } catch (Exception e) {
@@ -164,16 +173,16 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
                 try {
                     conn.rollback();
                 } catch (SQLException ex) {
-                    ex.printStackTrace();
+                    log.error("Operation failed", ex);
                 }
             }
 
             // Return appropriate error message
             String errCode = e.getMessage();
             if ("IMPORT_MASTER_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.loi-khi-tao-phieu-nhap"));
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.receipt.create.failed"));
             } else if ("DETAIL_IMPORT_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.loi-khi-tao-chi-tiet-phieu-nhap"));
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.line.create.failed"));
             } else {
                 finalResult = new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.DB_ERROR + ": " + errCode);
             }
@@ -183,7 +192,7 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
                     conn.setAutoCommit(true);
                     conn.close();
                 } catch (SQLException e) {
-                    e.printStackTrace();
+                    log.error("Operation failed", e);
                 }
             }
         }
@@ -214,14 +223,14 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
             // Get import and verify status is DRAFT
             ImportDTO importDTO = ImportRepository.getInstance().getById(importId);
             if (importDTO == null) {
-                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.khong-tim-thay-phieu-nhap"));
+                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.receipt.not-found"));
             }
 
             int draftStatusId = StatusService.getInstance()
                     .getByTypeAndStatusName(StatusType.IMPORT, Status.Import.DRAFT).getId();
 
             if (importDTO.getStatusId() != draftStatusId) {
-                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.chi-co-the-duyet-cac-phieu-nhap-o"));
+                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.approval.draft-required"));
             }
 
             // Get detail import list
@@ -229,7 +238,7 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
                     .getAllDetailImportByImportId(conn, importId);
 
             if (detailImportList == null || detailImportList.isEmpty()) {
-                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.phieu-nhap-khong-co-chi-tiet-san-pham"));
+                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.receipt.lines.empty"));
             }
 
             int inCompletedStatusId = StatusService.getInstance()
@@ -301,10 +310,10 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
             conn.commit();
 
             // Xây dựng Final Message
-            finalMessage = String.format("Duyệt phiếu nhập thành công! (Đã đẩy giá %d/%d sản phẩm).", pushedCount,
+            finalMessage = String.format(AppMessages.text("ui.import.purchase.order.success.completed.price"), pushedCount,
                     detailImportList.size());
             if (!isAllPushed) {
-                finalMessage += "\nLưu ý: Một số sản phẩm vẫn giữ giá cũ do còn tồn kho.";
+                finalMessage += AppMessages.text("ui.import.save.number.product");
             }
 
             finalResult = new BUSResult(BUSOperationResult.SUCCESS, finalMessage);
@@ -315,20 +324,20 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
                 try {
                     conn.rollback();
                 } catch (SQLException ex) {
-                    ex.printStackTrace();
+                    log.error("Operation failed", ex);
                 }
             }
 
             // Return appropriate error message
             String errCode = e.getMessage();
             if ("UPDATE_STOCK_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.loi-khi-cap-nhat-ton-kho-san-pham"));
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.stock.update.failed"));
             } else if ("UPDATE_PRICE_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.loi-khi-cap-nhat-gia-ban-moi"));
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.sale-price.update.failed"));
             } else if ("UPDATE_PUSHED_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.loi-khi-cap-nhat-trang-thai-pushed"));
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.pushed-status.update.failed"));
             } else if ("UPDATE_STATUS_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.loi-khi-cap-nhat-trang-thai-phieu-nhap"));
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("invoice-service.receipt-status.update.failed"));
             } else {
                 finalResult = new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.DB_ERROR + ": " + errCode);
             }
@@ -338,7 +347,7 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
                     conn.setAutoCommit(true);
                     conn.close();
                 } catch (SQLException e) {
-                    e.printStackTrace();
+                    log.error("Operation failed", e);
                 }
             }
         }
@@ -368,14 +377,14 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
             // Get import and verify status is DRAFT
             ImportDTO importDTO = ImportRepository.getInstance().getById(importId);
             if (importDTO == null) {
-                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.khong-tim-thay-phieu-nhap"));
+                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.receipt.not-found"));
             }
 
             int draftStatusId = StatusService.getInstance()
                     .getByTypeAndStatusName(StatusType.IMPORT, Status.Import.DRAFT).getId();
 
             if (importDTO.getStatusId() != draftStatusId) {
-                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.chi-co-the-xoa-cac-phieu-nhap-o"));
+                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.deletion.draft-required"));
             }
 
             // Delete detail imports first
@@ -391,7 +400,7 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
             // Commit transaction
             conn.commit();
 
-            finalResult = new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("import-service.xoa-phieu-nhap-thanh-cong"));
+            finalResult = new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("import-service.receipt.delete.success"));
 
         } catch (Exception e) {
             // Rollback on any error
@@ -399,16 +408,16 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
                 try {
                     conn.rollback();
                 } catch (SQLException ex) {
-                    ex.printStackTrace();
+                    log.error("Operation failed", ex);
                 }
             }
 
             // Return appropriate error message
             String errCode = e.getMessage();
             if ("DELETE_DETAIL_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.loi-khi-xoa-chi-tiet-phieu-nhap"));
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.line.delete.failed"));
             } else if ("DELETE_MASTER_FAIL".equals(errCode)) {
-                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.loi-khi-xoa-phieu-nhap"));
+                finalResult = new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.receipt.delete.failed"));
             } else {
                 finalResult = new BUSResult(BUSOperationResult.DB_ERROR, AppMessages.DB_ERROR + ": " + errCode);
             }
@@ -418,7 +427,7 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
                     conn.setAutoCommit(true);
                     conn.close();
                 } catch (SQLException e) {
-                    e.printStackTrace();
+                    log.error("Operation failed", e);
                 }
             }
         }
@@ -440,11 +449,11 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
     public BUSResult validateImportData(List<TempDetailImportDTO> importedData) {
         List<ProductDisplayForImportDTO> validProducts = ProductService.getInstance().getAllActive();
         if (importedData == null || importedData.isEmpty()) {
-            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.danh-sach-du-lieu-nhap-trong"));
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.rows.empty"));
         }
 
         if (validProducts == null || validProducts.isEmpty()) {
-            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.khong-co-san-pham-hop-le-de-nhap"));
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("import-service.products.no-valid-data"));
         }
 
         // Tạo Map các productId hợp lệ để tìm kiếm nhanh
@@ -474,7 +483,7 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
 
             // Check 2: ProductId có hợp lệ không
             if (!validProductIds.contains(productId)) {
-                invalidProductLines.add("Dòng " + lineNumber + ": Mã SP '" + productId + "' không hợp lệ");
+                invalidProductLines.add(AppMessages.text("ui.customerworkbook.row") + lineNumber + AppMessages.text("ui.import.code") + productId + AppMessages.text("ui.import.invalid"));
             }
         }
 
@@ -483,7 +492,7 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
 
         // Report duplicate productIds
         if (!duplicateProductIds.isEmpty()) {
-            errorMessage.append("Mã sản phẩm bị trùng lặp:\n");
+            errorMessage.append(AppMessages.text("ui.import.code.product.duplicate"));
             for (String dupId : duplicateProductIds) {
                 List<Integer> lineNumbers = new ArrayList<>();
                 for (int i = 0; i < importedData.size(); i++) {
@@ -498,7 +507,7 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
 
         // Report invalid productIds
         if (!invalidProductLines.isEmpty()) {
-            errorMessage.append("Mã sản phẩm không hợp lệ:\n");
+            errorMessage.append(AppMessages.text("ui.import.code.product.invalid"));
             for (String line : invalidProductLines) {
                 errorMessage.append("- ").append(line).append("\n");
             }
@@ -506,7 +515,7 @@ public class ImportService extends BaseService<ImportDTO, Integer> {
 
         // If no errors, return success
         if (duplicateProductIds.isEmpty() && invalidProductLines.isEmpty()) {
-            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("import-service.du-lieu-nhap-hop-le"));
+            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("import-service.rows.valid"));
         }
 
         // Return error with detailed message

@@ -65,6 +65,14 @@ public class CustomerController implements ScreenController {
     @FXML
     private ComboBox<StatusDTO> cbStatusFilter;
     @FXML
+    private ComboBox<String> cbBirthMonthFilter;
+    @FXML
+    private TextField txtAddressFilter;
+    @FXML
+    private DatePicker dpUpdatedFrom;
+    @FXML
+    private DatePicker dpUpdatedTo;
+    @FXML
     private PaginationController paginationController;
     @FXML
     private AnchorPane mainContent;
@@ -106,10 +114,18 @@ public class CustomerController implements ScreenController {
     // =====================
     private void loadComboBox() {
         ArrayList<StatusDTO> statusList = statusService.getAllByType(StatusType.CUSTOMER);
-        StatusDTO allStatus = new StatusDTO(-1, "Tất cả trạng thái");
+        StatusDTO allStatus = new StatusDTO(-1, AppMessages.text("ui.category.all.status"));
         cbStatusFilter.getItems().add(allStatus);
         cbStatusFilter.getItems().addAll(statusList);
         cbStatusFilter.getSelectionModel().selectFirst();
+
+        if (cbBirthMonthFilter != null) {
+            cbBirthMonthFilter.getItems().add(AppMessages.text("ui.customer.all.month"));
+            for (int m = 1; m <= 12; m++) {
+                cbBirthMonthFilter.getItems().add(AppMessages.text("ui.customer.month") + m);
+            }
+            cbBirthMonthFilter.getSelectionModel().selectFirst();
+        }
     }
 
     @Override
@@ -152,12 +168,17 @@ public class CustomerController implements ScreenController {
     private void loadPageData(int pageIndex, boolean showOverlay) {
         String keyword = txtSearch.getText().trim();
         int statusId = (cbStatusFilter.getValue() == null) ? -1 : cbStatusFilter.getValue().getId();
+        int birthMonth = (cbBirthMonthFilter == null) ? 0 : Math.max(0, cbBirthMonthFilter.getSelectionModel().getSelectedIndex());
+        String addressKw = (txtAddressFilter == null) ? "" : txtAddressFilter.getText().trim();
+        java.time.LocalDate updatedFrom = (dpUpdatedFrom == null) ? null : dpUpdatedFrom.getValue();
+        java.time.LocalDate updatedTo = (dpUpdatedTo == null) ? null : dpUpdatedTo.getValue();
 
         // Sử dụng method DISPLAY version - JOIN status, không cần gọi BUS lẻ
         StackPane overlay = showOverlay ? loadingOverlay : null;
         int pageSize = paginationController.getPageSize();
         TaskUtil.executeSecure(overlay, PermissionKey.CUSTOMER_LIST_VIEW,
-                () -> customerService.filterCustomersPagedForManageDisplay(keyword, statusId, pageIndex, pageSize),
+                () -> customerService.filterCustomersPagedForManageDisplay(keyword, statusId, birthMonth, addressKw,
+                        updatedFrom, updatedTo, pageIndex, pageSize),
                 result -> {
                     // Lấy dữ liệu CustomerDisplayDTO đã được JOIN
                     PagedResponse<CustomerDisplayDTO> res = result.getPagedData();
@@ -175,6 +196,34 @@ public class CustomerController implements ScreenController {
     @Override
     public void setupListeners() {
         cbStatusFilter.setOnAction(event -> handleStatusFilterChange());
+        if (cbBirthMonthFilter != null) {
+            cbBirthMonthFilter.setOnAction(event -> {
+                if (!isResetting) {
+                    applyFilters();
+                }
+            });
+        }
+        if (txtAddressFilter != null) {
+            UiUtils.gI().applySearchDebounce(txtAddressFilter, 500, () -> {
+                if (!isResetting) {
+                    applyFilters();
+                }
+            });
+        }
+        if (dpUpdatedFrom != null) {
+            dpUpdatedFrom.setOnAction(event -> {
+                if (!isResetting) {
+                    applyFilters();
+                }
+            });
+        }
+        if (dpUpdatedTo != null) {
+            dpUpdatedTo.setOnAction(event -> {
+                if (!isResetting) {
+                    applyFilters();
+                }
+            });
+        }
         UiUtils.gI().applySearchDebounce(txtSearch, 500, () -> handleKeywordChange());
 
         refreshBtn.setOnAction(event -> {
@@ -198,7 +247,7 @@ public class CustomerController implements ScreenController {
     private void handleAdd() {
         CustomerModalController modalController = new ModalBuilder<CustomerModalController>(
                 "/GUI/CustomerModal.fxml", CustomerModalController.class)
-                .setTitle("Thêm khách hàng")
+                .setTitle(AppMessages.text("ui.cusforsellingmodal.add.customer"))
                 .modeAdd()
                 .open();
         if (modalController != null && modalController.isSaved()) {
@@ -216,7 +265,7 @@ public class CustomerController implements ScreenController {
         selectedCustomer = customer;
         CustomerModalController modalController = new ModalBuilder<CustomerModalController>(
                 "/GUI/CustomerModal.fxml", CustomerModalController.class)
-                .setTitle("Sửa khách hàng")
+                .setTitle(AppMessages.text("ui.customer.edit.customer"))
                 .modeEdit()
                 .configure(c -> c.setCustomer(customer.getId()))
                 .open();
@@ -271,6 +320,18 @@ public class CustomerController implements ScreenController {
         isResetting = true;
 
         cbStatusFilter.getSelectionModel().selectFirst();
+        if (cbBirthMonthFilter != null) {
+            cbBirthMonthFilter.getSelectionModel().selectFirst();
+        }
+        if (txtAddressFilter != null) {
+            txtAddressFilter.clear();
+        }
+        if (dpUpdatedFrom != null) {
+            dpUpdatedFrom.setValue(null);
+        }
+        if (dpUpdatedTo != null) {
+            dpUpdatedTo.setValue(null);
+        }
         txtSearch.clear();
         keyword = "";
         statusFilter = null;
@@ -314,7 +375,7 @@ public class CustomerController implements ScreenController {
 
     private void handleDownloadTemplate() {
         Stage stage = (Stage) btnDownloadTemplate.getScene().getWindow();
-        java.io.File target = FileDialogUtils.chooseSaveExcel(stage, "Lưu mẫu nhập khách hàng", "MauNhapKhachHang.xlsx");
+        java.io.File target = FileDialogUtils.chooseSaveExcel(stage, AppMessages.text("ui.customer.save.template.import.customer"), "MauNhapKhachHang.xlsx");
         if (target == null) return;
         TaskUtil.executeSecure(loadingOverlay, PermissionKey.CUSTOMER_INSERT,
                 () -> CustomerWorkbook.writeTemplate(target),
@@ -326,7 +387,7 @@ public class CustomerController implements ScreenController {
 
     private void handleImportExcel() {
         Stage stage = (Stage) btnImportExcel.getScene().getWindow();
-        java.io.File file = FileDialogUtils.chooseOpenExcel(stage, "Chọn file Excel nhập khách hàng");
+        java.io.File file = FileDialogUtils.chooseOpenExcel(stage, AppMessages.text("ui.customer.select.excel.import.customer"));
         if (file == null) return;
         TaskUtil.executeSecure(loadingOverlay, PermissionKey.CUSTOMER_INSERT,
                 () -> CustomerWorkbook.importFile(file),
@@ -341,7 +402,7 @@ public class CustomerController implements ScreenController {
     }
 
     private void handleExportExcel(Stage stage) {
-        java.io.File target = FileDialogUtils.chooseSaveExcel(stage, "Lưu danh sách khách hàng", "DanhSachKhachHang.xlsx");
+        java.io.File target = FileDialogUtils.chooseSaveExcel(stage, AppMessages.text("ui.customer.save.list.customer"), "DanhSachKhachHang.xlsx");
         if (target == null) return;
         TaskUtil.executeSecure(loadingOverlay, PermissionKey.CUSTOMER_LIST_VIEW,
                 () -> CustomerWorkbook.export(target),

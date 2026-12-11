@@ -28,14 +28,14 @@
                <children>
                   <Pane fx:id="pExitBtnContainer" layoutX="1034.0" prefHeight="50.0" prefWidth="80.0" styleClass="pExitBtnContainer">
                      <children>
-                        <Button fx:id="btnExitSellingForm" alignment="CENTER" mnemonicParsing="false" onMouseClicked="#onMouseClickedExitImportingForm" prefHeight="50.0" prefWidth="80.0" styleClass="btnExitForm" text="X" textFill="RED">
+                        <Button fx:id="btnExitSellingForm" alignment="CENTER" mnemonicParsing="false" onMouseClicked="#onMouseClickedExitImportingForm" prefHeight="50.0" prefWidth="80.0" styleClass="btnExitForm" text="%view.selling.label.5" textFill="RED">
                            <font>
                               <Font name="System Bold" size="16.0" />
                            </font>
                         </Button>
                      </children>
                   </Pane>
-                  <Label fx:id="lbSellingFormzName" layoutX="479.0" layoutY="1.0" styleClass="ocean-color" text="BÁN HÀNG">
+                  <Label fx:id="lbSellingFormzName" layoutX="479.0" layoutY="1.0" styleClass="ocean-color" text="%view.selling.sales">
                      <font>
                         <Font name="System Bold" size="28.0" />
                      </font>
@@ -55,7 +55,7 @@
                                     <TextField fx:id="txtSellingProductNameSearch" layoutX="14.0" layoutY="10.0" prefHeight="30.0" prefWidth="250.0" styleClass="txtSellingProductNameSearch" />
                                     <Pane fx:id="pSearchProductBtnContainer" layoutX="279.0" layoutY="10.0" prefHeight="30.0" prefWidth="80.0">
                                        <children>
-                                          <Button fx:id="btnSearchProduct" alignment="CENTER" layoutY="-1.0" mnemonicParsing="false" prefHeight="30.0" prefWidth="80.0" styleClass="btnSearchProduct" text="Tìm Kiếm">
+                                          <Button fx:id="btnSearchProduct" alignment="CENTER" layoutY="-1.0" mnemonicParsing="false" prefHeight="30.0" prefWidth="80.0" styleClass="btnSearchProduct" text="%view.selling.search">
                                              <padding>
                                                 <Insets bottom="4.0" left="4.0" right="4.0" top="4.0" />
                                              </padding>
@@ -66,7 +66,7 @@
                               </Pane>
                               <Pane fx:id="pFilterProductContainer" layoutX="478.0" prefHeight="42.0" prefWidth="200.0">
                                  <children>
-                                    <ComboBox fx:id="cbxListProductFilter" layoutX="25.0" layoutY="6.0" minHeight="-Infinity" prefHeight="30.0" prefWidth="150.0" promptText="Lọc Theo" styleClass="cbxListProductFilter" visibleRowCount="12">
+                                    <ComboBox fx:id="cbxListProductFilter" layoutX="25.0" layoutY="6.0" minHeight="-Infinity" prefHeight="30.0" prefWidth="150.0" promptText="%view.selling.filter.by" styleClass="cbxListProductFilter" visibleRowCount="12">
                                        <padding>
                                           <Insets bottom="0.25" left="0.25" right="0.25" top="0.25" />
                                        </padding></ComboBox>
@@ -101,7 +101,7 @@
                            <children>
                               <Pane prefHeight="40.0" prefWidth="384.0">
                                  <children>
-                                    <Label fx:id="lbHeaderCreateInvoiceDetail" layoutX="88.0" prefHeight="40.0" styleClass="ocean-color" text="Chi Tiết Đơn Hàng">
+                                    <Label fx:id="lbHeaderCreateInvoiceDetail" layoutX="88.0" prefHeight="40.0" styleClass="ocean-color" text="%view.selling.details.order">
                                        <font>
                                           <Font name="System Bold" size="24.0" />
                                        </font>
@@ -123,44 +123,44 @@
                                        <children>
                                           <Pane fx:id="pFiledInvoiceID" prefHeight="200.0" prefWidth="200.0">
                                              <children>
-                                                <Label layoutX="14.0" layoutY="14.0" styleClass="ocean-color" text="Mã HĐ:" />
-                                                <Label fx:id="lbFieldInvoiceID" layoutX="59.0" layoutY="13.0" text="Label" />
+                                                <Label layoutX="14.0" layoutY="14.0" styleClass="ocean-color" text="%view.selling.code" />
+                                                <Label fx:id="lbFieldInvoiceID" layoutX="59.0" layoutY="13.0" text="%view.selling.label.4" />
                                              </children>
                                           </Pane>
                                           <Pane fx:id="pFiledInvoiceDate" prefHeight="200.0" prefWidth="200.0" GridPane.columnIndex="1">
                                              <children>
-                                                <Label layoutX="14.0" layoutY="14.0" styleClass="ocean-color" text="Ngày:" />
-                                                <Label fx:id="lbFieldInvoiceDate" layoutX="65.0" layoutY="14.0" text="Label" />
+                                                <Label layoutX="14.0" layoutY="14.0" styleClass="ocean-color" text="%view.selling.day" />
+                                                <Label fx:id="lbFieldInvoiceDate" layoutX="65.0" layoutY="14.0" text="%view.selling.label.4" />
                                              </children>
                                           </Pane>
                                           <Pane fx:id="pFieldInvoiceEMPID" prefHeight="200.0" prefWidth="200.0" GridPane.rowIndex="1">
                                              <children>
-                                                <Label layoutX="14.0" layoutY="13.0" styleClass="ocean-color" text="Mã NV:" />
-                                                <Label fx:id="lbFieldInvoiceEMPID" layoutX="59.0" layoutY="12.0" text="Label" />
+                                                <Label layoutX="14.0" layoutY="13.0" styleClass="ocean-color" text="%view.selling.code.4" />
+                                                <Label fx:id="lbFieldInvoiceEMPID" layoutX="59.0" layoutY="12.0" text="%view.selling.label.4" />
                                              </children>
                                           </Pane>
                                           <Pane fx:id="pFieldInvoiceCUSID" prefHeight="200.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
                                              <children>
-                                                <Label layoutX="14.0" layoutY="13.0" styleClass="ocean-color" text="Mã KH:" />
-                                                <Label fx:id="lbFieldInvoiceCUSID" layoutX="65.0" layoutY="12.0" text="Label" />
-                                                <Button fx:id="btnGetCusInfo" alignment="TOP_CENTER" contentDisplay="CENTER" layoutX="104.0" layoutY="7.0" maxHeight="-Infinity" maxWidth="-Infinity" mnemonicParsing="false" styleClass="btnGetCusInfo" text="..." textAlignment="JUSTIFY" wrapText="true">
+                                                <Label layoutX="14.0" layoutY="13.0" styleClass="ocean-color" text="%view.selling.code.2" />
+                                                <Label fx:id="lbFieldInvoiceCUSID" layoutX="65.0" layoutY="12.0" text="%view.selling.label.4" />
+                                                <Button fx:id="btnGetCusInfo" alignment="TOP_CENTER" contentDisplay="CENTER" layoutX="104.0" layoutY="7.0" maxHeight="-Infinity" maxWidth="-Infinity" mnemonicParsing="false" styleClass="btnGetCusInfo" text="%view.selling.symbol" textAlignment="JUSTIFY" wrapText="true">
                                                    <cursor>
                                                       <Cursor fx:constant="HAND" />
                                                    </cursor>
                                                 </Button>
-                                                <Button fx:id="btnAddCustomer" alignment="CENTER" layoutX="138.0" layoutY="7.0" mnemonicParsing="false" styleClass="btnAddCustomer" text="+" />
+                                                <Button fx:id="btnAddCustomer" alignment="CENTER" layoutX="138.0" layoutY="7.0" mnemonicParsing="false" styleClass="btnAddCustomer" text="%view.selling.symbol.2" />
                                              </children>
                                           </Pane>
                                           <Pane fx:id="pFieldInvoiceEMPName" prefHeight="200.0" prefWidth="200.0" GridPane.rowIndex="2">
                                              <children>
-                                                <Label layoutX="14.0" layoutY="13.0" styleClass="ocean-color" text="Tên NV:" />
-                                                <Label fx:id="lbFieldInvoiceEMPName" layoutX="59.0" layoutY="13.0" text="Label" />
+                                                <Label layoutX="14.0" layoutY="13.0" styleClass="ocean-color" text="%view.selling.name.2" />
+                                                <Label fx:id="lbFieldInvoiceEMPName" layoutX="59.0" layoutY="13.0" text="%view.selling.label.4" />
                                              </children>
                                           </Pane>
                                           <Pane fx:id="pFieldInvoiceCUSName" prefHeight="200.0" prefWidth="200.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
                                              <children>
-                                                <Label layoutX="14.0" layoutY="13.0" styleClass="ocean-color" text="Tên KH:" />
-                                                <Label fx:id="lbFieldInvoiceCUSName" layoutX="65.0" layoutY="11.0" text="Label" />
+                                                <Label layoutX="14.0" layoutY="13.0" styleClass="ocean-color" text="%view.selling.name" />
+                                                <Label fx:id="lbFieldInvoiceCUSName" layoutX="65.0" layoutY="11.0" text="%view.selling.label.4" />
                                              </children>
                                           </Pane>
                                        </children>
@@ -174,11 +174,11 @@
                                  <children>
                                     <TableView fx:id="tbvDetailInvoiceProduct" layoutX="4.0" prefHeight="340.0" prefWidth="376.0" styleClass="tbvDetailProduct">
                                       <columns>
-                                        <TableColumn fx:id="tbListInvoiceProductIndex" prefWidth="36.0" text="STT" />
-                                        <TableColumn fx:id="tbListInvoiceProductName" prefWidth="148.0" text="Tên Sản Phẩm" />
-                                          <TableColumn fx:id="tbListInvoiceProductQuantity" prefWidth="30.0" text="SL" />
-                                          <TableColumn fx:id="tbListInvoiceProductPrice" prefWidth="75.0" text="Đơn Giá" />
-                                          <TableColumn fx:id="tbListInvoiceProductTotalPrice" prefWidth="82.0" text="Tổng tiền" />
+                                        <TableColumn fx:id="tbListInvoiceProductIndex" prefWidth="36.0" text="%view.selling.index" />
+                                        <TableColumn fx:id="tbListInvoiceProductName" prefWidth="148.0" text="%view.selling.name.product" />
+                                          <TableColumn fx:id="tbListInvoiceProductQuantity" prefWidth="30.0" text="%view.selling.quantity" />
+                                          <TableColumn fx:id="tbListInvoiceProductPrice" prefWidth="75.0" text="%view.selling.unit.price" />
+                                          <TableColumn fx:id="tbListInvoiceProductTotalPrice" prefWidth="82.0" text="%view.selling.total.money" />
                                       </columns>
                                        <padding>
                                           <Insets bottom="8.0" />
@@ -195,15 +195,15 @@
                                        <children>
                                           <Pane fx:id="pCreateDetailInvoiceButtons" prefHeight="200.0" prefWidth="384.0">
                                              <children>
-                                                <Button fx:id="btnInvoiceListProductClear" layoutX="112.0" layoutY="7.0" mnemonicParsing="false" styleClass="btnFunctionForm" text="Clear">
+                                                <Button fx:id="btnInvoiceListProductClear" layoutX="112.0" layoutY="7.0" mnemonicParsing="false" styleClass="btnFunctionForm" text="%view.selling.label.2">
                                                    <padding>
                                                       <Insets bottom="4.0" left="4.0" right="4.0" top="4.0" />
                                                    </padding></Button>
-                                                <Button fx:id="btnInvoiceListProductRemove" layoutX="290.0" layoutY="7.0" mnemonicParsing="false" styleClass="btnFunctionForm" text="Xóa">
+                                                <Button fx:id="btnInvoiceListProductRemove" layoutX="290.0" layoutY="7.0" mnemonicParsing="false" styleClass="btnFunctionForm" text="%view.selling.delete">
                                                    <padding>
                                                       <Insets bottom="4.0" left="4.0" right="4.0" top="4.0" />
                                                    </padding></Button>
-                                                <Button fx:id="btnInvoiceListProductEdit" layoutX="200.0" layoutY="7.0" mnemonicParsing="false" styleClass="btnFunctionForm" text="Chỉnh Sửa">
+                                                <Button fx:id="btnInvoiceListProductEdit" layoutX="200.0" layoutY="7.0" mnemonicParsing="false" styleClass="btnFunctionForm" text="%view.selling.edit">
                                                    <padding>
                                                       <Insets bottom="4.0" left="4.0" right="4.0" top="4.0" />
                                                    </padding></Button>
@@ -211,22 +211,22 @@
                                           </Pane>
                                           <Pane fx:id="pShowInvoiceSaleEvent" prefHeight="200.0" prefWidth="200.0">
                                              <children>
-                                                <Label layoutX="14.0" layoutY="15.0" styleClass="ocean-color" text="Mã KM:" />
+                                                <Label layoutX="14.0" layoutY="15.0" styleClass="ocean-color" text="%view.selling.code.3" />
                                                 <TextField fx:id="txtFieldShowInvoiceSaleCode" editable="false" layoutX="72.0" layoutY="13.0" prefHeight="7.0" prefWidth="120.0" styleClass="txtFieldShowInvoiceSaleCode" />
-                                                <Label layoutX="207.0" layoutY="15.0" styleClass="ocean-color" text="Giảm :" />
+                                                <Label layoutX="207.0" layoutY="15.0" styleClass="ocean-color" text="%view.selling.label.3" />
                                                 <TextField fx:id="txtFieldShowInvoiceSaleValue" editable="false" layoutX="250.0" layoutY="13.0" prefWidth="120.0" styleClass="txtFieldShowInvoiceSaleValue" />
                                              </children>
                                           </Pane>
                                           <Pane fx:id="pShowInvoiceTotalPrice" prefHeight="200.0" prefWidth="200.0">
                                              <children>
-                                                <Label fx:id="lbTotalSellingInvoice" layoutX="14.0" layoutY="7.0" prefHeight="32.0" prefWidth="80.0" styleClass="lbTotalSellingInvoice" text="TỔNG : " textFill="RED">
+                                                <Label fx:id="lbTotalSellingInvoice" layoutX="14.0" layoutY="7.0" prefHeight="32.0" prefWidth="80.0" styleClass="lbTotalSellingInvoice" text="%view.selling.total" textFill="RED">
                                                    <padding>
                                                       <Insets bottom="4.0" left="4.0" right="4.0" top="4.0" />
                                                    </padding>
                                                    <font>
                                                       <Font name="System Bold" size="18.0" />
                                                    </font></Label>
-                                                <Label fx:id="lbTotalInvoicePrice" layoutX="94.0" layoutY="6.0" prefHeight="35.0" prefWidth="130.0" styleClass="lbTotalInvoicePrice" text="0 Đ">
+                                                <Label fx:id="lbTotalInvoicePrice" layoutX="94.0" layoutY="6.0" prefHeight="35.0" prefWidth="130.0" styleClass="lbTotalInvoicePrice" text="%view.selling.label">
                                                    <padding>
                                                       <Insets bottom="4.0" left="4.0" right="4.0" top="4.0" />
                                                    </padding>
@@ -238,7 +238,7 @@
                                           </Pane>
                                           <Pane fx:id="pSubmitInvoiceBtnContainer" prefHeight="200.0" prefWidth="200.0">
                                              <children>
-                                                <Button fx:id="btnSubmitIInvoice" alignment="CENTER" layoutX="111.0" layoutY="2.0" mnemonicParsing="false" prefHeight="38.0" prefWidth="162.0" styleClass="btnSubmitIInvoice" text="Xuất Hóa Đơn">
+                                                <Button fx:id="btnSubmitIInvoice" alignment="CENTER" layoutX="111.0" layoutY="2.0" mnemonicParsing="false" prefHeight="38.0" prefWidth="162.0" styleClass="btnSubmitIInvoice" text="%view.selling.export.invoice">
                                                    <padding>
                                                       <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
                                                    </padding>

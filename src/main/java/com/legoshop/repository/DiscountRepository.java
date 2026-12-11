@@ -97,6 +97,13 @@ public class DiscountRepository extends BaseRepository<DiscountDTO, String> {
      * Filter discounts by code with pagination
      */
     public PagedResponse<DiscountDTO> filterDiscountsPagedForManage(String searchCode, int pageIndex, int pageSize) {
+        return filterDiscountsPagedForManage(searchCode, -1, 0, null, null, pageIndex, pageSize);
+    }
+
+    public PagedResponse<DiscountDTO> filterDiscountsPagedForManage(
+            String searchCode, int typeFilter, int activeStatus,
+            java.time.LocalDate fromDate, java.time.LocalDate toDate,
+            int pageIndex, int pageSize) {
         List<DiscountDTO> items = new ArrayList<>();
         int totalItems = 0;
         int offset = pageIndex * pageSize;
@@ -106,12 +113,41 @@ public class DiscountRepository extends BaseRepository<DiscountDTO, String> {
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            String searchKey = "%" + (searchCode == null ? "" : searchCode.trim()) + "%";
-            ps.setString(1, searchCode == null ? "" : searchCode.trim());
-            ps.setString(2, searchKey);
-            ps.setString(3, searchKey);
-            ps.setInt(4, pageSize);
-            ps.setInt(5, offset);
+            String cleanSearch = searchCode == null ? "" : searchCode.trim();
+            String searchKey = "%" + cleanSearch.toLowerCase() + "%";
+            int idx = 1;
+            ps.setString(idx++, cleanSearch);
+            ps.setString(idx++, searchKey);
+            ps.setString(idx++, searchKey);
+
+            ps.setInt(idx++, typeFilter);
+            ps.setInt(idx++, typeFilter);
+
+            ps.setInt(idx++, activeStatus);
+            ps.setInt(idx++, activeStatus);
+            ps.setInt(idx++, activeStatus);
+            ps.setInt(idx++, activeStatus);
+
+            if (fromDate != null) {
+                Date d = Date.valueOf(fromDate);
+                ps.setDate(idx++, d);
+                ps.setDate(idx++, d);
+            } else {
+                ps.setNull(idx++, Types.DATE);
+                ps.setNull(idx++, Types.DATE);
+            }
+
+            if (toDate != null) {
+                Date d = Date.valueOf(toDate);
+                ps.setDate(idx++, d);
+                ps.setDate(idx++, d);
+            } else {
+                ps.setNull(idx++, Types.DATE);
+                ps.setNull(idx++, Types.DATE);
+            }
+
+            ps.setInt(idx++, pageSize);
+            ps.setInt(idx++, offset);
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {

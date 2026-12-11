@@ -25,12 +25,14 @@ import javafx.scene.chart.LineChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.StackPane;
 import javafx.stage.FileChooser;
+import javafx.util.StringConverter;
 
 import java.io.File;
 import java.math.BigDecimal;
@@ -44,17 +46,17 @@ public class StatisticController implements ScreenController {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     /** Lưu trạng thái bộ lọc giữa các lần điều hướng module. */
-    private static String savedFromDate = null;
-    private static String savedToDate = null;
+    private static LocalDate savedFromDate = null;
+    private static LocalDate savedToDate = null;
     private static ViewBy savedViewBy = null;
     private StatisticDTO lastLoadedStatistic = null;
     private boolean canView = true;
 
     // ── Bộ lọc chung ──────────────────────────────────────
     @FXML
-    private TextField fromDate;
+    private DatePicker fromDate;
     @FXML
-    private TextField toDate;
+    private DatePicker toDate;
     @FXML
     private ComboBox<ViewBy> viewByCombo;
     @FXML
@@ -171,15 +173,37 @@ public class StatisticController implements ScreenController {
     @FXML
     public void initialize() {
         initViewByCombo();
+        setupDatePicker(fromDate);
+        setupDatePicker(toDate);
         restoreOrDefaultFilters();
-        setupDateAutoFormat(fromDate);
-        setupDateAutoFormat(toDate);
         hideButtonWithoutPermission();
         if (!canView)
             return;
 
         loadTable();
         setupListeners();
+    }
+
+    private void setupDatePicker(DatePicker picker) {
+        picker.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(LocalDate date) {
+                return date != null ? date.format(DATE_FMT) : "";
+            }
+
+            @Override
+            public LocalDate fromString(String text) {
+                if (text == null || text.trim().isEmpty()) {
+                    return null;
+                }
+                try {
+                    return LocalDate.parse(text.trim(), DATE_FMT);
+                } catch (DateTimeParseException e) {
+                    return picker.getValue();
+                }
+            }
+        });
+        setupDateAutoFormat(picker.getEditor());
     }
 
     /**
@@ -210,21 +234,35 @@ public class StatisticController implements ScreenController {
     }
 
     private void initViewByCombo() {
+        viewByCombo.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(ViewBy v) {
+                if (v == null) {
+                    return "";
+                }
+                return AppMessages.text("enum.viewby." + v.name().toLowerCase(java.util.Locale.ROOT));
+            }
+
+            @Override
+            public ViewBy fromString(String s) {
+                return viewByCombo.getValue();
+            }
+        });
         viewByCombo.setItems(FXCollections.observableArrayList(ViewBy.values()));
         viewByCombo.setValue(ViewBy.MONTH);
     }
 
     /** Đặt bộ lọc về mặc định (đầu tháng → hôm nay). */
     private void setupDefaultFilters() {
-        fromDate.setText(LocalDate.of(2025, 12, 1).format(DATE_FMT));
-        toDate.setText(LocalDate.of(2026, 2, 28).format(DATE_FMT));
+        fromDate.setValue(LocalDate.of(2025, 12, 1));
+        toDate.setValue(LocalDate.of(2026, 2, 28));
     }
 
     /** Khôi phục bộ lọc đã lưu; nếu chưa có thì dùng giá trị mặc định. */
     private void restoreOrDefaultFilters() {
         if (savedFromDate != null && savedToDate != null) {
-            fromDate.setText(savedFromDate);
-            toDate.setText(savedToDate);
+            fromDate.setValue(savedFromDate);
+            toDate.setValue(savedToDate);
             if (savedViewBy != null)
                 viewByCombo.setValue(savedViewBy);
         } else {
@@ -234,16 +272,29 @@ public class StatisticController implements ScreenController {
 
     /** Ghi nhớ giá trị bộ lọc hiện tại trước khi thực hiện tìm kiếm. */
     private void saveCurrentFilters() {
-        savedFromDate = fromDate.getText();
-        savedToDate = toDate.getText();
+        savedFromDate = fromDate.getValue();
+        savedToDate = toDate.getValue();
         savedViewBy = viewByCombo.getValue();
+    }
+
+    private LocalDate resolveDate(DatePicker picker, String fieldName) {
+        String editorText = picker.getEditor() != null ? picker.getEditor().getText() : null;
+        if (editorText != null && !editorText.trim().isEmpty()) {
+            LocalDate parsed = parseDate(editorText, fieldName);
+            picker.setValue(parsed);
+            return parsed;
+        }
+        if (picker.getValue() != null) {
+            return picker.getValue();
+        }
+        return parseDate("", fieldName);
     }
 
     @Override
     public void loadTable() {
         // Tab 2: Doanh thu
         tblRevenue.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
-        tblRevenue.setPlaceholder(new Label("Chưa có dữ liệu — chọn khoảng thời gian và nhấn Lọc dữ liệu"));
+        tblRevenue.setPlaceholder(new Label(AppMessages.text("ui.statistic.no.data.select")));
         colRevPeriod.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getPeriod()));
         colRevAmount.setCellValueFactory(c -> new SimpleStringProperty(fmt(c.getValue().getRevenue())));
         colRevCount.setCellValueFactory(c -> new SimpleStringProperty(
@@ -251,14 +302,14 @@ public class StatisticController implements ScreenController {
 
         // Tab 3: Chi
         tblCost.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
-        tblCost.setPlaceholder(new Label("Chưa có dữ liệu — chọn khoảng thời gian và nhấn Lọc dữ liệu"));
+        tblCost.setPlaceholder(new Label(AppMessages.text("ui.statistic.no.data.select")));
         colCostPeriod.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getPeriod()));
         colCostImport.setCellValueFactory(c -> new SimpleStringProperty(fmt(c.getValue().getImportCost())));
         colCostTotal.setCellValueFactory(c -> new SimpleStringProperty(fmt(c.getValue().getTotalCost())));
 
         // Tab 4: Lợi nhuận
         tblProfit.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
-        tblProfit.setPlaceholder(new Label("Chưa có dữ liệu — chọn khoảng thời gian và nhấn Lọc dữ liệu"));
+        tblProfit.setPlaceholder(new Label(AppMessages.text("ui.statistic.no.data.select")));
         colProfitPeriod.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getPeriod()));
         colProfitRevenue.setCellValueFactory(c -> new SimpleStringProperty(fmt(c.getValue().getRevenue())));
         colProfitCost.setCellValueFactory(c -> new SimpleStringProperty(fmt(c.getValue().getTotalCost())));
@@ -275,7 +326,7 @@ public class StatisticController implements ScreenController {
 
         // Tab 5: Doanh số
         tblSales.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
-        tblSales.setPlaceholder(new Label("Chưa có dữ liệu — chọn khoảng thời gian và nhấn Lọc dữ liệu"));
+        tblSales.setPlaceholder(new Label(AppMessages.text("ui.statistic.no.data.select")));
         colSalesProduct.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getProductName()));
         colSalesCategory.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCategoryName()));
         colSalesQuantity.setCellValueFactory(c -> new SimpleStringProperty(
@@ -300,8 +351,8 @@ public class StatisticController implements ScreenController {
 
     private void handleFilter() {
         try {
-            LocalDate from = parseDate(fromDate.getText(), "Ngày bắt đầu");
-            LocalDate to = parseDate(toDate.getText(), "Ngày kết thúc");
+            LocalDate from = resolveDate(fromDate, AppMessages.text("ui.statistic.start.date"));
+            LocalDate to = resolveDate(toDate, AppMessages.text("ui.statistic.end.date"));
             ViewBy viewBy = viewByCombo.getValue() != null ? viewByCombo.getValue() : ViewBy.MONTH;
 
             saveCurrentFilters();
@@ -311,7 +362,7 @@ public class StatisticController implements ScreenController {
                             StatisticService.getInstance().getAllStatistic(from, to, viewBy)),
                     result -> renderAll(result.getData()));
         } catch (IllegalArgumentException ex) {
-            NotificationUtils.showErrorAlert(ex.getMessage(), AppMessages.text("statistic-controller.loi-nhap-lieu"));
+            NotificationUtils.showErrorAlert(ex.getMessage(), AppMessages.text("statistic-controller.input.error"));
         }
     }
 
@@ -338,7 +389,7 @@ public class StatisticController implements ScreenController {
         XYChart.Series<String, Number> seriesRev = new XYChart.Series<>();
         seriesRev.setName("Doanh thu");
         XYChart.Series<String, Number> seriesCost = new XYChart.Series<>();
-        seriesCost.setName("Chi phí");
+        seriesCost.setName(AppMessages.text("ui.statistic.cost"));
         for (ProfitPoint p : dto.getProfitTimeline()) {
             seriesRev.getData().add(new XYChart.Data<>(p.getPeriod(), toMil(p.getRevenue())));
             seriesCost.getData().add(new XYChart.Data<>(p.getPeriod(), toMil(p.getTotalCost())));
@@ -390,7 +441,7 @@ public class StatisticController implements ScreenController {
 
         costTimelineChart.getData().clear();
         XYChart.Series<String, Number> seriesImport = new XYChart.Series<>();
-        seriesImport.setName("Nhập hàng");
+        seriesImport.setName(AppMessages.text("ui.import.purchase"));
         for (ProfitPoint p : dto.getProfitTimeline()) {
             seriesImport.getData().add(new XYChart.Data<>(p.getPeriod(), toMil(p.getImportCost())));
         }
@@ -398,7 +449,7 @@ public class StatisticController implements ScreenController {
 
         supplierCostChart.getData().clear();
         XYChart.Series<String, Number> supSeries = new XYChart.Series<>();
-        supSeries.setName("Chi nhập hàng");
+        supSeries.setName(AppMessages.text("ui.statistic.purchase"));
         dto.getSupplierCosts().stream().limit(10)
                 .forEach(s -> supSeries.getData().add(new XYChart.Data<>(s.getSupplierName(), toMil(s.getCost()))));
         supplierCostChart.getData().add(supSeries);
@@ -423,9 +474,9 @@ public class StatisticController implements ScreenController {
         XYChart.Series<String, Number> seriesRev = new XYChart.Series<>();
         seriesRev.setName("Doanh thu");
         XYChart.Series<String, Number> seriesCost = new XYChart.Series<>();
-        seriesCost.setName("Chi phí");
+        seriesCost.setName(AppMessages.text("ui.statistic.cost"));
         XYChart.Series<String, Number> seriesProfit = new XYChart.Series<>();
-        seriesProfit.setName("Lợi nhuận");
+        seriesProfit.setName(AppMessages.text("ui.statistic.profit"));
         for (ProfitPoint p : dto.getProfitTimeline()) {
             seriesRev.getData().add(new XYChart.Data<>(p.getPeriod(), toMil(p.getRevenue())));
             seriesCost.getData().add(new XYChart.Data<>(p.getPeriod(), toMil(p.getTotalCost())));
@@ -453,19 +504,19 @@ public class StatisticController implements ScreenController {
         // Group by category
         java.util.Map<String, Integer> catMap = new java.util.LinkedHashMap<>();
         for (ProductRevenue pr : dto.getProductRevenues()) {
-            String cat = pr.getCategoryName() != null ? pr.getCategoryName() : "Khác";
+            String cat = pr.getCategoryName() != null ? pr.getCategoryName() : AppMessages.text("ui.statistic.other");
             catMap.merge(cat, pr.getTotalQuantity(), Integer::sum);
         }
 
         salesCategoryChart.getData().clear();
         XYChart.Series<String, Number> catSeries = new XYChart.Series<>();
-        catSeries.setName("Số lượng");
+        catSeries.setName(AppMessages.text("ui.statistic.quantity"));
         catMap.forEach((cat, qty) -> catSeries.getData().add(new XYChart.Data<>(cat, qty)));
         salesCategoryChart.getData().add(catSeries);
 
         topProductChart.getData().clear();
         XYChart.Series<String, Number> prodSeries = new XYChart.Series<>();
-        prodSeries.setName("Số lượng bán");
+        prodSeries.setName(AppMessages.text("ui.statistic.quantity.2"));
         dto.getProductRevenues().stream()
                 .sorted((a, b) -> b.getTotalQuantity() - a.getTotalQuantity())
                 .limit(10)
@@ -573,16 +624,16 @@ public class StatisticController implements ScreenController {
 
     private void handleExportReport() {
         if (lastLoadedStatistic == null || lastLoadedStatistic.getProductRevenues().isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("statistic-controller.chua-co-du-lieu-de-xuat-vui-long"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("statistic-controller.export.no-data"), AppMessages.text("dialog.title"));
             return;
         }
 
         try {
-            LocalDate from = parseDate(fromDate.getText(), "Ngày bắt đầu");
-            LocalDate to = parseDate(toDate.getText(), "Ngày kết thúc");
+            LocalDate from = resolveDate(fromDate, AppMessages.text("ui.statistic.start.date"));
+            LocalDate to = resolveDate(toDate, AppMessages.text("ui.statistic.end.date"));
             ViewBy viewBy = viewByCombo.getValue() != null ? viewByCombo.getValue() : ViewBy.MONTH;
             FileChooser fileChooser = new FileChooser();
-            fileChooser.setTitle("Chọn nơi lưu báo cáo thống kê");
+            fileChooser.setTitle(AppMessages.text("ui.statistic.select.save.statistics"));
             fileChooser.setInitialFileName("ThongKe_LegoStore_Full_Statistic_Report.xlsx");
             fileChooser.getExtensionFilters().add(
                     new FileChooser.ExtensionFilter("Excel Files (*.xlsx)", "*.xlsx"));
@@ -597,9 +648,9 @@ public class StatisticController implements ScreenController {
                     to,
                     viewBy.name(),
                     selectedFile);
-            NotificationUtils.showInfoAlert(AppMessages.text("statistic-controller.xuat-bao-cao-san-pham-thanh-cong"), AppMessages.text("dialog.title"));
+            NotificationUtils.showInfoAlert(AppMessages.text("statistic-controller.product-report.export.success"), AppMessages.text("dialog.title"));
         } catch (Exception ex) {
-            NotificationUtils.showErrorAlert(AppMessages.text("statistic-controller.xuat-bao-cao-that-bai") + ex.getMessage(), AppMessages.text("excel-file-handler.loi"));
+            NotificationUtils.showErrorAlert(AppMessages.text("statistic-controller.export.failed") + ex.getMessage(), AppMessages.text("excel-file-handler.error.title"));
         }
     }
 

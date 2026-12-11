@@ -212,9 +212,9 @@ public class ConfirmImportEmployeeModalController implements ModalController {
         col_status.setCellValueFactory(cellData -> {
             ImportEmployeeExcelDTO item = cellData.getValue();
             if (item.isValid()) {
-                return new SimpleStringProperty("✓ Hợp lệ");
+                return new SimpleStringProperty(AppMessages.text("ui.confirmimportemployeemodal.valid"));
             } else {
-                String errorMsg = item.getErrorMessage() != null ? item.getErrorMessage() : "Lỗi không xác định";
+                String errorMsg = item.getErrorMessage() != null ? item.getErrorMessage() : AppMessages.text("ui.confirmimportemployeemodal.error.unknown");
                 return new SimpleStringProperty("✗ " + errorMsg);
             }
         });
@@ -280,11 +280,11 @@ public class ConfirmImportEmployeeModalController implements ModalController {
         int errorRecords = errorDataList.size();
 
         if (lblTotalRows != null)
-            lblTotalRows.setText(String.valueOf(totalRecords) + " dòng");
+            lblTotalRows.setText(String.valueOf(totalRecords) + AppMessages.text("ui.confirmimportemployeemodal.row"));
         if (lblValidRows != null)
-            lblValidRows.setText("✓ " + validRecords + " dòng");
+            lblValidRows.setText("✓ " + validRecords + AppMessages.text("ui.confirmimportemployeemodal.row"));
         if (lblErrorRows != null)
-            lblErrorRows.setText("✗ " + errorRecords + " dòng");
+            lblErrorRows.setText("✗ " + errorRecords + AppMessages.text("ui.confirmimportemployeemodal.row"));
 
         // Disable import button if there are errors
         if (btnFinalSubmit != null) {
@@ -313,14 +313,14 @@ public class ConfirmImportEmployeeModalController implements ModalController {
         // Validation
         if (validDataList == null || validDataList.isEmpty()) {
             NotificationUtils.showErrorAlert(
-                    AppMessages.text("confirm-import-employee-modal-controller.khong-co-du-lieu-hop-le-de-import"),
+                    AppMessages.text("confirm-import-employee-modal-controller.rows.no-valid-data"),
                     AppMessages.DIALOG_TITLE);
             return;
         }
 
         // Ask for final confirmation
         boolean confirmImport = UiUtils.gI().showConfirmAlert(
-                AppMessages.text("confirm-import-employee-modal-controller.xac-nhan-import") + validDataList.size() + AppMessages.text("confirm-import-employee-modal-controller.nhan-vien-khong-the-hoan-tac-sau-khi"),
+                AppMessages.text("confirm-import-employee-modal-controller.import.confirmation") + validDataList.size() + AppMessages.text("confirm-import-employee-modal-controller.warning.irreversible"),
                 AppMessages.DIALOG_TITLE);
 
         if (!confirmImport) {

@@ -18,7 +18,7 @@
                 <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="modal-header">
                     <children>
                         <FontAwesomeIcon fill="#0D7377" glyphName="GIFT" size="1.2em" />
-                        <Label fx:id="modalName" styleClass="modal-title" text="Mức khuyến mãi" />
+                        <Label fx:id="modalName" styleClass="modal-title" text="%view.detaildiscountmodal.promotion.2" />
                         <Region HBox.hgrow="ALWAYS" />
                         <Button fx:id="closeBtn" focusTraversable="false" mnemonicParsing="false" styleClass="modal-close-btn">
                             <graphic>
@@ -36,16 +36,16 @@
                     </padding>
                     <children>
                         <VBox spacing="5.0">
-                            <Label styleClass="form-label" text="Kiểu khuyến mãi" />
+                            <Label styleClass="form-label" text="%view.detaildiscountmodal.promotion" />
                             <TextField fx:id="txtTypeDiscount" editable="false" styleClass="app-input, app-input-readonly" />
                         </VBox>
                         <VBox spacing="5.0">
-                            <Label styleClass="form-label" text="Giá trị đơn hàng tối thiểu *" />
-                            <TextField fx:id="txtTotalPriceInvoice" promptText="VD: 50000" styleClass="app-input" />
+                            <Label styleClass="form-label" text="%view.detaildiscountmodal.price.order.minimum" />
+                            <TextField fx:id="txtTotalPriceInvoice" promptText="%view.detaildiscountmodal.label" styleClass="app-input" />
                         </VBox>
                         <VBox spacing="5.0">
-                            <Label styleClass="form-label" text="Mức giảm giá *" />
-                            <TextField fx:id="txtDiscountAmount" promptText="VD: 10 (%) hoặc 50000" styleClass="app-input" />
+                            <Label styleClass="form-label" text="%view.detaildiscountmodal.discount" />
+                            <TextField fx:id="txtDiscountAmount" promptText="%view.detaildiscountmodal.10.or.50000" styleClass="app-input" />
                         </VBox>
                     </children>
                 </VBox>
@@ -54,7 +54,7 @@
             <bottom>
                 <HBox alignment="CENTER_RIGHT" spacing="10.0" styleClass="modal-footer">
                     <children>
-                        <Button fx:id="saveBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="Lưu mức giảm">
+                        <Button fx:id="saveBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="%view.detaildiscountmodal.save">
                             <graphic>
                                 <FontAwesomeIcon glyphName="SAVE" size="1.05em" styleClass="btn-icon" />
                             </graphic>

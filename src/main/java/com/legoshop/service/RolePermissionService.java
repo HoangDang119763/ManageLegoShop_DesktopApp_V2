@@ -46,13 +46,13 @@ public class RolePermissionService extends BaseService<RolePermissionDTO, Intege
 
         // Chặn chỉnh sửa Admin (RoleID = 1)
         if (roleId == 1)
-            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("role-permission-service.khong-the-chinh-sua-quyen-cua-admin-he"));
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("role-permission-service.system-admin.edit.forbidden"));
 
         boolean success;
         if (isSelected) {
             // Cấp quyền: Thêm bản ghi
             if (RolePermissionRepository.getInstance().exists(roleId, permissionId))
-                return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("role-permission-service.da-co-quyen-nay"));
+                return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("role-permission-service.permission.already-granted"));
             success = RolePermissionRepository.getInstance().insert(new RolePermissionDTO(roleId, permissionId));
         } else {
             // Tước quyền: Xóa bản ghi
@@ -83,7 +83,7 @@ public class RolePermissionService extends BaseService<RolePermissionDTO, Intege
 
         // Không cho chỉnh sửa quyền của Admin hệ thống
         if (roleId == 1) {
-            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("role-permission-service.khong-the-chinh-sua-quyen-cua-admin-he"));
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("role-permission-service.system-admin.edit.forbidden"));
         }
 
         // Lấy danh sách hiện tại từ DB

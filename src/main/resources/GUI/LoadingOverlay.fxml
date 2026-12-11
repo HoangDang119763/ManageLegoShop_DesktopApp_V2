@@ -16,7 +16,7 @@
         <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" mouseTransparent="true" spacing="12.0" styleClass="loading-card">
             <children>
                 <ProgressIndicator prefHeight="46.0" prefWidth="46.0" styleClass="custom-progress-indicator" />
-                <Label styleClass="loading-label" text="Đang tải dữ liệu..." />
+                <Label styleClass="loading-label" text="%view.loadingoverlay.loading.data" />
             </children>
         </VBox>
     </children>

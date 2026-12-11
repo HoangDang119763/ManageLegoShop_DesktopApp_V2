@@ -1,5 +1,7 @@
 package com.legoshop.service;
 
+import com.legoshop.util.AppMessages;
+
 import com.legoshop.dto.BUSResult;
 import com.legoshop.dto.CustomerDTO;
 import com.legoshop.enums.BUSOperationResult;
@@ -26,9 +28,9 @@ public final class CustomerWorkbook {
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final List<String> IMPORT_HEADERS = List.of(
-            "Họ đệm", "Tên", "Ngày sinh (dd/MM/yyyy)", "Số điện thoại", "Địa chỉ");
+            AppMessages.text("ui.customerworkbook.middle.name"), AppMessages.text("ui.customerworkbook.name"), AppMessages.text("ui.customerworkbook.birth.date.2"), AppMessages.text("ui.customerworkbook.phone"), AppMessages.text("ui.customerworkbook.address"));
     private static final List<String> EXPORT_HEADERS = List.of(
-            "Mã KH", "Họ đệm", "Tên", "Ngày sinh", "Số điện thoại", "Địa chỉ", "Trạng thái");
+            AppMessages.text("ui.customerworkbook.code"), AppMessages.text("ui.customerworkbook.middle.name"), AppMessages.text("ui.customerworkbook.name"), AppMessages.text("ui.customerworkbook.birth.date"), AppMessages.text("ui.customerworkbook.phone"), AppMessages.text("ui.customerworkbook.address"), AppMessages.text("ui.customerworkbook.status"));
 
     private CustomerWorkbook() {
     }
@@ -36,7 +38,7 @@ public final class CustomerWorkbook {
     public static BUSResult writeTemplate(File file) {
         try {
             List<List<String>> sampleRows = List.of(
-                    List.of("Nguyễn Văn", "An", "15/05/1998", "0909123456", "45 Nguyễn Huệ, Quận 1, TP.HCM")
+                    List.of(AppMessages.text("ui.customerworkbook.message.2"), "An", "15/05/1998", "0909123456", AppMessages.text("ui.customerworkbook.message"))
             );
             ExcelService.getInstance().<List<String>>exportRows(
                     file.getAbsolutePath(),
@@ -49,9 +51,9 @@ public final class CustomerWorkbook {
                     },
                     true);
             openFileIfSupported(file);
-            return new BUSResult(BUSOperationResult.SUCCESS, "Đã lưu file mẫu khách hàng: " + file.getName());
+            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("ui.customerworkbook.saved.template.customer") + file.getName());
         } catch (IOException e) {
-            return new BUSResult(BUSOperationResult.FAIL, "Lỗi tạo file mẫu khách hàng: " + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("ui.customerworkbook.error.create.file.template.customer") + e.getMessage());
         }
     }
 
@@ -59,7 +61,7 @@ public final class CustomerWorkbook {
         try {
             List<CustomerDTO> customers = CustomerService.getInstance().getAll();
             if (customers == null || customers.isEmpty()) {
-                return new BUSResult(BUSOperationResult.FAIL, "Không có dữ liệu khách hàng để xuất.");
+                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("ui.customerworkbook.no.data.customer.export"));
             }
             StatusService statusService = StatusService.getInstance();
             ExcelService.getInstance().<CustomerDTO>exportRows(
@@ -78,16 +80,16 @@ public final class CustomerWorkbook {
                     },
                     true);
             openFileIfSupported(file);
-            return new BUSResult(BUSOperationResult.SUCCESS, "Xuất danh sách khách hàng thành công!");
+            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("ui.customerworkbook.export.success"));
         } catch (IOException e) {
-            return new BUSResult(BUSOperationResult.FAIL, "Lỗi xuất Excel khách hàng: " + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("ui.customerworkbook.error.export.excel.customer") + e.getMessage());
         }
     }
 
     public static BUSResult importFile(File file) {
         try (var workbook = WorkbookFactory.create(file)) {
             if (workbook.getNumberOfSheets() == 0 || workbook.getSheetAt(0).getRow(0) == null) {
-                return new BUSResult(BUSOperationResult.INVALID_DATA, "File Excel không hợp lệ hoặc không có tiêu đề.");
+                return new BUSResult(BUSOperationResult.INVALID_DATA, AppMessages.text("ui.customerworkbook.excel.invalid.or.none"));
             }
             var sheet = workbook.getSheetAt(0);
             var formatter = new DataFormatter(Locale.ROOT);
@@ -95,7 +97,7 @@ public final class CustomerWorkbook {
             for (int i = 0; i < IMPORT_HEADERS.size(); i++) {
                 if (!IMPORT_HEADERS.get(i).equals(formatter.formatCellValue(header.getCell(i)).trim())) {
                     return new BUSResult(BUSOperationResult.INVALID_DATA,
-                            "Tiêu đề cột không đúng mẫu (cần: " + String.join(", ", IMPORT_HEADERS) + ").");
+                            AppMessages.text("ui.customerworkbook.header.column.no.correct.template.required") + String.join(", ", IMPORT_HEADERS) + ").");
                 }
             }
 
@@ -122,7 +124,7 @@ public final class CustomerWorkbook {
                     } catch (DateTimeParseException ex) {
                         skipped++;
                         if (errors.size() < 5) {
-                            errors.add("Dòng " + (row.getRowNum() + 1) + ": Ngày sinh không đúng định dạng dd/MM/yyyy.");
+                            errors.add(AppMessages.text("ui.customerworkbook.row") + (row.getRowNum() + 1) + AppMessages.text("ui.customerworkbook.birth.date.no.correct.format"));
                         }
                         continue;
                     }
@@ -135,19 +137,19 @@ public final class CustomerWorkbook {
                 } else {
                     skipped++;
                     if (errors.size() < 5) {
-                        errors.add("Dòng " + (row.getRowNum() + 1) + ": " + res.getMessage());
+                        errors.add(AppMessages.text("ui.customerworkbook.row") + (row.getRowNum() + 1) + ": " + res.getMessage());
                     }
                 }
             }
 
             if (imported == 0) {
-                String detail = errors.isEmpty() ? "File không có dữ liệu hợp lệ." : String.join("\n", errors);
+                String detail = errors.isEmpty() ? AppMessages.text("ui.customerworkbook.no.data.valid") : String.join("\n", errors);
                 return new BUSResult(BUSOperationResult.INVALID_DATA, detail);
             }
-            String msg = "Đã nhập " + imported + " khách hàng" + (skipped > 0 ? " (bỏ qua " + skipped + " dòng lỗi/trùng)." : ".");
+            String msg = AppMessages.text("ui.customerworkbook.imported") + imported + AppMessages.text("ui.customerworkbook.customer") + (skipped > 0 ? AppMessages.text("ui.customerworkbook.skip") + skipped + AppMessages.text("ui.customerworkbook.row.error.duplicate") : ".");
             return new BUSResult(BUSOperationResult.SUCCESS, msg);
         } catch (IOException e) {
-            return new BUSResult(BUSOperationResult.FAIL, "Lỗi đọc file Excel: " + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("ui.customerworkbook.error.read.file.excel") + e.getMessage());
         }
     }
 

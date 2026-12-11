@@ -10,10 +10,13 @@ import com.legoshop.ui.component.StatusBadgeCell;
 import com.legoshop.service.DepartmentService;
 import com.legoshop.service.EmployeeService;
 import com.legoshop.service.PositionService;
+import com.legoshop.service.RoleService;
 import com.legoshop.service.StatusService;
+import com.legoshop.dto.DepartmentDTO;
 import com.legoshop.dto.EmployeeDisplayDTO;
 import com.legoshop.dto.PagedResponse;
 import com.legoshop.dto.PositionDTO;
+import com.legoshop.dto.RoleDTO;
 import com.legoshop.dto.ImportEmployeeExcelDTO;
 import com.legoshop.dto.StatusDTO;
 import com.legoshop.enums.PermissionKey;
@@ -42,6 +45,7 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import java.io.File;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -77,7 +81,17 @@ public class EmployeeController implements ScreenController {
     @FXML
     private ComboBox<PositionDTO> cbPositionFilter;
     @FXML
+    private ComboBox<DepartmentDTO> cbDepartmentFilter;
+    @FXML
+    private ComboBox<RoleDTO> cbRoleFilter;
+    @FXML
+    private ComboBox<String> cbGenderFilter;
+    @FXML
     private ComboBox<StatusDTO> cbStatusFilter;
+    @FXML
+    private TextField txtMinSalary;
+    @FXML
+    private TextField txtMaxSalary;
     @FXML
     private PaginationController paginationController;
     @FXML
@@ -85,7 +99,12 @@ public class EmployeeController implements ScreenController {
 
     private String keyword = "";
     private PositionDTO positionFilter = null;
+    private DepartmentDTO departmentFilter = null;
+    private RoleDTO roleFilter = null;
+    private String genderFilter = "";
     private StatusDTO statusFilter = null;
+    private BigDecimal minSalary = null;
+    private BigDecimal maxSalary = null;
     private EmployeeDisplayDTO selectedEmployeeTable;
     private boolean isResetting = false;
 
@@ -147,24 +166,89 @@ public class EmployeeController implements ScreenController {
     private void loadComboBox() {
         // Load Status ComboBox
         ArrayList<StatusDTO> statusList = statusService.getAllByType(StatusType.EMPLOYEE);
-        StatusDTO allStatus = new StatusDTO(-1, "Tất cả trạng thái");
+        StatusDTO allStatus = new StatusDTO(-1, AppMessages.text("ui.category.all.status"));
         cbStatusFilter.getItems().add(allStatus); // "Tất cả" option
         cbStatusFilter.getItems().addAll(statusList);
 
-        // Load Role ComboBox
+        // Load Position ComboBox
         ArrayList<PositionDTO> posList = posBus.getAll();
-        PositionDTO allPos = new PositionDTO(-1, "Tất cả vị trí");
+        PositionDTO allPos = new PositionDTO(-1, AppMessages.text("ui.employee.all"));
         cbPositionFilter.getItems().add(allPos); // "Tất cả" option
         cbPositionFilter.getItems().addAll(posList);
         cbPositionFilter.getSelectionModel().selectFirst();
         cbStatusFilter.getSelectionModel().selectFirst();
         SearchableDropdown.attach(cbPositionFilter, PositionDTO::getName);
+
+        // Load Department ComboBox
+        if (cbDepartmentFilter != null) {
+            DepartmentDTO allDept = new DepartmentDTO();
+            allDept.setId(-1);
+            allDept.setName(AppMessages.text("ui.employee.all.department"));
+            cbDepartmentFilter.getItems().add(allDept);
+            ArrayList<DepartmentDTO> deptList = departmentService.getAll();
+            if (deptList != null) {
+                cbDepartmentFilter.getItems().addAll(deptList);
+            }
+            cbDepartmentFilter.getSelectionModel().selectFirst();
+            SearchableDropdown.attach(cbDepartmentFilter, DepartmentDTO::getName);
+        }
+
+        // Load Role ComboBox
+        if (cbRoleFilter != null) {
+            RoleDTO allRole = new RoleDTO();
+            allRole.setId(-1);
+            allRole.setName(AppMessages.text("ui.employee.all.role"));
+            cbRoleFilter.getItems().add(allRole);
+            ArrayList<RoleDTO> roleList = RoleService.getInstance().getAllForUI();
+            if (roleList != null) {
+                cbRoleFilter.getItems().addAll(roleList);
+            }
+            cbRoleFilter.getSelectionModel().selectFirst();
+            SearchableDropdown.attach(cbRoleFilter, RoleDTO::getName);
+        }
+
+        // Load Gender ComboBox
+        if (cbGenderFilter != null) {
+            cbGenderFilter.getItems().setAll(AppMessages.text("ui.employee.all.gender"), "Nam", "Nữ");
+            cbGenderFilter.getSelectionModel().selectFirst();
+        }
     }
 
     @Override
     public void setupListeners() {
         cbPositionFilter.setOnAction(event -> handlePositionFilterChange());
         cbStatusFilter.setOnAction(event -> handleStatusFilterChange());
+        if (cbDepartmentFilter != null) {
+            cbDepartmentFilter.setOnAction(event -> {
+                if (!isResetting) {
+                    departmentFilter = cbDepartmentFilter.getValue();
+                    applyFilters();
+                }
+            });
+        }
+        if (cbRoleFilter != null) {
+            cbRoleFilter.setOnAction(event -> {
+                if (!isResetting) {
+                    roleFilter = cbRoleFilter.getValue();
+                    applyFilters();
+                }
+            });
+        }
+        if (cbGenderFilter != null) {
+            cbGenderFilter.setOnAction(event -> {
+                if (!isResetting) {
+                    String val = cbGenderFilter.getValue();
+                    genderFilter = (val == null || AppMessages.text("ui.employee.all.gender").equals(val)) ? "" : val;
+                    applyFilters();
+                }
+            });
+        }
+        if (txtMinSalary != null) {
+            UiUtils.gI().applySearchDebounce(txtMinSalary, 500, this::handleSalaryChange);
+        }
+        if (txtMaxSalary != null) {
+            UiUtils.gI().applySearchDebounce(txtMaxSalary, 500, this::handleSalaryChange);
+        }
         UiUtils.gI().applySearchDebounce(txtSearch, 500, () -> handleKeywordChange());
 
         refreshBtn.setOnAction(event -> {
@@ -197,8 +281,23 @@ public class EmployeeController implements ScreenController {
     }
 
     private void handleStatusFilterChange() {
+        if (isResetting)
+            return;
         statusFilter = cbStatusFilter.getValue();
         applyFilters();
+    }
+
+    private void handleSalaryChange() {
+        if (isResetting)
+            return;
+        try {
+            String minText = txtMinSalary != null ? txtMinSalary.getText().trim() : "";
+            minSalary = minText.isEmpty() ? null : new BigDecimal(minText);
+            String maxText = txtMaxSalary != null ? txtMaxSalary.getText().trim() : "";
+            maxSalary = maxText.isEmpty() ? null : new BigDecimal(maxText);
+            applyFilters();
+        } catch (NumberFormatException ignored) {
+        }
     }
 
     @Override
@@ -216,10 +315,30 @@ public class EmployeeController implements ScreenController {
 
         cbPositionFilter.getSelectionModel().selectFirst();
         cbStatusFilter.getSelectionModel().selectFirst();
+        if (cbDepartmentFilter != null) {
+            cbDepartmentFilter.getSelectionModel().selectFirst();
+        }
+        if (cbRoleFilter != null) {
+            cbRoleFilter.getSelectionModel().selectFirst();
+        }
+        if (cbGenderFilter != null) {
+            cbGenderFilter.getSelectionModel().selectFirst();
+        }
+        if (txtMinSalary != null) {
+            txtMinSalary.clear();
+        }
+        if (txtMaxSalary != null) {
+            txtMaxSalary.clear();
+        }
         txtSearch.clear();
         keyword = "";
         positionFilter = null;
+        departmentFilter = null;
+        roleFilter = null;
+        genderFilter = "";
         statusFilter = null;
+        minSalary = null;
+        maxSalary = null;
 
         applyFilters();
 
@@ -235,12 +354,14 @@ public class EmployeeController implements ScreenController {
     private void loadPageData(int pageIndex, boolean showOverlay) {
         int statusId = statusFilter == null ? -1 : statusFilter.getId();
         int posId = positionFilter == null ? -1 : positionFilter.getId();
+        int deptId = departmentFilter == null ? -1 : departmentFilter.getId();
+        int roleId = roleFilter == null ? -1 : roleFilter.getId();
 
         StackPane overlay = showOverlay ? loadingOverlay : null;
         int pageSize = paginationController.getPageSize();
         TaskUtil.executeSecure(overlay, PermissionKey.EMPLOYEE_LIST_VIEW,
-                () -> employeeService.filterEmployeesPagedForManageDisplay(keyword, posId, statusId, pageIndex,
-                        pageSize),
+                () -> employeeService.filterEmployeesPagedForManageDisplay(keyword, posId, statusId,
+                        deptId, roleId, genderFilter, minSalary, maxSalary, pageIndex, pageSize),
                 result -> {
                     PagedResponse<EmployeeDisplayDTO> res = result.getPagedData();
                     tblEmployee.setItems(FXCollections.observableArrayList(res.getItems()));
@@ -336,7 +457,7 @@ public class EmployeeController implements ScreenController {
         selectedEmployeeTable = employee;
         new ModalBuilder<EmployeeModalController>("/GUI/EmployeeModal.fxml",
                 EmployeeModalController.class)
-                .setTitle("Xem thông tin nhân viên")
+                .setTitle(AppMessages.text("ui.employee.view.information.employee"))
                 .modeDetail()
                 .configure(c -> c.setData(employee.getEmployeeId()))
                 .open();
@@ -346,7 +467,7 @@ public class EmployeeController implements ScreenController {
     private void handleExportExcel() {
         Stage currentStage = (Stage) exportExcel.getScene().getWindow();
         File targetFile = FileDialogUtils.chooseSaveExcel(
-                currentStage, "Lưu danh sách nhân viên", "DanhSachNhanVien.xlsx");
+                currentStage, AppMessages.text("ui.employee.save.list.employee"), "DanhSachNhanVien.xlsx");
         if (targetFile == null) {
             return;
         }
@@ -356,7 +477,7 @@ public class EmployeeController implements ScreenController {
                     if (result.isSuccess()) {
                         NotificationUtils.showToast(currentStage, result.getMessage());
                     } else {
-                        NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.text("excel-file-handler.loi"));
+                        NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.text("excel-file-handler.error.title"));
                     }
                 });
     }
@@ -365,7 +486,7 @@ public class EmployeeController implements ScreenController {
         try {
             // Open file chooser
             FileChooser fileChooser = new FileChooser();
-            fileChooser.setTitle("Chọn file Excel để nhập nhân viên");
+            fileChooser.setTitle(AppMessages.text("ui.employee.select.excel.import.employee"));
             fileChooser.getExtensionFilters().add(
                     new FileChooser.ExtensionFilter("File Excel (*.xlsx)", "*.xlsx"));
 
@@ -381,7 +502,7 @@ public class EmployeeController implements ScreenController {
                     () -> ExcelImportService.getInstance().readFromExcel(selectedFile.getAbsolutePath()),
                     result -> {
                         if (!result.isSuccess()) {
-                            NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.text("excel-file-handler.loi"));
+                            NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.text("excel-file-handler.error.title"));
                             return;
                         }
 
@@ -389,7 +510,7 @@ public class EmployeeController implements ScreenController {
                         List<ImportEmployeeExcelDTO> importedData = (List<ImportEmployeeExcelDTO>) result.getData();
 
                         if (importedData == null || importedData.isEmpty()) {
-                            NotificationUtils.showErrorAlert(AppMessages.text("employee-controller.file-excel-khong-chua-du-lieu"), AppMessages.text("excel-file-handler.loi"));
+                            NotificationUtils.showErrorAlert(AppMessages.text("employee-controller.workbook.empty"), AppMessages.text("excel-file-handler.error.title"));
                             return;
                         }
 
@@ -411,7 +532,7 @@ public class EmployeeController implements ScreenController {
                         }
                     });
         } catch (Exception e) {
-            NotificationUtils.showErrorAlert(AppMessages.text("excel-import-service.loi") + e.getMessage(), AppMessages.text("excel-file-handler.loi"));
+            NotificationUtils.showErrorAlert(AppMessages.text("excel-import-service.error.prefix") + e.getMessage(), AppMessages.text("excel-file-handler.error.title"));
         }
     }
 
@@ -423,7 +544,7 @@ public class EmployeeController implements ScreenController {
     private void handleDownloadTemplate() {
         Stage currentStage = (Stage) btnDownloadTemplate.getScene().getWindow();
         File targetFile = FileDialogUtils.chooseSaveExcel(
-                currentStage, "Lưu mẫu nhập nhân viên", "MauNhapNhanVien.xlsx");
+                currentStage, AppMessages.text("ui.employee.save.template.import.employee"), "MauNhapNhanVien.xlsx");
         if (targetFile == null) {
             return;
         }
@@ -433,7 +554,7 @@ public class EmployeeController implements ScreenController {
                     if (result.isSuccess()) {
                         NotificationUtils.showToast(currentStage, result.getMessage());
                     } else {
-                        NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.text("excel-file-handler.loi"));
+                        NotificationUtils.showErrorAlert(result.getMessage(), AppMessages.text("excel-file-handler.error.title"));
                     }
                 });
     }

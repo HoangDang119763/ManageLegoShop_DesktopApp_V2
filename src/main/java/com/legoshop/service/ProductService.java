@@ -403,6 +403,14 @@ public class ProductService extends BaseService<ProductDTO, String> {
     public BUSResult filterProductsPagedForManageDisplay(String keyword, int categoryId, int statusId,
             BigDecimal startPrice, BigDecimal endPrice, int stockFilter,
             int pageIndex, int pageSize) {
+        return filterProductsPagedForManageDisplay(keyword, categoryId, statusId, startPrice, endPrice,
+                stockFilter, null, null, "ID_ASC", pageIndex, pageSize);
+    }
+
+    public BUSResult filterProductsPagedForManageDisplay(String keyword, int categoryId, int statusId,
+            BigDecimal startPrice, BigDecimal endPrice, int stockFilter,
+            Integer minStock, Integer maxStock, String sortBy,
+            int pageIndex, int pageSize) {
         String cleanKeyword = (keyword == null) ? "" : keyword.trim().toLowerCase();
         int finalCategoryId = (categoryId <= 0) ? -1 : categoryId;
         int finalStatusId = (statusId <= 0) ? -1 : statusId;
@@ -411,14 +419,15 @@ public class ProductService extends BaseService<ProductDTO, String> {
         BigDecimal finalStartPrice = (startPrice == null || startPrice.compareTo(BigDecimal.ZERO) < 0) ? null
                 : startPrice;
         BigDecimal finalEndPrice = (endPrice == null || endPrice.compareTo(BigDecimal.ZERO) < 0) ? null : endPrice;
-        int finalStockFilter = (stockFilter == 1 || stockFilter == 2) ? stockFilter : 0;
+        int finalStockFilter = (stockFilter >= 1 && stockFilter <= 3) ? stockFilter : 0;
+        Integer finalMinStock = (minStock != null && minStock >= 0) ? minStock : null;
+        Integer finalMaxStock = (maxStock != null && maxStock >= 0) ? maxStock : null;
 
         // Gọi DAL với JOIN để lấy dữ liệu hoàn chỉnh
         PagedResponse<ProductDisplayDTO> pagedData = ProductRepository.getInstance()
                 .filterProductsPagedForManageDisplay(cleanKeyword, finalCategoryId, finalStatusId, finalStartPrice,
-                        finalEndPrice,
-                        finalStockFilter, finalPageIndex,
-                        finalPageSize);
+                        finalEndPrice, finalStockFilter, finalMinStock, finalMaxStock, sortBy,
+                        finalPageIndex, finalPageSize);
 
         return new BUSResult(BUSOperationResult.SUCCESS, null, pagedData);
     }
@@ -441,18 +450,27 @@ public class ProductService extends BaseService<ProductDTO, String> {
      */
     public BUSResult filterProductsPagedForImport(String keyword, int categoryId, String priceOrder, int pageIndex,
             int pageSize) {
+        return filterProductsPagedForImport(keyword, categoryId, priceOrder, null, null, 0, pageIndex, pageSize);
+    }
+
+    public BUSResult filterProductsPagedForImport(String keyword, int categoryId, String priceOrder,
+            BigDecimal minPrice, BigDecimal maxPrice, int stockFilter,
+            int pageIndex, int pageSize) {
         String cleanKeyword = (keyword == null) ? "" : keyword.trim().toLowerCase();
         int finalCategoryId = (categoryId <= 0) ? -1 : categoryId;
         String finalPriceOrder = (priceOrder == null || priceOrder.trim().isEmpty()) ? ""
                 : priceOrder.trim().toUpperCase();
+        int finalStockFilter = (stockFilter >= 1 && stockFilter <= 3) ? stockFilter : 0;
+        BigDecimal finalMinPrice = (minPrice != null && minPrice.compareTo(BigDecimal.ZERO) >= 0) ? minPrice : null;
+        BigDecimal finalMaxPrice = (maxPrice != null && maxPrice.compareTo(BigDecimal.ZERO) >= 0) ? maxPrice : null;
         int finalPageIndex = Math.max(0, pageIndex);
         int finalPageSize = (pageSize <= 0) ? DEFAULT_PAGE_SIZE : pageSize;
         int inActiveStatusId = StatusService.getInstance()
                 .getByTypeAndStatusName(StatusType.PRODUCT, Status.Product.INACTIVE).getId();
         PagedResponse<ProductDisplayForImportDTO> pagedData = ProductRepository.getInstance()
-                .filterProductsPagedForImport(cleanKeyword, finalCategoryId, finalPriceOrder, inActiveStatusId,
-                        finalPageIndex,
-                        finalPageSize);
+                .filterProductsPagedForImport(cleanKeyword, finalCategoryId, finalPriceOrder,
+                        finalMinPrice, finalMaxPrice, finalStockFilter, inActiveStatusId,
+                        finalPageIndex, finalPageSize);
 
         return new BUSResult(BUSOperationResult.SUCCESS, null, pagedData);
     }
@@ -471,10 +489,19 @@ public class ProductService extends BaseService<ProductDTO, String> {
      */
     public BUSResult filterProductsPagedForSelling(String keyword, int categoryId, String priceOrder, int pageIndex,
             int pageSize) {
+        return filterProductsPagedForSelling(keyword, categoryId, priceOrder, null, null, 0, pageIndex, pageSize);
+    }
+
+    public BUSResult filterProductsPagedForSelling(String keyword, int categoryId, String priceOrder,
+            BigDecimal minPrice, BigDecimal maxPrice, int stockLevel,
+            int pageIndex, int pageSize) {
         String cleanKeyword = (keyword == null) ? "" : keyword.trim().toLowerCase();
         int finalCategoryId = (categoryId <= 0) ? -1 : categoryId;
         String finalPriceOrder = (priceOrder == null || priceOrder.trim().isEmpty()) ? ""
                 : priceOrder.trim().toUpperCase();
+        int finalStockLevel = (stockLevel == 1 || stockLevel == 2) ? stockLevel : 0;
+        BigDecimal finalMinPrice = (minPrice != null && minPrice.compareTo(BigDecimal.ZERO) >= 0) ? minPrice : null;
+        BigDecimal finalMaxPrice = (maxPrice != null && maxPrice.compareTo(BigDecimal.ZERO) >= 0) ? maxPrice : null;
         int finalPageIndex = Math.max(0, pageIndex);
         int finalPageSize = (pageSize <= 0) ? DEFAULT_PAGE_SIZE : pageSize;
 
@@ -483,7 +510,8 @@ public class ProductService extends BaseService<ProductDTO, String> {
                 .getByTypeAndStatusName(StatusType.PRODUCT, Status.Product.ACTIVE).getId();
 
         PagedResponse<ProductDisplayForSellingDTO> pagedData = ProductRepository.getInstance()
-                .filterProductsPagedForSelling(cleanKeyword, finalCategoryId, finalPriceOrder, activeStatusId,
+                .filterProductsPagedForSelling(cleanKeyword, finalCategoryId, finalPriceOrder,
+                        finalMinPrice, finalMaxPrice, finalStockLevel, activeStatusId,
                         finalPageIndex, finalPageSize);
 
         return new BUSResult(BUSOperationResult.SUCCESS, null, pagedData);

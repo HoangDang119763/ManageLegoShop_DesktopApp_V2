@@ -1,5 +1,7 @@
 package com.legoshop.ui.component;
 
+import com.legoshop.util.AppMessages;
+
 import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon;
 import javafx.beans.DefaultProperty;
 import javafx.collections.ObservableList;
@@ -32,10 +34,11 @@ public class FilterPopoverButton extends Button {
     private final VBox itemsContainer = new VBox(12);
     private final Popup popup = new Popup();
     private final VBox popupRoot = new VBox(12);
+    private final Label titleLabel = new Label(AppMessages.text("ui.filterpopoverbutton.filter"));
     private double popoverWidth = 300.0;
 
     public FilterPopoverButton() {
-        setText("Bộ lọc");
+        setText(AppMessages.text("ui.filterpopoverbutton.filter"));
         setMinHeight(36.0);
         setPrefHeight(36.0);
         setMnemonicParsing(false);
@@ -65,8 +68,7 @@ public class FilterPopoverButton extends Button {
         headerIcon.setSize("1.05em");
         headerIcon.setFill(Color.web("#0D7377"));
 
-        Label title = new Label("Bộ lọc");
-        title.getStyleClass().add("filter-popover-title");
+        titleLabel.getStyleClass().add("filter-popover-title");
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -82,7 +84,7 @@ public class FilterPopoverButton extends Button {
         closeBtn.setGraphic(closeIcon);
         closeBtn.setOnAction(e -> popup.hide());
 
-        header.getChildren().addAll(headerIcon, title, spacer, closeBtn);
+        header.getChildren().addAll(headerIcon, titleLabel, spacer, closeBtn);
 
         Region divider = new Region();
         divider.getStyleClass().add("pos-divider");
@@ -113,7 +115,7 @@ public class FilterPopoverButton extends Button {
         footer.setAlignment(Pos.CENTER_RIGHT);
         footer.getStyleClass().add("filter-popover-footer");
 
-        Button doneBtn = new Button("Xong");
+        Button doneBtn = new Button(AppMessages.text("ui.filterpopoverbutton.message"));
         doneBtn.setMnemonicParsing(false);
         doneBtn.getStyleClass().addAll("btn", "btn-primary");
         doneBtn.setMinHeight(32);
@@ -148,6 +150,16 @@ public class FilterPopoverButton extends Button {
     public void setPopoverWidth(double popoverWidth) {
         this.popoverWidth = popoverWidth;
         popupRoot.setPrefWidth(popoverWidth);
+    }
+
+    public String getPopoverTitle() {
+        return titleLabel.getText();
+    }
+
+    public void setPopoverTitle(String title) {
+        if (title != null && !title.isBlank()) {
+            titleLabel.setText(title);
+        }
     }
 
     public void hidePopover() {

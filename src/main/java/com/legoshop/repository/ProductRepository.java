@@ -313,40 +313,76 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
             String keyword, int categoryId, int statusId,
             BigDecimal startPrice, BigDecimal endPrice,
             int stockFilter, int pageIndex, int pageSize) {
+        return filterProductsPagedForManageDisplay(keyword, categoryId, statusId, startPrice, endPrice,
+                stockFilter, null, null, "ID_ASC", pageIndex, pageSize);
+    }
+
+    public PagedResponse<ProductDisplayDTO> filterProductsPagedForManageDisplay(
+            String keyword, int categoryId, int statusId,
+            BigDecimal startPrice, BigDecimal endPrice,
+            int stockFilter, Integer minStock, Integer maxStock, String sortBy,
+            int pageIndex, int pageSize) {
 
         List<ProductDisplayDTO> items = new ArrayList<>();
         int totalItems = 0;
         int offset = pageIndex * pageSize;
 
         // JOIN với category và status tables để lấy name và description
-        String sql = SqlLoader.sql("product/filter-products-paged-for-manage-display.sql");
+        String orderClause = switch (sortBy == null ? "" : sortBy) {
+            case "PRICE_ASC" -> "ORDER BY p.selling_price ASC, p.id ASC";
+            case "PRICE_DESC" -> "ORDER BY p.selling_price DESC, p.id ASC";
+            case "STOCK_ASC" -> "ORDER BY p.stock_quantity ASC, p.id ASC";
+            case "STOCK_DESC" -> "ORDER BY p.stock_quantity DESC, p.id ASC";
+            case "NAME_ASC" -> "ORDER BY LOWER(p.name) ASC, p.id ASC";
+            default -> "ORDER BY p.id ASC";
+        };
+        String sql = SqlLoader.sql("product/filter-products-paged-for-manage-display.sql")
+                .replace("ORDER BY p.id ASC", orderClause);
 
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
 
             String searchKey = "%" + (keyword == null ? "" : keyword.trim().toLowerCase()) + "%";
-            ps.setString(1, keyword == null ? "" : keyword.trim());
-            ps.setString(2, searchKey);
-            ps.setString(3, searchKey);
+            int idx = 1;
+            ps.setString(idx++, keyword == null ? "" : keyword.trim());
+            ps.setString(idx++, searchKey);
+            ps.setString(idx++, searchKey);
 
-            ps.setInt(4, categoryId);
-            ps.setInt(5, categoryId);
+            ps.setInt(idx++, categoryId);
+            ps.setInt(idx++, categoryId);
 
-            ps.setInt(6, statusId);
-            ps.setInt(7, statusId);
+            ps.setInt(idx++, statusId);
+            ps.setInt(idx++, statusId);
 
-            ps.setBigDecimal(8, startPrice);
-            ps.setBigDecimal(9, startPrice);
+            ps.setBigDecimal(idx++, startPrice);
+            ps.setBigDecimal(idx++, startPrice);
 
-            ps.setBigDecimal(10, endPrice);
-            ps.setBigDecimal(11, endPrice);
+            ps.setBigDecimal(idx++, endPrice);
+            ps.setBigDecimal(idx++, endPrice);
 
-            ps.setInt(12, stockFilter);
-            ps.setInt(13, stockFilter);
-            ps.setInt(14, stockFilter);
+            ps.setInt(idx++, stockFilter);
+            ps.setInt(idx++, stockFilter);
+            ps.setInt(idx++, stockFilter);
+            ps.setInt(idx++, stockFilter);
 
-            ps.setInt(15, pageSize);
-            ps.setInt(16, offset);
+            if (minStock != null) {
+                ps.setInt(idx++, minStock);
+                ps.setInt(idx++, minStock);
+            } else {
+                ps.setNull(idx++, Types.INTEGER);
+                ps.setNull(idx++, Types.INTEGER);
+            }
+
+            if (maxStock != null) {
+                ps.setInt(idx++, maxStock);
+                ps.setInt(idx++, maxStock);
+            } else {
+                ps.setNull(idx++, Types.INTEGER);
+                ps.setNull(idx++, Types.INTEGER);
+            }
+
+            ps.setInt(idx++, pageSize);
+            ps.setInt(idx++, offset);
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -424,6 +460,14 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
      */
     public PagedResponse<ProductDisplayForImportDTO> filterProductsPagedForImport(
             String keyword, int categoryId, String priceOrder, int inactiveStatusId, int pageIndex, int pageSize) {
+        return filterProductsPagedForImport(keyword, categoryId, priceOrder, null, null, 0,
+                inactiveStatusId, pageIndex, pageSize);
+    }
+
+    public PagedResponse<ProductDisplayForImportDTO> filterProductsPagedForImport(
+            String keyword, int categoryId, String priceOrder,
+            BigDecimal minPrice, BigDecimal maxPrice, int stockFilter,
+            int inactiveStatusId, int pageIndex, int pageSize) {
 
         List<ProductDisplayForImportDTO> items = new ArrayList<>();
         int totalItems = 0;
@@ -431,10 +475,14 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
 
         // Build ORDER BY clause
         String orderByClause;
-        if (priceOrder != null && priceOrder.equalsIgnoreCase("ASC")) {
+        if ("ASC".equalsIgnoreCase(priceOrder)) {
             orderByClause = "ORDER BY p.import_price ASC, p.id ASC";
-        } else if (priceOrder != null && priceOrder.equalsIgnoreCase("DESC")) {
+        } else if ("DESC".equalsIgnoreCase(priceOrder)) {
             orderByClause = "ORDER BY p.import_price DESC, p.id ASC";
+        } else if ("STOCK_ASC".equalsIgnoreCase(priceOrder)) {
+            orderByClause = "ORDER BY p.stock_quantity ASC, p.id ASC";
+        } else if ("NAME_ASC".equalsIgnoreCase(priceOrder)) {
+            orderByClause = "ORDER BY LOWER(p.name) ASC, p.id ASC";
         } else {
             orderByClause = "ORDER BY p.id ASC";
         }
@@ -450,15 +498,37 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
             String searchKey = "%" + (keyword == null ? "" : keyword.trim().toLowerCase()) + "%";
             String keywordParam = (keyword == null ? "" : keyword.trim());
 
-            // Gán tham số - Cẩn thận thứ tự index nhé
-            ps.setInt(1, inactiveStatusId);
-            ps.setString(2, keywordParam);
-            ps.setString(3, searchKey); // searchKey cho p.name
-            ps.setString(4, searchKey); // searchKey cho p.id
-            ps.setInt(5, categoryId);
-            ps.setInt(6, categoryId);
-            ps.setInt(7, pageSize);
-            ps.setInt(8, offset);
+            int idx = 1;
+            ps.setInt(idx++, inactiveStatusId);
+            ps.setString(idx++, keywordParam);
+            ps.setString(idx++, searchKey); // searchKey cho p.name
+            ps.setString(idx++, searchKey); // searchKey cho p.id
+            ps.setInt(idx++, categoryId);
+            ps.setInt(idx++, categoryId);
+
+            if (minPrice != null) {
+                ps.setBigDecimal(idx++, minPrice);
+                ps.setBigDecimal(idx++, minPrice);
+            } else {
+                ps.setNull(idx++, Types.DECIMAL);
+                ps.setNull(idx++, Types.DECIMAL);
+            }
+
+            if (maxPrice != null) {
+                ps.setBigDecimal(idx++, maxPrice);
+                ps.setBigDecimal(idx++, maxPrice);
+            } else {
+                ps.setNull(idx++, Types.DECIMAL);
+                ps.setNull(idx++, Types.DECIMAL);
+            }
+
+            ps.setInt(idx++, stockFilter);
+            ps.setInt(idx++, stockFilter);
+            ps.setInt(idx++, stockFilter);
+            ps.setInt(idx++, stockFilter);
+
+            ps.setInt(idx++, pageSize);
+            ps.setInt(idx++, offset);
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -638,16 +708,28 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
      */
     public PagedResponse<ProductDisplayForSellingDTO> filterProductsPagedForSelling(
             String keyword, int categoryId, String priceOrder, int activeStatusId, int pageIndex, int pageSize) {
+        return filterProductsPagedForSelling(keyword, categoryId, priceOrder, null, null, 0,
+                activeStatusId, pageIndex, pageSize);
+    }
+
+    public PagedResponse<ProductDisplayForSellingDTO> filterProductsPagedForSelling(
+            String keyword, int categoryId, String priceOrder,
+            BigDecimal minPrice, BigDecimal maxPrice, int stockLevel,
+            int activeStatusId, int pageIndex, int pageSize) {
 
         List<ProductDisplayForSellingDTO> items = new ArrayList<>();
         int totalItems = 0;
         int offset = pageIndex * pageSize;
 
         String orderByClause;
-        if (priceOrder != null && priceOrder.equalsIgnoreCase("ASC")) {
+        if ("ASC".equalsIgnoreCase(priceOrder)) {
             orderByClause = "ORDER BY p.selling_price ASC, p.id ASC";
-        } else if (priceOrder != null && priceOrder.equalsIgnoreCase("DESC")) {
+        } else if ("DESC".equalsIgnoreCase(priceOrder)) {
             orderByClause = "ORDER BY p.selling_price DESC, p.id ASC";
+        } else if ("STOCK_DESC".equalsIgnoreCase(priceOrder)) {
+            orderByClause = "ORDER BY p.stock_quantity DESC, p.id ASC";
+        } else if ("NAME_ASC".equalsIgnoreCase(priceOrder)) {
+            orderByClause = "ORDER BY LOWER(p.name) ASC, p.id ASC";
         } else {
             orderByClause = "ORDER BY p.id ASC";
         }
@@ -663,14 +745,36 @@ public class ProductRepository extends BaseRepository<ProductDTO, String> {
             String searchKey = "%" + (keyword == null ? "" : keyword.trim().toLowerCase()) + "%";
             String keywordParam = (keyword == null ? "" : keyword.trim());
 
-            ps.setInt(1, activeStatusId);
-            ps.setString(2, keywordParam);
-            ps.setString(3, searchKey); // Cho p.name
-            ps.setString(4, searchKey); // Cho p.id
-            ps.setInt(5, categoryId);
-            ps.setInt(6, categoryId);
-            ps.setInt(7, pageSize);
-            ps.setInt(8, offset);
+            int idx = 1;
+            ps.setInt(idx++, activeStatusId);
+            ps.setString(idx++, keywordParam);
+            ps.setString(idx++, searchKey); // Cho p.name
+            ps.setString(idx++, searchKey); // Cho p.id
+            ps.setInt(idx++, categoryId);
+            ps.setInt(idx++, categoryId);
+
+            if (minPrice != null) {
+                ps.setBigDecimal(idx++, minPrice);
+                ps.setBigDecimal(idx++, minPrice);
+            } else {
+                ps.setNull(idx++, Types.DECIMAL);
+                ps.setNull(idx++, Types.DECIMAL);
+            }
+
+            if (maxPrice != null) {
+                ps.setBigDecimal(idx++, maxPrice);
+                ps.setBigDecimal(idx++, maxPrice);
+            } else {
+                ps.setNull(idx++, Types.DECIMAL);
+                ps.setNull(idx++, Types.DECIMAL);
+            }
+
+            ps.setInt(idx++, stockLevel);
+            ps.setInt(idx++, stockLevel);
+            ps.setInt(idx++, stockLevel);
+
+            ps.setInt(idx++, pageSize);
+            ps.setInt(idx++, offset);
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {

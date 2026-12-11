@@ -71,6 +71,14 @@ public class DiscountController implements ScreenController {
     @FXML
     private PaginationController paginationController;
     @FXML
+    private ComboBox<String> cbTypeFilter;
+    @FXML
+    private ComboBox<String> cbStatusFilter;
+    @FXML
+    private DatePicker dpFromDate;
+    @FXML
+    private DatePicker dpToDate;
+    @FXML
     private StackPane loadingOverlay;
     @FXML
     private AnchorPane mainContent;
@@ -92,7 +100,7 @@ public class DiscountController implements ScreenController {
         session = SessionManagerService.getInstance();
         discountService = DiscountService.getInstance();
         hideButtonWithoutPermission();
-        // loadComboBox();
+        loadComboBox();
         setupListeners();
 
         loadTable();
@@ -180,6 +188,10 @@ public class DiscountController implements ScreenController {
             NotificationUtils.showToast(currentStage, AppMessages.GENERAL_REFRESH_SUCCESS);
         });
         advanceSearchBtn.setOnAction(e -> handleAdvanceSearch());
+        if (cbTypeFilter != null) cbTypeFilter.setOnAction(e -> { if (!isResetting) applyFilters(); });
+        if (cbStatusFilter != null) cbStatusFilter.setOnAction(e -> { if (!isResetting) applyFilters(); });
+        if (dpFromDate != null) dpFromDate.setOnAction(e -> { if (!isResetting) applyFilters(); });
+        if (dpToDate != null) dpToDate.setOnAction(e -> { if (!isResetting) applyFilters(); });
         addBtn.setOnAction(event -> handleAddBtn());
         btnDownloadTemplate.setOnAction(e -> handleDownloadTemplate());
         btnImportExcel.setOnAction(e -> handleImportExcel());
@@ -202,11 +214,41 @@ public class DiscountController implements ScreenController {
         });
     }
 
+    private void loadComboBox() {
+        if (cbTypeFilter != null) {
+            cbTypeFilter.getItems().setAll("Tất cả loại", "Phần trăm", "Giảm cứng");
+            cbTypeFilter.getSelectionModel().selectFirst();
+        }
+        if (cbStatusFilter != null) {
+            cbStatusFilter.getItems().setAll("Tất cả", "Đang áp dụng", "Sắp diễn ra", "Đã hết hạn");
+            cbStatusFilter.getSelectionModel().selectFirst();
+        }
+    }
+
+    private int resolveTypeFilter() {
+        if (cbTypeFilter == null || cbTypeFilter.getValue() == null) return -1;
+        return switch (cbTypeFilter.getValue()) {
+            case "Phần trăm" -> 0;
+            case "Giảm cứng" -> 1;
+            default -> -1;
+        };
+    }
+
+    private int resolveStatusFilter() {
+        if (cbStatusFilter == null || cbStatusFilter.getValue() == null) return 0;
+        return switch (cbStatusFilter.getValue()) {
+            case "Đang áp dụng" -> 1;
+            case "Sắp diễn ra" -> 2;
+            case "Đã hết hạn" -> 3;
+            default -> 0;
+        };
+    }
+
     private void loadPageData(int pageIndex, boolean showOverlay) {
         String keyword = txtSearch.getText().trim();
         StackPane overlay = showOverlay ? loadingOverlay : null;
         TaskUtil.executeSecure(overlay, PermissionKey.DISCOUNT_LIST_VIEW,
-                () -> DiscountService.getInstance().filterDiscountsPagedForManage(keyword, pageIndex, paginationController.getPageSize()),
+                () -> DiscountService.getInstance().filterDiscountsPagedForManage(keyword, resolveTypeFilter(), resolveStatusFilter(), dpFromDate != null ? dpFromDate.getValue() : null, dpToDate != null ? dpToDate.getValue() : null, pageIndex, paginationController.getPageSize()),
                 result -> {
                     // Lấy dữ liệu DiscountDTO
                     PagedResponse<DiscountDTO> res = result.getPagedData();
@@ -248,6 +290,10 @@ public class DiscountController implements ScreenController {
         isResetting = true;
 
         txtSearch.clear();
+        if (cbTypeFilter != null) cbTypeFilter.getSelectionModel().selectFirst();
+        if (cbStatusFilter != null) cbStatusFilter.getSelectionModel().selectFirst();
+        if (dpFromDate != null) dpFromDate.setValue(null);
+        if (dpToDate != null) dpToDate.setValue(null);
         keyword = "";
         clearSubTable();
 
@@ -272,7 +318,7 @@ public class DiscountController implements ScreenController {
     private void handleAddBtn() {
         DiscountModalController modalController = new ModalBuilder<DiscountModalController>(
                 "/GUI/DiscountModal.fxml", DiscountModalController.class)
-                .setTitle("Thêm khuyến mãi")
+                .setTitle(AppMessages.text("ui.discount.add.promotion"))
                 .modeAdd()
                 .open();
         if (modalController != null && modalController.isSaved()) {
@@ -297,7 +343,7 @@ public class DiscountController implements ScreenController {
         }
         DiscountModalController modalController = new ModalBuilder<DiscountModalController>(
                 "/GUI/DiscountModal.fxml", DiscountModalController.class)
-                .setTitle("Sửa khuyến mãi")
+                .setTitle(AppMessages.text("ui.discount.edit.promotion"))
                 .modeEdit()
                 .configure(c -> c.setDiscount(discount.getCode()))
                 .open();
@@ -320,7 +366,7 @@ public class DiscountController implements ScreenController {
 
     private void handleDownloadTemplate() {
         Stage stage = (Stage) btnDownloadTemplate.getScene().getWindow();
-        java.io.File target = FileDialogUtils.chooseSaveExcel(stage, "Lưu mẫu nhập khuyến mãi", "MauNhapKhuyenMai.xlsx");
+        java.io.File target = FileDialogUtils.chooseSaveExcel(stage, AppMessages.text("ui.discount.save.template.import.promotion"), "MauNhapKhuyenMai.xlsx");
         if (target == null) return;
         TaskUtil.executeSecure(loadingOverlay, PermissionKey.DISCOUNT_INSERT,
                 () -> DiscountWorkbook.writeTemplate(target),
@@ -332,7 +378,7 @@ public class DiscountController implements ScreenController {
 
     private void handleImportExcel() {
         Stage stage = (Stage) btnImportExcel.getScene().getWindow();
-        java.io.File file = FileDialogUtils.chooseOpenExcel(stage, "Chọn file Excel nhập khuyến mãi");
+        java.io.File file = FileDialogUtils.chooseOpenExcel(stage, AppMessages.text("ui.discount.select.excel.import.promotion"));
         if (file == null) return;
         TaskUtil.executeSecure(loadingOverlay, PermissionKey.DISCOUNT_INSERT,
                 () -> DiscountWorkbook.importFile(file),
@@ -349,7 +395,7 @@ public class DiscountController implements ScreenController {
 
     private void handleExportExcel() {
         Stage stage = (Stage) btnExportExcel.getScene().getWindow();
-        java.io.File target = FileDialogUtils.chooseSaveExcel(stage, "Lưu danh sách khuyến mãi", "DanhSachKhuyenMai.xlsx");
+        java.io.File target = FileDialogUtils.chooseSaveExcel(stage, AppMessages.text("ui.discount.save.list.promotion"), "DanhSachKhuyenMai.xlsx");
         if (target == null) return;
         TaskUtil.executeSecure(loadingOverlay, PermissionKey.DISCOUNT_LIST_VIEW,
                 () -> DiscountWorkbook.export(target),

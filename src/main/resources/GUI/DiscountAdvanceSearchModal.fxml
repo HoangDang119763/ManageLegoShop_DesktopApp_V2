@@ -26,7 +26,7 @@
                     <children>
                         <AnchorPane prefHeight="50.0">
                             <children>
-                                <Label fx:id="modalName" alignment="CENTER" layoutX="40.0" layoutY="12.0" prefHeight="35.0" text="TÌM KIẾM NÂNG CAO" textFill="#30bac4" AnchorPane.leftAnchor="40.0" AnchorPane.rightAnchor="40.0" AnchorPane.topAnchor="12.0">
+                                <Label fx:id="modalName" alignment="CENTER" layoutX="40.0" layoutY="12.0" prefHeight="35.0" text="%view.discountadvancesearchmodal.search.advanced" textFill="#30bac4" AnchorPane.leftAnchor="40.0" AnchorPane.rightAnchor="40.0" AnchorPane.topAnchor="12.0">
                                     <font><Font name="System Bold" size="18.0" /></font>
                                 </Label>
                                 <Button fx:id="closeBtn" minWidth="40.0" mnemonicParsing="false" prefWidth="40.0" styleClass="close" AnchorPane.rightAnchor="5.0" AnchorPane.topAnchor="5.0">
@@ -51,24 +51,24 @@
                                 <ColumnConstraints hgrow="ALWAYS" maxWidth="326.8000122070313" minWidth="150.0" prefWidth="318.0000244140625" />
                             </columnConstraints>
                             <children>
-                                <Label styleClass="label-s" text="Tên khuyến mãi:" textFill="#30bac4">
+                                <Label styleClass="label-s" text="%view.discountadvancesearchmodal.name.promotion" textFill="#30bac4">
                                     <font><Font name="System Bold" size="13.0" /></font>
                                 </Label>
-                                <TextField fx:id="txtDiscountName" prefHeight="32.0" promptText="Nhập tên chương trình..." styleClass="textfield-1" GridPane.columnIndex="1" />
+                                <TextField fx:id="txtDiscountName" prefHeight="32.0" promptText="%view.discountadvancesearchmodal.import.name" styleClass="textfield-1" GridPane.columnIndex="1" />
 
-                                <Label styleClass="label-s" text="Kiểu KM:" textFill="#30bac4" GridPane.rowIndex="1">
+                                <Label styleClass="label-s" text="%view.discountadvancesearchmodal.label" textFill="#30bac4" GridPane.rowIndex="1">
                                     <font><Font name="System Bold" size="13.0" /></font>
                                 </Label>
                                 <ComboBox fx:id="cbTypeDiscount" maxWidth="1.7976931348623157E308" prefHeight="32.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-                                <Label styleClass="label-s" text="Thời gian:" textFill="#30bac4" GridPane.rowIndex="2">
+                                <Label styleClass="label-s" text="%view.discountadvancesearchmodal.label.2" textFill="#30bac4" GridPane.rowIndex="2">
                                     <font><Font name="System Bold" size="13.0" /></font>
                                 </Label>
                                 <HBox alignment="CENTER_LEFT" spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
                                     <children>
-                                        <DatePicker fx:id="dpStartDate" prefHeight="32.0" prefWidth="150.0" promptText="Từ ngày" />
+                                        <DatePicker fx:id="dpStartDate" prefHeight="32.0" prefWidth="150.0" promptText="%view.discountadvancesearchmodal.from.day" />
                                         <FontAwesomeIcon fill="#95a5a6" glyphName="ARROW_RIGHT" />
-                                        <DatePicker fx:id="dpEndDate" prefHeight="32.0" prefWidth="150.0" promptText="Đến ngày" />
+                                        <DatePicker fx:id="dpEndDate" prefHeight="32.0" prefWidth="150.0" promptText="%view.discountadvancesearchmodal.to.day" />
                                     </children>
                                 </HBox>
                             </children>
@@ -88,10 +88,10 @@
                         <Line endX="460.0" layoutX="20.0" stroke="#eee" strokeWidth="1.5" AnchorPane.topAnchor="0.0" />
                         <HBox alignment="CENTER_RIGHT" prefHeight="50.0" spacing="12.0" AnchorPane.bottomAnchor="10.0" AnchorPane.rightAnchor="20.0">
                             <children>
-                                <Button fx:id="refreshBtn" mnemonicParsing="false" prefHeight="38.0" prefWidth="110.0" styleClass="action-btn" text="LÀM MỚI">
+                                <Button fx:id="refreshBtn" mnemonicParsing="false" prefHeight="38.0" prefWidth="110.0" styleClass="action-btn" text="%view.discountadvancesearchmodal.refresh">
                                     <graphic><FontAwesomeIcon fill="WHITE" glyphName="REFRESH" size="1.1em" /></graphic>
                                 </Button>
-                                <Button fx:id="saveBtn" mnemonicParsing="false" prefHeight="38.0" prefWidth="130.0" styleClass="action-btn" text="TÌM KIẾM">
+                                <Button fx:id="saveBtn" mnemonicParsing="false" prefHeight="38.0" prefWidth="130.0" styleClass="action-btn" text="%view.discountadvancesearchmodal.search">
                                     <graphic><FontAwesomeIcon fill="WHITE" glyphName="SEARCH" size="1.1em" /></graphic>
                                     <font><Font name="System Bold" size="13.0" /></font>
                                 </Button>

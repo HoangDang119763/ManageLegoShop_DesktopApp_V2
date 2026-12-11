@@ -26,7 +26,7 @@
             <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="modal-header">
                <children>
                   <FontAwesomeIcon fill="#0D7377" glyphName="CUBE" size="1.25em" />
-                  <Label fx:id="modalName" styleClass="modal-title" text="Thông tin sản phẩm" />
+                  <Label fx:id="modalName" styleClass="modal-title" text="%view.productmodal.information.product" />
                   <Region HBox.hgrow="ALWAYS" />
                   <Button fx:id="closeBtn" focusTraversable="false" mnemonicParsing="false" styleClass="modal-close-btn">
                      <graphic>
@@ -55,21 +55,21 @@
                            </rowConstraints>
                            <children>
                               <VBox spacing="5.0">
-                                 <Label styleClass="form-label" text="Mã sản phẩm" />
-                                 <TextField fx:id="txtProductId" editable="false" promptText="Tự sinh khi lưu" styleClass="app-input, app-input-readonly" />
+                                 <Label styleClass="form-label" text="%view.productmodal.code.product" />
+                                 <TextField fx:id="txtProductId" editable="false" promptText="%view.productmodal.from.save" styleClass="app-input, app-input-readonly" />
                               </VBox>
                               <VBox spacing="5.0" GridPane.columnIndex="1">
-                                 <Label styleClass="form-label" text="Tên sản phẩm *" />
-                                 <TextField fx:id="txtProductName" promptText="Nhập tên sản phẩm..." styleClass="app-input" />
+                                 <Label styleClass="form-label" text="%view.productmodal.name.product" />
+                                 <TextField fx:id="txtProductName" promptText="%view.productmodal.import.name.product" styleClass="app-input" />
                               </VBox>
                            </children>
                         </GridPane>
 
                         <VBox spacing="5.0">
-                           <Label styleClass="form-label" text="Thể loại *" />
+                           <Label styleClass="form-label" text="%view.productmodal.category" />
                            <HBox fx:id="subCategoryBox" alignment="CENTER_LEFT" spacing="8.0">
                               <children>
-                                 <ComboBox fx:id="cbSelectCategory" maxWidth="1.7976931348623157E308" promptText="Chọn thể loại" styleClass="app-combo" HBox.hgrow="ALWAYS" />
+                                 <ComboBox fx:id="cbSelectCategory" maxWidth="1.7976931348623157E308" promptText="%view.productmodal.select.category" styleClass="app-combo" HBox.hgrow="ALWAYS" />
                                  <Button fx:id="addCategorySubBtn" minHeight="36.0" minWidth="38.0" mnemonicParsing="false" prefHeight="36.0" prefWidth="38.0" styleClass="btn, btn-secondary">
                                     <graphic>
                                        <FontAwesomeIcon glyphName="PLUS" size="1.05em" styleClass="btn-icon" />
@@ -90,19 +90,19 @@
                            </rowConstraints>
                            <children>
                               <VBox spacing="5.0">
-                                 <Label styleClass="form-label" text="Giá nhập" />
-                                 <TextField fx:id="txtImportPrice" editable="false" styleClass="app-input, app-input-readonly" text="0" />
+                                 <Label styleClass="form-label" text="%view.productmodal.purchase.price" />
+                                 <TextField fx:id="txtImportPrice" editable="false" styleClass="app-input, app-input-readonly" text="%view.productmodal.label" />
                               </VBox>
                               <VBox spacing="5.0" GridPane.columnIndex="1">
-                                 <Label styleClass="form-label" text="Giá bán *" />
-                                 <TextField fx:id="txtSellingPrice" styleClass="app-input" text="0" />
+                                 <Label styleClass="form-label" text="%view.productmodal.sale.price" />
+                                 <TextField fx:id="txtSellingPrice" styleClass="app-input" text="%view.productmodal.label" />
                               </VBox>
                               <VBox spacing="5.0" GridPane.rowIndex="1">
-                                 <Label styleClass="form-label" text="Số lượng tồn" />
-                                 <TextField fx:id="txtStockQuantity" editable="false" styleClass="app-input, app-input-readonly" text="0" />
+                                 <Label styleClass="form-label" text="%view.productmodal.quantity" />
+                                 <TextField fx:id="txtStockQuantity" editable="false" styleClass="app-input, app-input-readonly" text="%view.productmodal.label" />
                               </VBox>
                               <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                                 <Label styleClass="form-label" text="Trạng thái" />
+                                 <Label styleClass="form-label" text="%view.productmodal.status" />
                                  <ComboBox fx:id="cbSelectStatus" maxWidth="1.7976931348623157E308" styleClass="app-combo" />
                               </VBox>
                            </children>
@@ -110,8 +110,8 @@
 
                         <VBox spacing="5.0" VBox.vgrow="ALWAYS">
                            <children>
-                              <Label styleClass="form-label" text="Mô tả sản phẩm" />
-                              <TextArea fx:id="txtDescription" prefHeight="115.0" promptText="Nhập mô tả chi tiết..." styleClass="textarea-1" wrapText="true" VBox.vgrow="ALWAYS" />
+                              <Label styleClass="form-label" text="%view.productmodal.description.product" />
+                              <TextArea fx:id="txtDescription" prefHeight="115.0" promptText="%view.productmodal.import.description.details" styleClass="textarea-1" wrapText="true" VBox.vgrow="ALWAYS" />
                            </children>
                         </VBox>
                      </children>
@@ -131,12 +131,12 @@
 
                         <HBox fx:id="functionImg" alignment="CENTER" spacing="8.0">
                            <children>
-                              <Button fx:id="resetImgBtn" minHeight="34.0" minWidth="-Infinity" prefHeight="34.0" styleClass="btn, btn-neutral" text="Đặt lại">
+                              <Button fx:id="resetImgBtn" minHeight="34.0" minWidth="-Infinity" prefHeight="34.0" styleClass="btn, btn-neutral" text="%view.productmodal.label.2">
                                  <graphic>
                                     <FontAwesomeIcon glyphName="UNDO" size="1.0em" styleClass="btn-icon" />
                                  </graphic>
                               </Button>
-                              <Button fx:id="choseImg" minHeight="34.0" minWidth="-Infinity" prefHeight="34.0" styleClass="btn, btn-secondary" text="Chọn ảnh">
+                              <Button fx:id="choseImg" minHeight="34.0" minWidth="-Infinity" prefHeight="34.0" styleClass="btn, btn-secondary" text="%view.productmodal.select.image">
                                  <graphic>
                                     <FontAwesomeIcon glyphName="IMAGE" size="1.0em" styleClass="btn-icon" />
                                  </graphic>
@@ -150,11 +150,11 @@
                            </VBox.margin>
                            <children>
                               <VBox spacing="4.0">
-                                 <Label styleClass="metadata-label" text="Ngày tạo" />
+                                 <Label styleClass="metadata-label" text="%view.productmodal.created.date" />
                                  <TextField fx:id="txtCreatedAt" editable="false" styleClass="metadata-value" />
                               </VBox>
                               <VBox spacing="4.0">
-                                 <Label styleClass="metadata-label" text="Cập nhật lần cuối" />
+                                 <Label styleClass="metadata-label" text="%view.productmodal.update.last" />
                                  <TextField fx:id="txtUpdatedAt" editable="false" styleClass="metadata-value" />
                               </VBox>
                            </children>
@@ -168,7 +168,7 @@
          <bottom>
             <HBox fx:id="functionBtns" alignment="CENTER_RIGHT" spacing="10.0" styleClass="modal-footer">
                <children>
-                  <Button fx:id="saveBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="Lưu sản phẩm">
+                  <Button fx:id="saveBtn" minHeight="36.0" mnemonicParsing="false" prefHeight="36.0" styleClass="btn, btn-primary" text="%view.productmodal.save.product">
                      <graphic>
                         <FontAwesomeIcon glyphName="SAVE" size="1.05em" styleClass="btn-icon" />
                      </graphic>

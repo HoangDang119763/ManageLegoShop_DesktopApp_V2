@@ -40,10 +40,12 @@ class FxmlSmokeTest {
         var failure = new AtomicReference<Throwable>();
         Platform.startup(() -> {
             try {
-                var pagination = new FXMLLoader(getClass().getResource("/GUI/PaginationControl.fxml"));
+                var pagination = new FXMLLoader(getClass().getResource("/GUI/PaginationControl.fxml"),
+                        com.legoshop.util.AppMessages.bundle());
                 assertNotNull(pagination.load());
                 assertTrue(pagination.getController() instanceof PaginationController);
-                assertNotNull(new FXMLLoader(getClass().getResource("/GUI/LoadingOverlay.fxml")).load());
+                assertNotNull(new FXMLLoader(getClass().getResource("/GUI/LoadingOverlay.fxml"),
+                        com.legoshop.util.AppMessages.bundle()).load());
                 assertNotNull(new ManagementToolbar().getAddButton());
                 var category = new javafx.scene.control.ComboBox<String>();
                 category.getItems().add("Tất cả thể loại");

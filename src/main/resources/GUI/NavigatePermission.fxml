@@ -30,11 +30,11 @@
                         <Image url="@../images/icon/logo.png" />
                      </image>
                   </ImageView>
-                  <Label styleClass="app-brand-title" text="Lego Store Management System" />
+                  <Label styleClass="app-brand-title" text="%view.navigatepermission.lego" />
                   <Region HBox.hgrow="ALWAYS" />
                   <HBox alignment="CENTER" spacing="6.0">
                      <children>
-                        <Button fx:id="logoutBtn" minHeight="30.0" mnemonicParsing="false" prefHeight="30.0" styleClass="topbar-back-btn" text="Đăng xuất">
+                        <Button fx:id="logoutBtn" minHeight="30.0" mnemonicParsing="false" prefHeight="30.0" styleClass="topbar-back-btn" text="%view.navigatepermission.logout">
                            <graphic>
                               <FontAwesomeIcon glyphName="SIGN_OUT" size="1.0em" styleClass="topbar-back-icon" />
                            </graphic>
@@ -57,8 +57,8 @@
                <children>
                   <VBox spacing="3.0">
                      <children>
-                        <Label fx:id="lblWelcomeUser" styleClass="launcher-welcome" text="Xin chào!" />
-                        <Label styleClass="launcher-subtitle" text="Chọn phân hệ làm việc bạn muốn truy cập" />
+                        <Label fx:id="lblWelcomeUser" styleClass="launcher-welcome" text="%view.navigatepermission.welcome" />
+                        <Label styleClass="launcher-subtitle" text="%view.navigatepermission.select" />
                      </children>
                   </VBox>
 
@@ -80,9 +80,9 @@
                                     <FontAwesomeIcon glyphName="SHOPPING_CART" size="2.4em" styleClass="launcher-icon" />
                                  </children>
                               </StackPane>
-                              <Label styleClass="launcher-card-title" text="Bán hàng (POS)" />
-                              <Label alignment="CENTER" styleClass="launcher-card-desc" text="Tạo hóa đơn bán lẻ, tính tiền và áp dụng khuyến mãi" textAlignment="CENTER" wrapText="true" />
-                              <Label styleClass="launcher-card-cta" text="Mở phân hệ →" />
+                              <Label styleClass="launcher-card-title" text="%view.navigatepermission.sales" />
+                              <Label alignment="CENTER" styleClass="launcher-card-desc" text="%view.navigatepermission.invoice.money.and" textAlignment="CENTER" wrapText="true" />
+                              <Label styleClass="launcher-card-cta" text="%view.navigatepermission.open" />
                            </children>
                         </VBox>
 
@@ -94,9 +94,9 @@
                                     <FontAwesomeIcon glyphName="CUBES" size="2.3em" styleClass="launcher-icon" />
                                  </children>
                               </StackPane>
-                              <Label styleClass="launcher-card-title" text="Quản trị hệ thống" />
-                              <Label alignment="CENTER" styleClass="launcher-card-desc" text="Quản lý sản phẩm, kho hàng, khách hàng và thống kê" textAlignment="CENTER" wrapText="true" />
-                              <Label styleClass="launcher-card-cta" text="Mở phân hệ →" />
+                              <Label styleClass="launcher-card-title" text="%view.navigatepermission.label.2" />
+                              <Label alignment="CENTER" styleClass="launcher-card-desc" text="%view.navigatepermission.product.warehouse.row.customer" textAlignment="CENTER" wrapText="true" />
+                              <Label styleClass="launcher-card-cta" text="%view.navigatepermission.open" />
                            </children>
                         </VBox>
 
@@ -108,9 +108,9 @@
                                     <FontAwesomeIcon glyphName="USERS" size="2.2em" styleClass="launcher-icon" />
                                  </children>
                               </StackPane>
-                              <Label styleClass="launcher-card-title" text="Quản lý nhân sự" />
-                              <Label alignment="CENTER" styleClass="launcher-card-desc" text="Quản lý hồ sơ nhân viên, vị trí công tác và tài khoản" textAlignment="CENTER" wrapText="true" />
-                              <Label styleClass="launcher-card-cta" text="Mở phân hệ →" />
+                              <Label styleClass="launcher-card-title" text="%view.navigatepermission.label" />
+                              <Label alignment="CENTER" styleClass="launcher-card-desc" text="%view.navigatepermission.number.employee" textAlignment="CENTER" wrapText="true" />
+                              <Label styleClass="launcher-card-cta" text="%view.navigatepermission.open" />
                            </children>
                         </VBox>
                      </children>

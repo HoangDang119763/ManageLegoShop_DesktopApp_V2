@@ -334,12 +334,12 @@ public class EmployeeModalController implements ModalController {
         typeModal = type;
 
         if (typeModal == 0) {
-            modalName.setText("Thêm nhân viên");
-            txtEmployeeId.setText("Hệ thống tự tạo");
+            modalName.setText(AppMessages.text("ui.employeemodal.add.employee"));
+            txtEmployeeId.setText(AppMessages.text("ui.employeemodal.from"));
         } else if (typeModal == 1) {
-            modalName.setText("Sửa nhân viên");
+            modalName.setText(AppMessages.text("ui.employeemodal.edit.employee"));
         } else if (typeModal == 2) {
-            modalName.setText("Xem thông tin nhân viên");
+            modalName.setText(AppMessages.text("ui.employee.view.information.employee"));
             setReadOnly();
         }
     }
@@ -477,7 +477,7 @@ public class EmployeeModalController implements ModalController {
         txtUsername.setText(accountInfo.getUsername() != null ? accountInfo.getUsername() : "");
         lblLastLogin.setText(accountInfo.getLastLogin() != null
                 ? validationUtils.formatDateTimeWithHour(accountInfo.getLastLogin())
-                : "Chưa có lần đăng nhập");
+                : AppMessages.text("ui.employeemodal.no.login"));
 
         // Set role
         if (accountInfo.getRoleId() != null && accountInfo.getRoleId() > 0) {
@@ -580,27 +580,27 @@ public class EmployeeModalController implements ModalController {
     private void handleSavePersonal() {
         // Validation
         if (txtFirstName.getText().trim().isEmpty() || txtLastName.getText().trim().isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.ho-ten-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.full-name.required"), AppMessages.DIALOG_TITLE);
             return;
         }
 
         if (dpDateOfBirth.getValue() == null) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.ngay-sinh-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.birth-date.required"), AppMessages.DIALOG_TITLE);
             return;
         }
 
         if (cbGender.getSelectionModel().getSelectedItem() == null) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.gioi-tinh-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.gender.required"), AppMessages.DIALOG_TITLE);
             return;
         }
 
         if (txtPhone.getText().trim().isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.so-dien-thoai-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.phone.required"), AppMessages.DIALOG_TITLE);
             return;
         }
 
         if (cbStatus.getSelectionModel().getSelectedItem() == null) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.trang-thai-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.status.required"), AppMessages.DIALOG_TITLE);
             return;
         }
 
@@ -616,7 +616,7 @@ public class EmployeeModalController implements ModalController {
                     finalAvatarUrl = avatarUrl.startsWith("images/") ? avatarUrl : null;
                 }
             } catch (IOException ex) {
-                NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.loi-luu-anh") + ex.getMessage(), AppMessages.DIALOG_TITLE);
+                NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.avatar.save.failed") + ex.getMessage(), AppMessages.DIALOG_TITLE);
                 return;
             }
         }
@@ -652,19 +652,19 @@ public class EmployeeModalController implements ModalController {
      */
     private void handleSaveAccount() {
         if (currentEmployeeId <= 0) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.thong-tin-nhan-vien-khong-hop-le"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.employee.invalid"), AppMessages.DIALOG_TITLE);
             return;
         }
 
         RoleDTO selectedRole = cbRole.getSelectionModel().getSelectedItem();
         if (selectedRole == null) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.vai-tro-he-thong-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.role.required"), AppMessages.DIALOG_TITLE);
             return;
         }
 
         StatusDTO selectedStatus = cbAccountStatus.getSelectionModel().getSelectedItem();
         if (selectedStatus == null) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.trang-thai-tai-khoan-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.account-status.required"), AppMessages.DIALOG_TITLE);
             return;
         }
 
@@ -690,13 +690,13 @@ public class EmployeeModalController implements ModalController {
         // Validation
         DepartmentDTO selectedDept = cbDepartment.getSelectionModel().getSelectedItem();
         if (selectedDept == null) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.phong-ban-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.department.required"), AppMessages.DIALOG_TITLE);
             return;
         }
 
         PositionDTO selectedPosition = cbPosition.getSelectionModel().getSelectedItem();
         if (selectedPosition == null) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.vi-tri-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.position.required"), AppMessages.DIALOG_TITLE);
             return;
         }
 
@@ -725,13 +725,13 @@ public class EmployeeModalController implements ModalController {
      */
     private void handleResetPassword() {
         if (currentEmployeeId <= 0) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.thong-tin-nhan-vien-khong-hop-le"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.employee.invalid"), AppMessages.DIALOG_TITLE);
             return;
         }
 
         // Confirm before reset
         boolean confirmed = UiUtils.gI().showConfirmAlert(
-                AppMessages.text("employee-modal-controller.ban-chac-chan-muon-reset-mat-khau-nhan"),
+                AppMessages.text("employee-modal-controller.password.reset.confirmation"),
                 AppMessages.DIALOG_TITLE);
 
         if (!confirmed)
@@ -778,7 +778,7 @@ public class EmployeeModalController implements ModalController {
      * Reset ảnh đại diện về mặc định
      */
     private void handleResetAvatar() {
-        if (!UiUtils.gI().showConfirmAlert(AppMessages.text("employee-modal-controller.ban-co-chac-muon-xoa-anh-dai-dien"), AppMessages.DIALOG_TITLE_CONFIRM)) {
+        if (!UiUtils.gI().showConfirmAlert(AppMessages.text("employee-modal-controller.avatar.delete.confirmation"), AppMessages.DIALOG_TITLE_CONFIRM)) {
             return;
         }
 
@@ -795,7 +795,7 @@ public class EmployeeModalController implements ModalController {
             // Force fill ImageView bằng cách reload properties
             imgAvatar.setPreserveRatio(false);
             avatarUrl = null; // Set null để xóa avatar
-            NotificationUtils.showInfoAlert(AppMessages.text("employee-modal-controller.anh-dai-dien-da-duoc-xoa"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showInfoAlert(AppMessages.text("employee-modal-controller.avatar.delete.success"), AppMessages.DIALOG_TITLE);
         }
     }
 

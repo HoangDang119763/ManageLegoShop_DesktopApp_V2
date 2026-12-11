@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 
 public class SupplierModalController implements ModalController {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(SupplierModalController.class);
     @FXML
     private Label modalName;
     @FXML
@@ -78,7 +79,7 @@ public class SupplierModalController implements ModalController {
             try {
                 handleSave();
             } catch (IOException ex) {
-                ex.printStackTrace();
+                log.error("Operation failed", ex);
             }
         });
         closeBtn.setOnAction(e -> handleClose());
@@ -95,10 +96,10 @@ public class SupplierModalController implements ModalController {
         typeModal = type;
 
         if (typeModal == 0) {
-            modalName.setText("Thêm nhà cung cấp");
+            modalName.setText(AppMessages.text("ui.supforimportmodal.add.supplier"));
             txtSupplierId.setText(String.valueOf(supplierService.nextId()));
         } else if (typeModal == 1) {
-            modalName.setText("Sửa nhà cung cấp");
+            modalName.setText(AppMessages.text("ui.supplier.edit.supplier"));
         }
     }
 
@@ -150,36 +151,36 @@ public class SupplierModalController implements ModalController {
         // 1. Kiểm tra Tên (Sai là đá luôn)
         String name = txtCompanyName.getText().trim();
         if (name.isEmpty()) {
-            showError("Tên nhà cung cấp không được để trống.", txtCompanyName);
+            showError(AppMessages.text("ui.suppliermodal.name.supplier.required"), txtCompanyName);
             return false;
         }
         if (!validator.validateVietnameseText100(name)) {
-            showError("Tên không hợp lệ (tối đa 100 ký tự).", txtCompanyName);
+            showError(AppMessages.text("ui.suppliermodal.name.invalid.maximum.100"), txtCompanyName);
             return false;
         }
 
         // 2. Kiểm tra Số điện thoại (Sai là đá luôn)
         String phone = txtPhone.getText().trim();
         if (phone.isEmpty()) {
-            showError("Số điện thoại không được để trống.", txtPhone);
+            showError(AppMessages.text("ui.employeeinfo.phone.required"), txtPhone);
             return false;
         }
         if (!validator.validateVietnamesePhoneNumber(phone)) {
-            showError("Số điện thoại phải bắt đầu bằng 0 và đủ 10 số.", txtPhone);
+            showError(AppMessages.text("ui.suppliermodal.phone.first.0"), txtPhone);
             return false;
         }
 
         // 3. Kiểm tra Email (Nếu có nhập thì phải đúng, sai là đá)
         String email = txtEmail.getText().trim();
         if (!email.isEmpty() && !validator.validateEmail(email)) {
-            showError("Định dạng Email không hợp lệ.", txtEmail);
+            showError(AppMessages.text("ui.suppliermodal.format.email.invalid"), txtEmail);
             return false;
         }
 
         // 4. Kiểm tra Địa chỉ
         String address = txtAddress.getText().trim();
         if (address.isEmpty()) {
-            showError("Địa chỉ không được để trống.", txtAddress);
+            showError(AppMessages.text("ui.suppliermodal.address.required"), txtAddress);
             return false;
         }
 

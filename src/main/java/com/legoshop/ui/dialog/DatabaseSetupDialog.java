@@ -1,5 +1,7 @@
 package com.legoshop.ui.dialog;
 
+import com.legoshop.util.AppMessages;
+
 import com.legoshop.config.DatabaseConfigStore;
 import com.legoshop.config.DatabaseConfigStore.DbSettings;
 import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon;
@@ -45,7 +47,7 @@ public final class DatabaseSetupDialog {
             stage.initOwner(owner);
             stage.initModality(Modality.WINDOW_MODAL);
         }
-        stage.setTitle("Cấu hình kết nối cơ sở dữ liệu");
+        stage.setTitle(AppMessages.text("ui.databasesetupdialog.configuration.connection.database"));
 
         VBox shell = new VBox(0);
         shell.getStyleClass().addAll("root", "modal-shell");
@@ -62,9 +64,9 @@ public final class DatabaseSetupDialog {
         dbIcon.setFill(Color.web("#0D7377"));
 
         VBox titleBox = new VBox(2);
-        Label titleLabel = new Label("Cấu hình kết nối PostgreSQL");
+        Label titleLabel = new Label(AppMessages.text("ui.databasesetupdialog.configuration.connection.postgresql"));
         titleLabel.getStyleClass().add("modal-title");
-        Label subtitleLabel = new Label("Nhập thông tin máy chủ cơ sở dữ liệu để khởi chạy ứng dụng");
+        Label subtitleLabel = new Label(AppMessages.text("ui.databasesetupdialog.import.information.yes.number"));
         subtitleLabel.getStyleClass().add("page-subtitle");
         titleBox.getChildren().addAll(titleLabel, subtitleLabel);
 
@@ -103,17 +105,17 @@ public final class DatabaseSetupDialog {
         TextField txtUser = createInput(current.username(), "postgres");
         PasswordField txtPass = new PasswordField();
         txtPass.setText(current.password());
-        txtPass.setPromptText("Nhập mật khẩu PostgreSQL...");
+        txtPass.setPromptText(AppMessages.text("ui.databasesetupdialog.import.password.postgresql"));
         txtPass.getStyleClass().add("app-input");
         txtPass.setMaxWidth(Double.MAX_VALUE);
 
-        grid.add(labeled("Máy chủ (Host)", txtHost), 0, 0);
-        grid.add(labeled("Cổng (Port)", txtPort), 1, 0);
-        grid.add(labeled("Tên Database", txtDb), 0, 1, 2, 1);
-        grid.add(labeled("Tài khoản (Username)", txtUser), 0, 2);
-        grid.add(labeled("Mật khẩu (Password)", txtPass), 1, 2);
+        grid.add(labeled(AppMessages.text("ui.databasesetupdialog.host"), txtHost), 0, 0);
+        grid.add(labeled(AppMessages.text("ui.databasesetupdialog.port"), txtPort), 1, 0);
+        grid.add(labeled(AppMessages.text("ui.databasesetupdialog.name.database"), txtDb), 0, 1, 2, 1);
+        grid.add(labeled(AppMessages.text("ui.databasesetupdialog.account.username"), txtUser), 0, 2);
+        grid.add(labeled(AppMessages.text("ui.databasesetupdialog.password.password"), txtPass), 1, 2);
 
-        CheckBox chkAutoCreate = new CheckBox("Tự động tạo database, bảng & dữ liệu mẫu nếu chưa có");
+        CheckBox chkAutoCreate = new CheckBox(AppMessages.text("ui.databasesetupdialog.from.row.database.data.template"));
         chkAutoCreate.setSelected(true);
         chkAutoCreate.setWrapText(true);
         chkAutoCreate.setStyle("-fx-font-size: 12.5px; -fx-text-fill: #334155;");
@@ -132,12 +134,12 @@ public final class DatabaseSetupDialog {
         footer.getStyleClass().add("modal-footer");
         footer.setAlignment(Pos.CENTER_RIGHT);
 
-        Button btnTest = new Button("Kiểm tra kết nối");
+        Button btnTest = new Button(AppMessages.text("ui.databasesetupdialog.check.connection"));
         btnTest.setMnemonicParsing(false);
         btnTest.getStyleClass().addAll("btn", "btn-neutral");
         btnTest.setMinHeight(36);
 
-        Button btnSave = new Button("Lưu & Khởi động");
+        Button btnSave = new Button(AppMessages.text("ui.databasesetupdialog.save.start"));
         btnSave.setMnemonicParsing(false);
         btnSave.getStyleClass().addAll("btn", "btn-primary");
         btnSave.setMinHeight(36);
@@ -159,21 +161,21 @@ public final class DatabaseSetupDialog {
             DbSettings s = new DbSettings(txtHost.getText(), txtPort.getText(),
                     txtDb.getText(), txtUser.getText(), txtPass.getText());
             if (!s.isComplete()) {
-                showStatus(statusLabel, "Vui lòng điền đầy đủ thông tin kết nối.", false);
+                showStatus(statusLabel, AppMessages.text("ui.databasesetupdialog.please.information"), false);
                 return;
             }
             disableButtons.run();
-            showStatus(statusLabel, "Đang kiểm tra kết nối...", true);
+            showStatus(statusLabel, AppMessages.text("ui.databasesetupdialog.in.progress.check.connection"), true);
             new Thread(() -> {
                 try {
                     DatabaseConfigStore.testConnection(s);
                     Platform.runLater(() -> {
-                        showStatus(statusLabel, "Kết nối thành công tới " + s.database() + "!", true);
+                        showStatus(statusLabel, AppMessages.text("ui.databasesetupdialog.connection.success") + s.database() + "!", true);
                         enableButtons.run();
                     });
                 } catch (Exception ex) {
                     Platform.runLater(() -> {
-                        showStatus(statusLabel, "Không kết nối được: " + ex.getMessage(), false);
+                        showStatus(statusLabel, AppMessages.text("ui.databasesetupdialog.no.connection") + ex.getMessage(), false);
                         enableButtons.run();
                     });
                 }
@@ -184,14 +186,14 @@ public final class DatabaseSetupDialog {
             DbSettings s = new DbSettings(txtHost.getText(), txtPort.getText(),
                     txtDb.getText(), txtUser.getText(), txtPass.getText());
             if (!s.isComplete()) {
-                showStatus(statusLabel, "Vui lòng điền đầy đủ thông tin kết nối.", false);
+                showStatus(statusLabel, AppMessages.text("ui.databasesetupdialog.please.information"), false);
                 return;
             }
             disableButtons.run();
             boolean autoCreate = chkAutoCreate.isSelected();
             showStatus(statusLabel, autoCreate
-                    ? "Đang kiểm tra / khởi tạo database & lưu cấu hình..."
-                    : "Đang kiểm tra kết nối & lưu cấu hình...", true);
+                    ? AppMessages.text("ui.databasesetupdialog.in.progress.check.initialize.database.save")
+                    : AppMessages.text("ui.databasesetupdialog.in.progress.check.connection.save.configuration"), true);
 
             new Thread(() -> {
                 try {
@@ -207,7 +209,7 @@ public final class DatabaseSetupDialog {
                     });
                 } catch (Exception ex) {
                     Platform.runLater(() -> {
-                        showStatus(statusLabel, "Lỗi: " + ex.getMessage(), false);
+                        showStatus(statusLabel, AppMessages.text("ui.databasesetupdialog.error") + ex.getMessage(), false);
                         enableButtons.run();
                     });
                 }

@@ -92,6 +92,15 @@ public class ImportRepository extends BaseRepository<ImportDTO, Integer> {
 
     public PagedResponse<ImportDisplayDTO> filterImportsPagedForManage(
             int searchId, int statusId, int employeeId, int supplierId, int pageIndex, int pageSize) {
+        return filterImportsPagedForManage(searchId, statusId, employeeId, supplierId,
+                null, null, null, null, pageIndex, pageSize);
+    }
+
+    public PagedResponse<ImportDisplayDTO> filterImportsPagedForManage(
+            int searchId, int statusId, int employeeId, int supplierId,
+            java.time.LocalDate fromDate, java.time.LocalDate toDate,
+            java.math.BigDecimal minTotal, java.math.BigDecimal maxTotal,
+            int pageIndex, int pageSize) {
         List<ImportDisplayDTO> items = new ArrayList<>();
         int totalItems = 0;
         int offset = pageIndex * pageSize;
@@ -103,16 +112,52 @@ public class ImportRepository extends BaseRepository<ImportDTO, Integer> {
         try (Connection conn = connectionFactory.newConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setInt(1, searchId);
-            ps.setInt(2, searchId);
-            ps.setInt(3, statusId);
-            ps.setInt(4, statusId);
-            ps.setInt(5, employeeId);
-            ps.setInt(6, employeeId);
-            ps.setInt(7, supplierId);
-            ps.setInt(8, supplierId);
-            ps.setInt(9, pageSize);
-            ps.setInt(10, offset);
+            int idx = 1;
+            ps.setInt(idx++, searchId);
+            ps.setInt(idx++, searchId);
+            ps.setInt(idx++, statusId);
+            ps.setInt(idx++, statusId);
+            ps.setInt(idx++, employeeId);
+            ps.setInt(idx++, employeeId);
+            ps.setInt(idx++, supplierId);
+            ps.setInt(idx++, supplierId);
+
+            if (fromDate != null) {
+                Timestamp ts = Timestamp.valueOf(fromDate.atStartOfDay());
+                ps.setTimestamp(idx++, ts);
+                ps.setTimestamp(idx++, ts);
+            } else {
+                ps.setNull(idx++, Types.TIMESTAMP);
+                ps.setNull(idx++, Types.TIMESTAMP);
+            }
+
+            if (toDate != null) {
+                Timestamp ts = Timestamp.valueOf(toDate.plusDays(1).atStartOfDay());
+                ps.setTimestamp(idx++, ts);
+                ps.setTimestamp(idx++, ts);
+            } else {
+                ps.setNull(idx++, Types.TIMESTAMP);
+                ps.setNull(idx++, Types.TIMESTAMP);
+            }
+
+            if (minTotal != null) {
+                ps.setBigDecimal(idx++, minTotal);
+                ps.setBigDecimal(idx++, minTotal);
+            } else {
+                ps.setNull(idx++, Types.DECIMAL);
+                ps.setNull(idx++, Types.DECIMAL);
+            }
+
+            if (maxTotal != null) {
+                ps.setBigDecimal(idx++, maxTotal);
+                ps.setBigDecimal(idx++, maxTotal);
+            } else {
+                ps.setNull(idx++, Types.DECIMAL);
+                ps.setNull(idx++, Types.DECIMAL);
+            }
+
+            ps.setInt(idx++, pageSize);
+            ps.setInt(idx++, offset);
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {

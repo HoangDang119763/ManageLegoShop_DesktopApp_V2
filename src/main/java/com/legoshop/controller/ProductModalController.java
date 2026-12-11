@@ -152,7 +152,7 @@ public class ProductModalController implements ModalController {
         }
         typeModal = type;
         if (typeModal == 0) {
-            modalName.setText("Thêm sản phẩm");
+            modalName.setText(AppMessages.text("ui.product.add.product"));
             txtProductId.clear();
             UiUtils.gI().setReadOnlyItem(txtSellingPrice);
             UiUtils.gI().setVisibleItem(metaData);
@@ -161,10 +161,10 @@ public class ProductModalController implements ModalController {
             cbSelectStatus.getSelectionModel().selectFirst();
             cbSelectCategory.getSelectionModel().selectFirst();
         } else if (typeModal == 1) {
-            modalName.setText("Sửa sản phẩm");
+            modalName.setText(AppMessages.text("ui.product.edit.product"));
 
         } else if (typeModal == 2) {
-            modalName.setText("Xem chi tiết sản phẩm");
+            modalName.setText(AppMessages.text("ui.product.view.details.product"));
         }
     }
 
@@ -322,7 +322,7 @@ public class ProductModalController implements ModalController {
         CategoryModalController modalController = UiUtils.gI().openStageWithController(
                 "/GUI/CategoryModal.fxml",
                 controller -> controller.setTypeModal(0),
-                "Thêm thể loại");
+                AppMessages.text("ui.category.add.category"));
         if (modalController != null && modalController.isSaved()) {
             // 1. Lưu lại Category hiện đang được chọn (tránh bị reset sau khi load lại)
             CategoryDTO currentSelection = cbSelectCategory.getValue();
@@ -357,12 +357,12 @@ public class ProductModalController implements ModalController {
 
         // Check product name
         if (name.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("product-modal-controller.ten-san-pham-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("product-modal-controller.name.required"), AppMessages.DIALOG_TITLE);
             focus(txtProductName);
             isValid = false;
         } else if (!validator.validateVietnameseText255(name)) {
             NotificationUtils.showErrorAlert(
-                    AppMessages.text("product-modal-controller.ten-san-pham-khong-hop-le-toi-da"),
+                    AppMessages.text("product-modal-controller.name.invalid"),
                     AppMessages.DIALOG_TITLE);
             focus(txtProductName);
             isValid = false;
@@ -371,7 +371,7 @@ public class ProductModalController implements ModalController {
         // Check description
         if (isValid && !description.isEmpty() && !validator.validateVietnameseText65k4(description)) {
             NotificationUtils.showErrorAlert(
-                    AppMessages.text("product-modal-controller.mo-ta-khong-hop-le-toi-da-65"),
+                    AppMessages.text("product-modal-controller.description.invalid"),
                     AppMessages.DIALOG_TITLE);
             focus(txtDescription);
             isValid = false;
@@ -380,7 +380,7 @@ public class ProductModalController implements ModalController {
         // Check selling price
         String sellingPrice = txtSellingPrice.getText().trim();
         if (isValid && sellingPrice.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("product-modal-controller.gia-ban-khong-duoc-de-trong"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("product-modal-controller.sale-price.required"), AppMessages.DIALOG_TITLE);
             focus(txtSellingPrice);
             isValid = false;
         } else if (isValid) {
@@ -388,13 +388,13 @@ public class ProductModalController implements ModalController {
                 BigDecimal sellingPriceValue = new BigDecimal(sellingPrice);
                 if (!validator.validateBigDecimal(sellingPriceValue, 10, 2, false)) {
                     NotificationUtils.showErrorAlert(
-                            AppMessages.text("product-modal-controller.gia-ban-khong-hop-le-toi-da-10"),
+                            AppMessages.text("product-modal-controller.sale-price.invalid"),
                             AppMessages.DIALOG_TITLE);
                     focus(txtSellingPrice);
                     isValid = false;
                 }
             } catch (NumberFormatException e) {
-                NotificationUtils.showErrorAlert(AppMessages.text("product-modal-controller.gia-ban-phai-la-so"), AppMessages.DIALOG_TITLE);
+                NotificationUtils.showErrorAlert(AppMessages.text("product-modal-controller.sale-price.numeric-required"), AppMessages.DIALOG_TITLE);
                 focus(txtSellingPrice);
                 isValid = false;
             }

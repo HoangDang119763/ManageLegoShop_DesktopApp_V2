@@ -52,9 +52,9 @@ public class TemplateGeneratorService {
 
             // Headers: FirstName, LastName, Phone, Email, DateOfBirth, Gender, ...
             String[] headers = { "Họ đệm", "Tên", "SĐT", "Email", "Ngày sinh",
-                    "Giới tính", "Mã phòng ban", "Mã vị trí", "Mã BHYT", "Mã BHXH",
-                    "Mã BH thất nghiệp", "Hỗ trợ ăn uống", "Hỗ trợ đi lại",
-                    "Hỗ trợ chỗ ở", "Số người phụ thuộc", "Tài khoản", "Mã vai trò" };
+                    AppMessages.text("ui.excel.gender"), AppMessages.text("ui.templategenerator.code.department"), AppMessages.text("ui.templategenerator.code.4"), AppMessages.text("ui.templategenerator.code.3"), AppMessages.text("ui.templategenerator.code.2"),
+                    AppMessages.text("ui.templategenerator.code"), AppMessages.text("ui.templategenerator.message.2"), AppMessages.text("ui.templategenerator.message.3"),
+                    AppMessages.text("ui.templategenerator.for"), AppMessages.text("ui.templategenerator.number"), AppMessages.text("ui.templategenerator.account"), AppMessages.text("ui.role.code.role") };
 
             // Create header row with style
             Row headerRow = sheet.createRow(0);
@@ -71,9 +71,9 @@ public class TemplateGeneratorService {
 
             // Sample data rows
             String[][] sampleData = {
-                    { "Văn", "An", "0987123456", "van.an@gmail.com", "01/01/1995",
+                    { AppMessages.text("ui.templategenerator.message.5"), "An", "0987123456", "van.an@gmail.com", "01/01/1995",
                             "Nam", "1", "1", "BH123456", "BHXH123456", "BN123456", "Y", "Y", "N", "2", "vanan", "2" },
-                    { "Thị", "Bình", "0912345678", "bi.binh@gmail.com", "15/05/1996",
+                    { AppMessages.text("ui.templategenerator.message.4"), AppMessages.text("ui.templategenerator.message"), "0912345678", "bi.binh@gmail.com", "15/05/1996",
                             "Nữ", "2", "2", "0", "0", "0", "N", "Y", "Y", "0", "thibinh", "2" }
             };
 
@@ -123,11 +123,11 @@ public class TemplateGeneratorService {
             }
             workbook.close();
             return new BUSResult(BUSOperationResult.SUCCESS,
-                    AppMessages.text("template-generator-service.file-mau-nhan-vien-da-duoc-tao") + fileName);
+                    AppMessages.text("template-generator-service.employee-template.create.success") + fileName);
 
         } catch (IOException e) {
             System.err.println("Lỗi tạo template nhân viên: " + e.getMessage());
-            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("template-generator-service.loi-tao-file-mau") + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("template-generator-service.template.create.failed") + e.getMessage());
         }
     }
 
@@ -273,11 +273,11 @@ public class TemplateGeneratorService {
             }
             workbook.close();
             return new BUSResult(BUSOperationResult.SUCCESS,
-                    AppMessages.text("template-generator-service.file-mau-nhap-hang-da-duoc-tao") + fileName);
+                    AppMessages.text("template-generator-service.purchase-template.create.success") + fileName);
 
         } catch (IOException e) {
             System.err.println("Lỗi tạo template nhập hàng: " + e.getMessage());
-            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("template-generator-service.loi-tao-file-mau") + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("template-generator-service.template.create.failed") + e.getMessage());
         }
     }
 }

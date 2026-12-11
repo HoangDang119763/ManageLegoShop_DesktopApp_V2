@@ -15,6 +15,9 @@ spring:
       max-lifetime: 1800000
       data-source-properties:
         escapeSyntaxCallMode: callIfNoReturn
+logging:
+  level:
+    com.legoshop: ${APP_LOG_LEVEL:INFO}
 app:
   excel:
     import-batch-size: ${IMPORT_BATCH_SIZE:250}

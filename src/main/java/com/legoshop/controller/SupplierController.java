@@ -65,6 +65,12 @@ public class SupplierController implements ScreenController {
     @FXML
     private ComboBox<StatusDTO> cbStatusFilter;
     @FXML
+    private TextField txtAddressFilter;
+    @FXML
+    private ComboBox<String> cbImportHistoryFilter;
+    @FXML
+    private ComboBox<String> cbEmailFilter;
+    @FXML
     private PaginationController paginationController;
     @FXML
     private AnchorPane mainContent;
@@ -98,7 +104,11 @@ public class SupplierController implements ScreenController {
         loadComboBox();
         loadTable();
         pagedTable = new PagedTableSupport<>(tblSupplier, paginationController, loadingOverlay,
-                PAGE_SIZE, PermissionKey.SUPPLIER_LIST_VIEW, supplierService::filterSuppliersPagedForManageDisplay);
+                PAGE_SIZE, PermissionKey.SUPPLIER_LIST_VIEW,
+                (kw, statusId, page, size) -> supplierService.filterSuppliersPagedForManageDisplay(
+                        kw, statusId,
+                        txtAddressFilter != null ? txtAddressFilter.getText().trim() : "",
+                        resolveImportHistoryFilter(), resolveEmailFilter(), page, size));
         pagedTable.bindFilters(txtSearch, cbStatusFilter);
         setupListeners();
         applyFilters();
@@ -109,10 +119,19 @@ public class SupplierController implements ScreenController {
     // =====================
     private void loadComboBox() {
         ArrayList<StatusDTO> statusList = statusService.getAllByType(StatusType.SUPPLIER);
-        StatusDTO allStatus = new StatusDTO(-1, "Tất cả trạng thái");
+        StatusDTO allStatus = new StatusDTO(-1, AppMessages.text("ui.category.all.status"));
         cbStatusFilter.getItems().add(allStatus);
         cbStatusFilter.getItems().addAll(statusList);
         cbStatusFilter.getSelectionModel().selectFirst();
+
+        if (cbImportHistoryFilter != null) {
+            cbImportHistoryFilter.getItems().setAll(AppMessages.text("ui.category.all"), AppMessages.text("ui.supplier.completed.purchase"), AppMessages.text("ui.supplier.no.purchase.order"));
+            cbImportHistoryFilter.getSelectionModel().selectFirst();
+        }
+        if (cbEmailFilter != null) {
+            cbEmailFilter.getItems().setAll(AppMessages.text("ui.category.all"), AppMessages.text("ui.supplier.yes.email"), AppMessages.text("ui.supplier.no.email"));
+            cbEmailFilter.getSelectionModel().selectFirst();
+        }
     }
 
     @Override
@@ -141,6 +160,16 @@ public class SupplierController implements ScreenController {
 
     @Override
     public void setupListeners() {
+        if (txtAddressFilter != null) {
+            UiUtils.gI().applySearchDebounce(txtAddressFilter, 500, this::applyFilters);
+        }
+        if (cbImportHistoryFilter != null) {
+            cbImportHistoryFilter.setOnAction(e -> applyFilters());
+        }
+        if (cbEmailFilter != null) {
+            cbEmailFilter.setOnAction(e -> applyFilters());
+        }
+
         refreshBtn.setOnAction(event -> {
             resetFilters();
             Stage currentStage = (Stage) refreshBtn.getScene().getWindow();
@@ -159,7 +188,7 @@ public class SupplierController implements ScreenController {
     private void handleAdd() {
         SupplierModalController modalController = new ModalBuilder<SupplierModalController>(
                 "/GUI/SupplierModal.fxml", SupplierModalController.class)
-                .setTitle("Thêm nhà cung cấp")
+                .setTitle(AppMessages.text("ui.supforimportmodal.add.supplier"))
                 .modeAdd()
                 .open();
 
@@ -179,7 +208,7 @@ public class SupplierController implements ScreenController {
 
         SupplierModalController modalController = new ModalBuilder<SupplierModalController>(
                 "/GUI/SupplierModal.fxml", SupplierModalController.class)
-                .setTitle("Sửa nhà cung cấp")
+                .setTitle(AppMessages.text("ui.supplier.edit.supplier"))
                 .modeEdit()
                 .configure(c -> c.setSupplier(supplier.getId()))
                 .open();
@@ -199,7 +228,7 @@ public class SupplierController implements ScreenController {
 
     private void handleDownloadTemplate() {
         Stage stage = (Stage) btnDownloadTemplate.getScene().getWindow();
-        java.io.File target = FileDialogUtils.chooseSaveExcel(stage, "Lưu mẫu nhập nhà cung cấp", "MauNhapNhaCungCap.xlsx");
+        java.io.File target = FileDialogUtils.chooseSaveExcel(stage, AppMessages.text("ui.supplier.save.template.import.supplier"), "MauNhapNhaCungCap.xlsx");
         if (target == null) return;
         TaskUtil.executeSecure(loadingOverlay, PermissionKey.SUPPLIER_INSERT,
                 () -> SupplierWorkbook.writeTemplate(target),
@@ -211,7 +240,7 @@ public class SupplierController implements ScreenController {
 
     private void handleImportExcel() {
         Stage stage = (Stage) btnImportExcel.getScene().getWindow();
-        java.io.File file = FileDialogUtils.chooseOpenExcel(stage, "Chọn file Excel nhập nhà cung cấp");
+        java.io.File file = FileDialogUtils.chooseOpenExcel(stage, AppMessages.text("ui.supplier.select.excel.import.supplier"));
         if (file == null) return;
         TaskUtil.executeSecure(loadingOverlay, PermissionKey.SUPPLIER_INSERT,
                 () -> SupplierWorkbook.importFile(file),
@@ -227,7 +256,7 @@ public class SupplierController implements ScreenController {
 
     private void handleExportExcel() {
         Stage stage = (Stage) btnExportExcel.getScene().getWindow();
-        java.io.File target = FileDialogUtils.chooseSaveExcel(stage, "Lưu danh sách nhà cung cấp", "DanhSachNhaCungCap.xlsx");
+        java.io.File target = FileDialogUtils.chooseSaveExcel(stage, AppMessages.text("ui.supplier.save.list.supplier"), "DanhSachNhaCungCap.xlsx");
         if (target == null) return;
         TaskUtil.executeSecure(loadingOverlay, PermissionKey.SUPPLIER_LIST_VIEW,
                 () -> SupplierWorkbook.export(target),
@@ -248,7 +277,39 @@ public class SupplierController implements ScreenController {
 
     @Override
     public void resetFilters() {
-        pagedTable.resetFilters(() -> {});
+        pagedTable.resetFilters(() -> {
+            if (txtAddressFilter != null) {
+                txtAddressFilter.clear();
+            }
+            if (cbImportHistoryFilter != null) {
+                cbImportHistoryFilter.getSelectionModel().selectFirst();
+            }
+            if (cbEmailFilter != null) {
+                cbEmailFilter.getSelectionModel().selectFirst();
+            }
+        });
+    }
+
+    private int resolveImportHistoryFilter() {
+        if (cbImportHistoryFilter == null || cbImportHistoryFilter.getValue() == null) {
+            return 0;
+        }
+        return switch (cbImportHistoryFilter.getValue()) {
+            case String label when AppMessages.text("ui.supplier.completed.purchase").equals(label) -> 1;
+            case String label when AppMessages.text("ui.supplier.no.purchase.order").equals(label) -> 2;
+            default -> 0;
+        };
+    }
+
+    private int resolveEmailFilter() {
+        if (cbEmailFilter == null || cbEmailFilter.getValue() == null) {
+            return 0;
+        }
+        return switch (cbEmailFilter.getValue()) {
+            case String label when AppMessages.text("ui.supplier.yes.email").equals(label) -> 1;
+            case String label when AppMessages.text("ui.supplier.no.email").equals(label) -> 2;
+            default -> 0;
+        };
     }
 
     @Override

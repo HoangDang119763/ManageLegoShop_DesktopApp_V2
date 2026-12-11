@@ -33,7 +33,7 @@
 
                 <TabPane fx:id="tabPaneInfo" styleClass="app-tab-pane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
                     <tabs>
-                        <Tab fx:id="tabPersonalInfo" text="Hồ sơ nhân viên">
+                        <Tab fx:id="tabPersonalInfo" text="%view.employeeinfoui.number.employee">
                             <content>
                                 <VBox fx:id="vboxPersonalInfo" spacing="16.0" styleClass="app-card">
                                     <padding>
@@ -43,17 +43,17 @@
                                         <HBox alignment="CENTER_LEFT" spacing="10.0">
                                             <children>
                                                 <FontAwesomeIcon fill="#0D7377" glyphName="USER" size="1.3em" />
-                                                <Label styleClass="section-title" text="Thông tin công tác" />
+                                                <Label styleClass="section-title" text="%view.employeeinfoui.information" />
                                                 <Region HBox.hgrow="ALWAYS" />
                                                 <HBox alignment="CENTER_RIGHT" spacing="16.0">
                                                     <children>
                                                         <HBox alignment="CENTER_LEFT" spacing="5.0">
-                                                            <Label styleClass="metadata-label" text="Ngày tạo:" />
-                                                            <Label fx:id="lblCreatedAt" styleClass="page-subtitle" text="--/--/----" />
+                                                            <Label styleClass="metadata-label" text="%view.employeeinfoui.created.date" />
+                                                            <Label fx:id="lblCreatedAt" styleClass="page-subtitle" text="%view.employeeinfoui.symbol" />
                                                         </HBox>
                                                         <HBox alignment="CENTER_LEFT" spacing="5.0">
-                                                            <Label styleClass="metadata-label" text="Cập nhật:" />
-                                                            <Label fx:id="lblUpdatedAt" styleClass="page-subtitle" text="--/--/----" />
+                                                            <Label styleClass="metadata-label" text="%view.employeeinfoui.update" />
+                                                            <Label fx:id="lblUpdatedAt" styleClass="page-subtitle" text="%view.employeeinfoui.symbol" />
                                                         </HBox>
                                                     </children>
                                                 </HBox>
@@ -75,7 +75,7 @@
                                                                 </ImageView>
                                                             </children>
                                                         </StackPane>
-                                                        <Label styleClass="metadata-label" text="Ảnh đại diện" />
+                                                        <Label styleClass="metadata-label" text="%view.employeeinfoui.image" />
                                                     </children>
                                                 </VBox>
 
@@ -91,28 +91,28 @@
                                                     </rowConstraints>
                                                     <children>
                                                         <VBox spacing="4.0">
-                                                            <Label styleClass="form-label" text="Mã nhân viên" />
+                                                            <Label styleClass="form-label" text="%view.employeeinfoui.code.employee" />
                                                             <TextField fx:id="lblEmployeeId" editable="false" styleClass="app-input, app-input-readonly" />
                                                         </VBox>
                                                         <VBox spacing="4.0" GridPane.columnIndex="1">
-                                                            <Label styleClass="form-label" text="Phòng ban" />
+                                                            <Label styleClass="form-label" text="%view.employeeinfoui.department" />
                                                             <TextField fx:id="lblDepartmentName" editable="false" styleClass="app-input, app-input-readonly" />
                                                         </VBox>
                                                         <VBox spacing="4.0" GridPane.columnIndex="2">
-                                                            <Label styleClass="form-label" text="Vị trí" />
+                                                            <Label styleClass="form-label" text="%view.employeeinfoui.label" />
                                                             <TextField fx:id="lblPositionName" editable="false" styleClass="app-input, app-input-readonly" />
                                                         </VBox>
 
                                                         <VBox spacing="4.0" GridPane.rowIndex="1">
-                                                            <Label styleClass="form-label" text="Giới tính" />
+                                                            <Label styleClass="form-label" text="%view.employeeinfoui.gender" />
                                                             <TextField fx:id="lblGender" editable="false" styleClass="app-input, app-input-readonly" />
                                                         </VBox>
                                                         <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                                                            <Label styleClass="form-label" text="Vai trò hệ thống" />
+                                                            <Label styleClass="form-label" text="%view.employeeinfoui.role" />
                                                             <TextField fx:id="lblRoleName" editable="false" styleClass="app-input, app-input-readonly" />
                                                         </VBox>
                                                         <VBox spacing="4.0" GridPane.columnIndex="2" GridPane.rowIndex="1">
-                                                            <Label styleClass="form-label" text="Trạng thái" />
+                                                            <Label styleClass="form-label" text="%view.employeeinfoui.status" />
                                                             <TextField fx:id="lblStatus" editable="false" styleClass="app-input, app-input-readonly" />
                                                         </VBox>
                                                     </children>
@@ -126,7 +126,7 @@
                                             </VBox.margin>
                                             <children>
                                                 <FontAwesomeIcon fill="#0D7377" glyphName="PENCIL_SQUARE_ALT" size="1.3em" />
-                                                <Label styleClass="section-title" text="Thông tin liên hệ &amp; cá nhân" />
+                                                <Label styleClass="section-title" text="%view.employeeinfoui.information.2" />
                                             </children>
                                         </HBox>
 
@@ -144,33 +144,33 @@
                                             </rowConstraints>
                                             <children>
                                                 <VBox spacing="4.0">
-                                                    <Label styleClass="form-label" text="Họ đệm *" />
+                                                    <Label styleClass="form-label" text="%view.employeeinfoui.middle.name" />
                                                     <TextField fx:id="lblFirstName" styleClass="app-input" />
                                                 </VBox>
 
                                                 <VBox spacing="4.0" GridPane.columnIndex="1">
-                                                    <Label styleClass="form-label" text="Tên *" />
+                                                    <Label styleClass="form-label" text="%view.employeeinfoui.name" />
                                                     <TextField fx:id="lblLastName" styleClass="app-input" />
                                                 </VBox>
 
                                                 <VBox spacing="4.0" GridPane.columnIndex="2">
-                                                    <Label styleClass="form-label" text="Số điện thoại *" />
+                                                    <Label styleClass="form-label" text="%view.employeeinfoui.phone" />
                                                     <TextField fx:id="lblPhone" styleClass="app-input" />
                                                 </VBox>
 
                                                 <VBox spacing="4.0" GridPane.rowIndex="1">
-                                                    <Label styleClass="form-label" text="Email liên hệ *" />
+                                                    <Label styleClass="form-label" text="%view.employeeinfoui.email" />
                                                     <TextField fx:id="lblEmail" styleClass="app-input" />
                                                 </VBox>
 
                                                 <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                                                    <Label styleClass="form-label" text="Ngày sinh *" />
+                                                    <Label styleClass="form-label" text="%view.employeeinfoui.birth.date" />
                                                     <DatePicker fx:id="dpDateOfBirth" maxWidth="1.7976931348623157E308" styleClass="app-date-picker" />
                                                 </VBox>
 
                                                 <VBox alignment="BOTTOM_RIGHT" GridPane.columnIndex="2" GridPane.rowIndex="1">
                                                     <children>
-                                                        <Button fx:id="btnUpdateInfo" maxWidth="1.7976931348623157E308" minHeight="36.0" prefHeight="36.0" styleClass="btn, btn-primary" text="Cập nhật hồ sơ">
+                                                        <Button fx:id="btnUpdateInfo" maxWidth="1.7976931348623157E308" minHeight="36.0" prefHeight="36.0" styleClass="btn, btn-primary" text="%view.employeeinfoui.update.number">
                                                             <graphic>
                                                                 <FontAwesomeIcon glyphName="SAVE" size="1.05em" styleClass="btn-icon" />
                                                             </graphic>
@@ -184,7 +184,7 @@
                             </content>
                         </Tab>
 
-                        <Tab fx:id="tabAccountSecurity" text="Bảo mật tài khoản">
+                        <Tab fx:id="tabAccountSecurity" text="%view.employeeinfoui.account">
                             <content>
                                 <VBox alignment="TOP_CENTER" spacing="16.0" styleClass="app-card">
                                     <padding>
@@ -194,12 +194,12 @@
                                         <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" spacing="10.0">
                                             <children>
                                                 <FontAwesomeIcon fill="#0D7377" glyphName="SHIELD" size="1.3em" />
-                                                <Label styleClass="section-title" text="Đổi mật khẩu tài khoản" />
+                                                <Label styleClass="section-title" text="%view.employeeinfoui.password.account" />
                                                 <Region HBox.hgrow="ALWAYS" />
                                                 <HBox alignment="CENTER_RIGHT" spacing="6.0">
                                                     <children>
-                                                        <Label styleClass="metadata-label" text="Đăng nhập cuối:" />
-                                                        <Label fx:id="lblLastLogin" styleClass="page-subtitle" text="--/--/---- --:--:--" />
+                                                        <Label styleClass="metadata-label" text="%view.employeeinfoui.login.last" />
+                                                        <Label fx:id="lblLastLogin" styleClass="page-subtitle" text="%view.employeeinfoui.symbol.2" />
                                                     </children>
                                                 </HBox>
                                             </children>
@@ -213,20 +213,20 @@
                                             </VBox.margin>
                                             <children>
                                                 <VBox spacing="4.0">
-                                                    <Label styleClass="form-label" text="Tên tài khoản" />
+                                                    <Label styleClass="form-label" text="%view.employeeinfoui.name.account" />
                                                     <TextField fx:id="lblUsername" editable="false" styleClass="app-input, app-input-readonly" />
                                                 </VBox>
                                                 <VBox spacing="4.0">
-                                                    <Label styleClass="form-label" text="Mật khẩu hiện tại *" />
-                                                    <PasswordField fx:id="txtOldPassword" promptText="Nhập mật khẩu hiện tại" styleClass="app-input" />
+                                                    <Label styleClass="form-label" text="%view.employeeinfoui.password.load" />
+                                                    <PasswordField fx:id="txtOldPassword" promptText="%view.employeeinfoui.import.password.load" styleClass="app-input" />
                                                 </VBox>
                                                 <VBox spacing="4.0">
-                                                    <Label styleClass="form-label" text="Mật khẩu mới *" />
-                                                    <PasswordField fx:id="txtNewPassword" promptText="Nhập mật khẩu mới" styleClass="app-input" />
+                                                    <Label styleClass="form-label" text="%view.employeeinfoui.password.new" />
+                                                    <PasswordField fx:id="txtNewPassword" promptText="%view.employeeinfoui.import.password.new.2" styleClass="app-input" />
                                                 </VBox>
                                                 <VBox spacing="4.0">
-                                                    <Label styleClass="form-label" text="Xác nhận mật khẩu mới *" />
-                                                    <PasswordField fx:id="txtConfirmPassword" promptText="Nhập lại mật khẩu mới" styleClass="app-input" />
+                                                    <Label styleClass="form-label" text="%view.employeeinfoui.confirm.password.new" />
+                                                    <PasswordField fx:id="txtConfirmPassword" promptText="%view.employeeinfoui.import.password.new" styleClass="app-input" />
                                                 </VBox>
 
                                                 <HBox alignment="CENTER_RIGHT" spacing="10.0">
@@ -234,12 +234,12 @@
                                                         <Insets top="8.0" />
                                                     </VBox.margin>
                                                     <children>
-                                                        <Button fx:id="btnClear" minHeight="36.0" prefHeight="36.0" prefWidth="120.0" styleClass="btn, btn-neutral" text="Làm mới">
+                                                        <Button fx:id="btnClear" minHeight="36.0" prefHeight="36.0" prefWidth="120.0" styleClass="btn, btn-neutral" text="%view.employeeinfoui.refresh">
                                                             <graphic>
                                                                 <FontAwesomeIcon glyphName="REFRESH" size="1.05em" styleClass="btn-icon" />
                                                             </graphic>
                                                         </Button>
-                                                        <Button fx:id="btnChangePassword" minHeight="36.0" prefHeight="36.0" prefWidth="170.0" styleClass="btn, btn-primary" text="Đổi mật khẩu">
+                                                        <Button fx:id="btnChangePassword" minHeight="36.0" prefHeight="36.0" prefWidth="170.0" styleClass="btn, btn-primary" text="%view.employeeinfoui.password">
                                                             <graphic>
                                                                 <FontAwesomeIcon glyphName="LOCK" size="1.05em" styleClass="btn-icon" />
                                                             </graphic>

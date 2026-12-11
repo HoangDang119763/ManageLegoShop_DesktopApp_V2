@@ -15,6 +15,7 @@ import java.util.Map;
 import org.springframework.dao.DataAccessException;
 
 public class CategoryRepository extends BaseRepository<CategoryDTO, Integer> {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CategoryRepository.class);
     public static final CategoryRepository INSTANCE = new CategoryRepository();
 
     private CategoryRepository() {
@@ -161,7 +162,7 @@ public class CategoryRepository extends BaseRepository<CategoryDTO, Integer> {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            log.error("Operation failed", e);
         }
         return list;
     }
@@ -183,10 +184,23 @@ public class CategoryRepository extends BaseRepository<CategoryDTO, Integer> {
      */
     public PagedResponse<CategoryDisplayDTO> filterCategoriesPagedDisplay(
             String keyword, int statusId, int pageIndex, int pageSize) {
+        return filterCategoriesPagedDisplay(keyword, statusId, 0, 0, null, null, pageIndex, pageSize);
+    }
+
+    public PagedResponse<CategoryDisplayDTO> filterCategoriesPagedDisplay(
+            String keyword, int statusId, int searchBy, int usageFilter,
+            java.time.LocalDate createdFrom, java.time.LocalDate createdTo,
+            int pageIndex, int pageSize) {
         String sql = SqlLoader.sql("category/filter-categories-paged-display.sql");
         String term = keyword == null ? "" : keyword.trim().toLowerCase(java.util.Locale.ROOT);
+        Timestamp fromTs = createdFrom != null ? Timestamp.valueOf(createdFrom.atStartOfDay()) : null;
+        Timestamp toTs = createdTo != null ? Timestamp.valueOf(createdTo.plusDays(1).atStartOfDay()) : null;
         var filters = new MapSqlParameterSource("statusId", statusId)
-                .addValue("pattern", "%" + term + "%");
+                .addValue("pattern", "%" + term + "%")
+                .addValue("searchBy", searchBy)
+                .addValue("usageFilter", usageFilter)
+                .addValue("createdFrom", fromTs, Types.TIMESTAMP)
+                .addValue("createdTo", toTs, Types.TIMESTAMP);
         return PagedJdbcQuery.query(sql, filters, pageIndex, pageSize,
                 (row, index) -> mapResultSetToCategoryDisplay(row));
     }

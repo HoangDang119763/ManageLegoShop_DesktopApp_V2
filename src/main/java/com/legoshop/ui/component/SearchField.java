@@ -1,5 +1,7 @@
 package com.legoshop.ui.component;
 
+import com.legoshop.util.AppMessages;
+
 import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon;
 import javafx.beans.property.StringProperty;
 import javafx.geometry.Pos;
@@ -29,7 +31,7 @@ public class SearchField extends HBox {
         searchIcon.getStyleClass().add("search-field-icon");
 
         textField.getStyleClass().add("search-field-input");
-        textField.setPromptText("Tìm kiếm...");
+        textField.setPromptText(AppMessages.text("ui.searchabledropdown.search"));
         HBox.setHgrow(textField, Priority.ALWAYS);
 
         FontAwesomeIcon clearIcon = new FontAwesomeIcon();

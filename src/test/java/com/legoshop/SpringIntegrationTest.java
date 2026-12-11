@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, properties = {
-        "spring.datasource.url=jdbc:postgresql://localhost:5432/lego_shop",
+        "spring.datasource.url=jdbc:postgresql://127.0.0.1:1/lego_shop_context_test",
         "spring.datasource.username=test",
         "spring.datasource.password=test",
         "spring.datasource.hikari.minimum-idle=0"

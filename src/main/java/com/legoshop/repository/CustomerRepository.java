@@ -162,6 +162,13 @@ public class CustomerRepository extends BaseRepository<CustomerDTO, Integer> {
 
     public PagedResponse<CustomerDisplayDTO> filterCustomersPagedForManageDisplay(
             String keyword, int statusId, int pageIndex, int pageSize) {
+        return filterCustomersPagedForManageDisplay(keyword, statusId, 0, "", null, null, pageIndex, pageSize);
+    }
+
+    public PagedResponse<CustomerDisplayDTO> filterCustomersPagedForManageDisplay(
+            String keyword, int statusId, int birthMonth, String addressKeyword,
+            java.time.LocalDate updatedFrom, java.time.LocalDate updatedTo,
+            int pageIndex, int pageSize) {
 
         List<CustomerDisplayDTO> items = new ArrayList<>();
         int totalItems = 0;
@@ -176,6 +183,8 @@ public class CustomerRepository extends BaseRepository<CustomerDTO, Integer> {
             // Chuẩn hóa từ khóa
             String cleanKeyword = (keyword == null) ? "" : keyword.trim();
             String searchKey = "%" + cleanKeyword.toLowerCase() + "%";
+            String cleanAddress = (addressKeyword == null) ? "" : addressKeyword.trim();
+            String addressKey = "%" + cleanAddress.toLowerCase() + "%";
 
             int idx = 1;
 
@@ -185,10 +194,38 @@ public class CustomerRepository extends BaseRepository<CustomerDTO, Integer> {
             ps.setString(idx++, searchKey); // Like First Name
             ps.setString(idx++, searchKey); // Like Last Name
             ps.setString(idx++, searchKey); // Like Full Name (CONCAT)
+            ps.setString(idx++, searchKey); // Like Phone
 
             // Gán tham số cho Filter Status
             ps.setInt(idx++, statusId);
             ps.setInt(idx++, statusId);
+
+            // Gán tham số cho Filter Tháng sinh nhật (1-12, <= 0 là tất cả)
+            ps.setInt(idx++, birthMonth);
+            ps.setInt(idx++, birthMonth);
+
+            // Gán tham số cho Filter Địa chỉ
+            ps.setString(idx++, cleanAddress);
+            ps.setString(idx++, addressKey);
+
+            // Gán tham số cho Filter Ngày cập nhật
+            if (updatedFrom != null) {
+                Timestamp fromTs = Timestamp.valueOf(updatedFrom.atStartOfDay());
+                ps.setTimestamp(idx++, fromTs);
+                ps.setTimestamp(idx++, fromTs);
+            } else {
+                ps.setNull(idx++, Types.TIMESTAMP);
+                ps.setNull(idx++, Types.TIMESTAMP);
+            }
+
+            if (updatedTo != null) {
+                Timestamp toTs = Timestamp.valueOf(updatedTo.plusDays(1).atStartOfDay());
+                ps.setTimestamp(idx++, toTs);
+                ps.setTimestamp(idx++, toTs);
+            } else {
+                ps.setNull(idx++, Types.TIMESTAMP);
+                ps.setNull(idx++, Types.TIMESTAMP);
+            }
 
             // Tham số cho phân trang
             ps.setInt(idx++, pageSize);

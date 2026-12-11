@@ -272,7 +272,7 @@ public class EmployeeAddModalController implements ModalController {
             try {
                 finalAvatarUrl = ImageService.gI().saveEmployeeAvatar(txtEmployeeId.getText().trim(), avatarUrl);
             } catch (IOException ex) {
-                NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.loi-luu-anh") + ex.getMessage(), AppMessages.DIALOG_TITLE);
+                NotificationUtils.showErrorAlert(AppMessages.text("employee-modal-controller.avatar.save.failed") + ex.getMessage(), AppMessages.DIALOG_TITLE);
                 return;
             }
         }
@@ -324,12 +324,12 @@ public class EmployeeAddModalController implements ModalController {
         // 1. Kiểm tra Họ đệm (Bắt buộc)
         String firstName = txtFirstName.getText().trim();
         if (firstName.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.ho-dem-khong-duoc-de-trong"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.last-name.required"), AppMessages.text("dialog.title"));
             clearAndFocus(txtFirstName);
             return false;
         }
         if (!validator.validateVietnameseText100(firstName)) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.ho-dem-khong-hop-le-toi-da-100"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.last-name.invalid"), AppMessages.text("dialog.title"));
             clearAndFocus(txtFirstName);
             return false;
         }
@@ -337,12 +337,12 @@ public class EmployeeAddModalController implements ModalController {
         // 2. Kiểm tra Tên (Bắt buộc)
         String lastName = txtLastName.getText().trim();
         if (lastName.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.ten-khong-duoc-de-trong"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.first-name.required"), AppMessages.text("dialog.title"));
             clearAndFocus(txtLastName);
             return false;
         }
         if (!validator.validateVietnameseText100(lastName)) {
-            NotificationUtils.showErrorAlert(AppMessages.text("customer-modal-controller.ten-khong-hop-le-toi-da-100-ky"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("customer-modal-controller.first-name.invalid"), AppMessages.text("dialog.title"));
             clearAndFocus(txtLastName);
             return false;
         }
@@ -350,12 +350,12 @@ public class EmployeeAddModalController implements ModalController {
         // 3. Kiểm tra Số điện thoại (Bắt buộc theo UI của bạn có dấu *)
         String phone = txtPhone.getText().trim();
         if (phone.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("customer-modal-controller.so-dien-thoai-khong-duoc-de-trong"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("customer-modal-controller.phone.required"), AppMessages.text("dialog.title"));
             clearAndFocus(txtPhone);
             return false;
         }
         if (!validator.validateVietnamesePhoneNumber(phone)) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.so-dien-thoai-khong-hop-le-10-11"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.phone.invalid"), AppMessages.text("dialog.title"));
             clearAndFocus(txtPhone);
             return false;
         }
@@ -363,12 +363,12 @@ public class EmployeeAddModalController implements ModalController {
         // 4. Kiểm tra Email (BẮT BUỘC ĐIỀN)
         String email = txtEmail.getText().trim();
         if (email.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.email-khong-duoc-de-trong"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.email.required"), AppMessages.text("dialog.title"));
             clearAndFocus(txtEmail);
             return false;
         }
         if (!validator.validateEmail(email)) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.dinh-dang-email-khong-hop-le"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.email.invalid"), AppMessages.text("dialog.title"));
             clearAndFocus(txtEmail);
             return false;
         }
@@ -376,14 +376,14 @@ public class EmployeeAddModalController implements ModalController {
         // 5. Kiểm tra Ngày sinh (BẮT BUỘC CHỌN)
         LocalDate dob = dpDateOfBirth.getValue();
         if (dob == null) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.vui-long-chon-ngay-sinh"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.birth-date.required"), AppMessages.text("dialog.title"));
             dpDateOfBirth.requestFocus();
             return false;
         }
         // Validate logic nghiệp vụ (Ví dụ: phải đủ 18 tuổi hoặc chỉ cần trước ngày hiện
         // tại)
         if (!validator.validateDateOfBirth(dob)) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.ngay-sinh-khong-hop-le-phai-du-18"),
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.birth-date.invalid"),
                     AppMessages.text("dialog.title"));
             return false;
         }
@@ -391,11 +391,11 @@ public class EmployeeAddModalController implements ModalController {
         // 8. Kiểm tra Username (Bắt buộc)
         String username = txtUsername.getText().trim();
         if (username.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.ten-dang-nhap-khong-duoc-de-trong"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.username.required"), AppMessages.text("dialog.title"));
             clearAndFocus(txtUsername);
             return false;
         } else if (!validator.validateUsername(username, 4, 50)) {
-            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.ten-dang-nhap-khong-hop-le-4-50"),
+            NotificationUtils.showErrorAlert(AppMessages.text("employee-add-modal-controller.username.invalid"),
                     AppMessages.text("dialog.title"));
             clearAndFocus(txtUsername);
             return false;
@@ -444,7 +444,7 @@ public class EmployeeAddModalController implements ModalController {
      * Reset ảnh đại diện về mặc định
      */
     private void handleResetAvatar() {
-        if (!UiUtils.gI().showConfirmAlert(AppMessages.text("employee-add-modal-controller.ban-co-chac-muon-reset-anh-dai-dien"), AppMessages.DIALOG_TITLE_CONFIRM)) {
+        if (!UiUtils.gI().showConfirmAlert(AppMessages.text("employee-add-modal-controller.avatar.reset.confirmation"), AppMessages.DIALOG_TITLE_CONFIRM)) {
             return;
         }
 
@@ -461,7 +461,7 @@ public class EmployeeAddModalController implements ModalController {
             // Force fill ImageView bằng cách reload properties
             imgAvatar.setPreserveRatio(false);
             avatarUrl = null;
-            NotificationUtils.showInfoAlert(AppMessages.text("employee-add-modal-controller.anh-dai-dien-da-duoc-reset"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showInfoAlert(AppMessages.text("employee-add-modal-controller.avatar.reset.success"), AppMessages.DIALOG_TITLE);
         }
     }
 

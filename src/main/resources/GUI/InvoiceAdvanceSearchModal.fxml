@@ -25,7 +25,7 @@
                     <children>
                         <AnchorPane prefHeight="50.0">
                             <children>
-                                <Label fx:id="modalName" alignment="CENTER" layoutX="40.0" layoutY="12.0" prefHeight="35.0" text="LỌC HÓA ĐƠN NÂNG CAO" textFill="#30bac4" AnchorPane.leftAnchor="40.0" AnchorPane.rightAnchor="40.0" AnchorPane.topAnchor="12.0">
+                                <Label fx:id="modalName" alignment="CENTER" layoutX="40.0" layoutY="12.0" prefHeight="35.0" text="%view.invoiceadvancesearchmodal.filter.invoice.advanced" textFill="#30bac4" AnchorPane.leftAnchor="40.0" AnchorPane.rightAnchor="40.0" AnchorPane.topAnchor="12.0">
                                     <font><Font name="System Bold" size="18.0" /></font>
                                 </Label>
                                 <Button fx:id="closeBtn" minWidth="40.0" mnemonicParsing="false" prefWidth="40.0" styleClass="close" AnchorPane.rightAnchor="5.0" AnchorPane.topAnchor="5.0">
@@ -50,40 +50,40 @@
                                 <ColumnConstraints hgrow="ALWAYS" maxWidth="323.6" minWidth="150.0" prefWidth="322.0000244140625" />
                             </columnConstraints>
                             <children>
-                                <Label styleClass="label-s" text="Mã nhân viên:" textFill="#30bac4">
+                                <Label styleClass="label-s" text="%view.invoiceadvancesearchmodal.code.employee" textFill="#30bac4">
                                     <font><Font name="System Bold" size="13.0" /></font>
                                 </Label>
-                                <TextField fx:id="txtEmployeeId" prefHeight="32.0" promptText="Nhập mã NV..." styleClass="textfield-1" GridPane.columnIndex="1" />
+                                <TextField fx:id="txtEmployeeId" prefHeight="32.0" promptText="%view.invoiceadvancesearchmodal.import.code.3" styleClass="textfield-1" GridPane.columnIndex="1" />
 
-                                <Label styleClass="label-s" text="Mã khách hàng:" textFill="#30bac4" GridPane.rowIndex="1">
+                                <Label styleClass="label-s" text="%view.invoiceadvancesearchmodal.code.customer" textFill="#30bac4" GridPane.rowIndex="1">
                                     <font><Font name="System Bold" size="13.0" /></font>
                                 </Label>
-                                <TextField fx:id="txtCustomerId" prefHeight="32.0" promptText="Nhập mã KH..." styleClass="textfield-1" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                <TextField fx:id="txtCustomerId" prefHeight="32.0" promptText="%view.invoiceadvancesearchmodal.import.code" styleClass="textfield-1" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-                                <Label styleClass="label-s" text="Mã KM:" textFill="#30bac4" GridPane.rowIndex="2">
+                                <Label styleClass="label-s" text="%view.invoiceadvancesearchmodal.code" textFill="#30bac4" GridPane.rowIndex="2">
                                     <font><Font name="System Bold" size="13.0" /></font>
                                 </Label>
-                                <TextField fx:id="txtDiscountCode" prefHeight="32.0" promptText="Nhập mã KM..." styleClass="textfield-1" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                                <TextField fx:id="txtDiscountCode" prefHeight="32.0" promptText="%view.invoiceadvancesearchmodal.import.code.2" styleClass="textfield-1" GridPane.columnIndex="1" GridPane.rowIndex="2" />
 
-                                <Label styleClass="label-s" text="Ngày tạo:" textFill="#30bac4" GridPane.rowIndex="3">
+                                <Label styleClass="label-s" text="%view.invoiceadvancesearchmodal.created.date" textFill="#30bac4" GridPane.rowIndex="3">
                                     <font><Font name="System Bold" size="13.0" /></font>
                                 </Label>
                                 <HBox alignment="CENTER_LEFT" spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="3">
                                     <children>
-                                        <DatePicker fx:id="txtStartCreateDate" prefHeight="32.0" prefWidth="152.0" promptText="Từ ngày" />
+                                        <DatePicker fx:id="txtStartCreateDate" prefHeight="32.0" prefWidth="152.0" promptText="%view.invoiceadvancesearchmodal.from.day" />
                                         <FontAwesomeIcon fill="#95a5a6" glyphName="ARROW_RIGHT" />
-                                        <DatePicker fx:id="txtEndCreateDate" prefHeight="32.0" prefWidth="152.0" promptText="Đến ngày" />
+                                        <DatePicker fx:id="txtEndCreateDate" prefHeight="32.0" prefWidth="152.0" promptText="%view.invoiceadvancesearchmodal.to.day" />
                                     </children>
                                 </HBox>
 
-                                <Label styleClass="label-s" text="Khoảng tiền:" textFill="#30bac4" GridPane.rowIndex="4">
+                                <Label styleClass="label-s" text="%view.invoiceadvancesearchmodal.money" textFill="#30bac4" GridPane.rowIndex="4">
                                     <font><Font name="System Bold" size="13.0" /></font>
                                 </Label>
                                 <HBox alignment="CENTER_LEFT" spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="4">
                                     <children>
-                                        <TextField fx:id="txtStartTotalPrice" prefHeight="32.0" prefWidth="145.0" promptText="Từ số tiền..." styleClass="textfield-1" />
+                                        <TextField fx:id="txtStartTotalPrice" prefHeight="32.0" prefWidth="145.0" promptText="%view.invoiceadvancesearchmodal.from.number.money" styleClass="textfield-1" />
                                         <FontAwesomeIcon fill="#95a5a6" glyphName="MINUS" size="0.8em" />
-                                        <TextField fx:id="txtEndTotalPrice" prefHeight="32.0" prefWidth="145.0" promptText="Đến số tiền..." styleClass="textfield-1" />
+                                        <TextField fx:id="txtEndTotalPrice" prefHeight="32.0" prefWidth="145.0" promptText="%view.invoiceadvancesearchmodal.to.number.money" styleClass="textfield-1" />
                                     </children>
                                 </HBox>
                             </children>
@@ -103,10 +103,10 @@
                         <Line endX="460.0" layoutX="20.0" stroke="#eee" strokeWidth="1.5" AnchorPane.topAnchor="0.0" />
                         <HBox alignment="CENTER_RIGHT" prefHeight="50.0" spacing="12.0" AnchorPane.bottomAnchor="10.0" AnchorPane.rightAnchor="20.0">
                             <children>
-                                <Button fx:id="refreshBtn" mnemonicParsing="false" prefHeight="38.0" prefWidth="110.0" styleClass="action-btn" text="LÀM MỚI">
+                                <Button fx:id="refreshBtn" mnemonicParsing="false" prefHeight="38.0" prefWidth="110.0" styleClass="action-btn" text="%view.invoiceadvancesearchmodal.refresh">
                                     <graphic><FontAwesomeIcon fill="WHITE" glyphName="REFRESH" size="1.1em" /></graphic>
                                 </Button>
-                                <Button fx:id="saveBtn" mnemonicParsing="false" prefHeight="38.0" prefWidth="130.0" styleClass="action-btn" text="TÌM KIẾM">
+                                <Button fx:id="saveBtn" mnemonicParsing="false" prefHeight="38.0" prefWidth="130.0" styleClass="action-btn" text="%view.invoiceadvancesearchmodal.search">
                                     <graphic><FontAwesomeIcon fill="WHITE" glyphName="SEARCH" size="1.1em" /></graphic>
                                     <font><Font name="System Bold" size="13.0" /></font>
                                 </Button>

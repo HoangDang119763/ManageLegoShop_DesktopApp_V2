@@ -137,12 +137,12 @@ public class DiscountModalController implements ModalController {
 
         // 1. Kiểm tra mã và tên (Giữ nguyên logic cũ của bạn)
         if (discountCode.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("discount-modal-controller.ma-khuyen-mai-khong-duoc-de-trong"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("discount-modal-controller.code.required"), AppMessages.text("dialog.title"));
             clearAndFocus(txtDiscountCode);
             return false;
         } else if (!validator.validateDiscountCode(discountCode, 4, 50)) {
             NotificationUtils.showErrorAlert(
-                    AppMessages.text("discount-modal-controller.ma-khuyen-mai-khong-hop-le-toi-thieu"),
+                    AppMessages.text("discount-modal-controller.code.invalid"),
                     AppMessages.text("dialog.title"));
             clearAndFocus(txtDiscountCode);
             isValid = false;
@@ -150,13 +150,13 @@ public class DiscountModalController implements ModalController {
         }
         // Kiểm tra tên khuyến mãi
         if (isValid && discountName.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("discount-modal-controller.ten-khuyen-mai-khong-duoc-de-trong"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("discount-modal-controller.name.required"), AppMessages.text("dialog.title"));
             clearAndFocus(txtDiscountName);
             isValid = false;
 
         } else if (isValid && !validator.validateVietnameseText100(discountName)) {
             NotificationUtils.showErrorAlert(
-                    AppMessages.text("discount-modal-controller.ten-khuyen-mai-khong-hop-le-toi-da"), AppMessages.text("dialog.title"));
+                    AppMessages.text("discount-modal-controller.name.invalid"), AppMessages.text("dialog.title"));
             clearAndFocus(txtDiscountName);
             isValid = false;
 
@@ -164,7 +164,7 @@ public class DiscountModalController implements ModalController {
 
         // 2. Kiểm tra ngày bắt đầu/kết thúc
         if (startDate == null || endDate == null) {
-            NotificationUtils.showErrorAlert(AppMessages.text("discount-modal-controller.ngay-bat-dau-va-ngay-ket-thuc-khong"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("discount-modal-controller.dates.required"), AppMessages.text("dialog.title"));
             return false;
         }
 
@@ -172,27 +172,27 @@ public class DiscountModalController implements ModalController {
 
         // Lỗi: Bắt đầu > Kết thúc (Luôn luôn sai bất kể Add hay Edit)
         if (startDate.isAfter(endDate)) {
-            NotificationUtils.showErrorAlert(AppMessages.text("discount-modal-controller.ngay-bat-dau-khong-duoc-sau-ngay-ket"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("discount-modal-controller.date-range.invalid"), AppMessages.text("dialog.title"));
             return false;
         }
 
         // Lỗi: Kết thúc ở quá khứ (Luôn luôn sai)
         if (endDate.isBefore(today)) {
-            NotificationUtils.showErrorAlert(AppMessages.text("discount-modal-controller.ngay-ket-thuc-phai-la-hom-nay-hoac"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("discount-modal-controller.end-date.in-past"), AppMessages.text("dialog.title"));
             return false;
         }
 
         // CHỈ KIỂM TRA KHI THÊM MỚI (ADD)
         if (!isEdit) {
             if (startDate.isBefore(today)) {
-                NotificationUtils.showErrorAlert(AppMessages.text("discount-modal-controller.ngay-bat-dau-phai-la-hom-nay-hoac"), AppMessages.text("dialog.title"));
+                NotificationUtils.showErrorAlert(AppMessages.text("discount-modal-controller.start-date.in-past"), AppMessages.text("dialog.title"));
                 return false;
             }
         }
 
         // 3. Kiểm tra chi tiết khuyến mãi
         if (arrDetailDiscount.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("discount-modal-controller.vui-long-them-it-nhat-1-chi-tiet"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("discount-modal-controller.tier.required"), AppMessages.text("dialog.title"));
             return false;
         }
 
@@ -212,13 +212,13 @@ public class DiscountModalController implements ModalController {
             handleClose();
         typeModal = type;
         if (typeModal == 0) {
-            modalName.setText("Thêm khuyến mãi");
+            modalName.setText(AppMessages.text("ui.discount.add.promotion"));
             dpStartDate.setValue(LocalDate.now());
             dpEndDate.setValue(LocalDate.now().plusDays(1));
         } else {
             if (discount == null)
                 handleClose();
-            modalName.setText("Sửa khuyến mãi");
+            modalName.setText(AppMessages.text("ui.discount.edit.promotion"));
             makeReadOnly(cbTypeDiscount);
             makeReadOnly(txtDiscountCode);
             txtDiscountCode.setStyle("-fx-background-color: #D3D3D3");
@@ -352,7 +352,7 @@ public class DiscountModalController implements ModalController {
     private void handleAddBtn() {
         DetailDiscountModalController modalController = new ModalBuilder<DetailDiscountModalController>(
                 "/GUI/DetailDiscountModal.fxml", DetailDiscountModalController.class)
-                .setTitle("Thêm chi tiết khuyến mãi")
+                .setTitle(AppMessages.text("ui.detaildiscountmodal.add.details.promotion"))
                 .configure(c -> c.setTypeModal(0,
                         DiscountType.fromDisplayName(cbTypeDiscount.getValue()).getCode()))
                 .open();
@@ -360,13 +360,13 @@ public class DiscountModalController implements ModalController {
             DetailDiscountDTO temp = new DetailDiscountDTO(modalController.getDetailDiscount());
             if (isDuplicateDetailDiscount(temp, false)) {
                 NotificationUtils.showErrorAlert(
-                        AppMessages.text("discount-modal-controller.moc-tong-tien-hoa-don-toi-thieu-nay"), AppMessages.text("dialog.title"));
+                        AppMessages.text("discount-modal-controller.threshold.duplicate"), AppMessages.text("dialog.title"));
                 return;
             }
             // Validate discount amount theo logic mốc giá
             if (!isValidDetailDiscountAmount(temp, false)) {
                 NotificationUtils.showErrorAlert(
-                        AppMessages.text("discount-service.so-tien-giam-gia-khong-hop-le-moc"),
+                        AppMessages.text("discount-service.tier.amount-order.invalid"),
                         AppMessages.text("dialog.title"));
                 return;
             }
@@ -386,7 +386,7 @@ public class DiscountModalController implements ModalController {
         DetailDiscountDTO oldDC = new DetailDiscountDTO(selectedDetailDiscount);
         DetailDiscountModalController modalController = new ModalBuilder<DetailDiscountModalController>(
                 "/GUI/DetailDiscountModal.fxml", DetailDiscountModalController.class)
-                .setTitle("Sửa chi tiết khuyến mãi")
+                .setTitle(AppMessages.text("ui.detaildiscountmodal.edit.details.promotion"))
                 .configure(c -> c.setTypeModal(1,
                         DiscountType.fromDisplayName(cbTypeDiscount.getValue()).getCode()))
                 .configure(c -> c.setDetailDiscount(selectedDetailDiscount))
@@ -394,7 +394,7 @@ public class DiscountModalController implements ModalController {
         if (modalController != null && modalController.isSaved()) {
             if (isDuplicateDetailDiscount(modalController.getDetailDiscount(), true)) {
                 NotificationUtils.showErrorAlert(
-                        AppMessages.text("discount-modal-controller.moc-tong-tien-hoa-don-toi-thieu-nay"), AppMessages.text("dialog.title"));
+                        AppMessages.text("discount-modal-controller.threshold.duplicate"), AppMessages.text("dialog.title"));
                 modalController.getDetailDiscount().setTotalPriceInvoice(oldDC.getTotalPriceInvoice());
                 modalController.getDetailDiscount().setDiscountAmount(oldDC.getDiscountAmount());
                 return;
@@ -402,7 +402,7 @@ public class DiscountModalController implements ModalController {
             // Validate discount amount theo logic mốc giá
             if (!isValidDetailDiscountAmount(modalController.getDetailDiscount(), true)) {
                 NotificationUtils.showErrorAlert(
-                        AppMessages.text("discount-service.so-tien-giam-gia-khong-hop-le-moc"),
+                        AppMessages.text("discount-service.tier.amount-order.invalid"),
                         AppMessages.text("dialog.title"));
                 modalController.getDetailDiscount().setTotalPriceInvoice(oldDC.getTotalPriceInvoice());
                 modalController.getDetailDiscount().setDiscountAmount(oldDC.getDiscountAmount());

@@ -1,5 +1,7 @@
 package com.legoshop.service;
 
+import com.legoshop.util.AppMessages;
+
 import com.legoshop.dto.BUSResult;
 import com.legoshop.dto.SupplierDTO;
 import com.legoshop.enums.BUSOperationResult;
@@ -22,9 +24,9 @@ import java.util.Locale;
 public final class SupplierWorkbook {
 
     private static final List<String> IMPORT_HEADERS = List.of(
-            "Tên nhà cung cấp", "Số điện thoại", "Email", "Địa chỉ");
+            AppMessages.text("ui.supplierworkbook.name.supplier"), AppMessages.text("ui.customerworkbook.phone"), "Email", AppMessages.text("ui.customerworkbook.address"));
     private static final List<String> EXPORT_HEADERS = List.of(
-            "Mã NCC", "Tên nhà cung cấp", "Số điện thoại", "Email", "Địa chỉ", "Trạng thái");
+            AppMessages.text("ui.supplierworkbook.code"), AppMessages.text("ui.supplierworkbook.name.supplier"), AppMessages.text("ui.customerworkbook.phone"), "Email", AppMessages.text("ui.customerworkbook.address"), AppMessages.text("ui.customerworkbook.status"));
 
     private SupplierWorkbook() {
     }
@@ -32,7 +34,7 @@ public final class SupplierWorkbook {
     public static BUSResult writeTemplate(File file) {
         try {
             List<List<String>> sampleRows = List.of(
-                    List.of("Nhà cung cấp Lego VN", "0901234567", "contact@legovn.com", "123 Lê Lợi, Quận 1, TP.HCM")
+                    List.of(AppMessages.text("ui.supplierworkbook.supplier.lego"), "0901234567", "contact@legovn.com", AppMessages.text("ui.supplierworkbook.123.error.1"))
             );
             ExcelService.getInstance().<List<String>>exportRows(
                     file.getAbsolutePath(),
@@ -45,9 +47,9 @@ public final class SupplierWorkbook {
                     },
                     true);
             openFileIfSupported(file);
-            return new BUSResult(BUSOperationResult.SUCCESS, "Đã lưu file mẫu nhà cung cấp: " + file.getName());
+            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("ui.supplierworkbook.saved.template.supplier") + file.getName());
         } catch (IOException e) {
-            return new BUSResult(BUSOperationResult.FAIL, "Lỗi tạo file mẫu nhà cung cấp: " + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("ui.supplierworkbook.error.create.file.template.supplier") + e.getMessage());
         }
     }
 
@@ -55,7 +57,7 @@ public final class SupplierWorkbook {
         try {
             List<SupplierDTO> suppliers = SupplierService.getInstance().getAll();
             if (suppliers == null || suppliers.isEmpty()) {
-                return new BUSResult(BUSOperationResult.FAIL, "Không có dữ liệu nhà cung cấp để xuất.");
+                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("ui.supplierworkbook.no.data.supplier"));
             }
             StatusService statusService = StatusService.getInstance();
             ExcelService.getInstance().<SupplierDTO>exportRows(
@@ -73,16 +75,16 @@ public final class SupplierWorkbook {
                     },
                     true);
             openFileIfSupported(file);
-            return new BUSResult(BUSOperationResult.SUCCESS, "Xuất danh sách nhà cung cấp thành công!");
+            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("ui.supplierworkbook.export.success"));
         } catch (IOException e) {
-            return new BUSResult(BUSOperationResult.FAIL, "Lỗi xuất Excel nhà cung cấp: " + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("ui.supplierworkbook.error.export.excel.supplier") + e.getMessage());
         }
     }
 
     public static BUSResult importFile(File file) {
         try (var workbook = WorkbookFactory.create(file)) {
             if (workbook.getNumberOfSheets() == 0 || workbook.getSheetAt(0).getRow(0) == null) {
-                return new BUSResult(BUSOperationResult.INVALID_DATA, "File Excel không hợp lệ hoặc không có tiêu đề.");
+                return new BUSResult(BUSOperationResult.INVALID_DATA, AppMessages.text("ui.customerworkbook.excel.invalid.or.none"));
             }
             var sheet = workbook.getSheetAt(0);
             var formatter = new DataFormatter(Locale.ROOT);
@@ -90,7 +92,7 @@ public final class SupplierWorkbook {
             for (int i = 0; i < IMPORT_HEADERS.size(); i++) {
                 if (!IMPORT_HEADERS.get(i).equals(formatter.formatCellValue(header.getCell(i)).trim())) {
                     return new BUSResult(BUSOperationResult.INVALID_DATA,
-                            "Tiêu đề cột không đúng mẫu (cần: " + String.join(", ", IMPORT_HEADERS) + ").");
+                            AppMessages.text("ui.customerworkbook.header.column.no.correct.template.required") + String.join(", ", IMPORT_HEADERS) + ").");
                 }
             }
 
@@ -116,19 +118,19 @@ public final class SupplierWorkbook {
                 } else {
                     skipped++;
                     if (errors.size() < 5) {
-                        errors.add("Dòng " + (row.getRowNum() + 1) + ": " + res.getMessage());
+                        errors.add(AppMessages.text("ui.customerworkbook.row") + (row.getRowNum() + 1) + ": " + res.getMessage());
                     }
                 }
             }
 
             if (imported == 0) {
-                String detail = errors.isEmpty() ? "File không có dữ liệu hợp lệ." : String.join("\n", errors);
+                String detail = errors.isEmpty() ? AppMessages.text("ui.customerworkbook.no.data.valid") : String.join("\n", errors);
                 return new BUSResult(BUSOperationResult.INVALID_DATA, detail);
             }
-            String msg = "Đã nhập " + imported + " nhà cung cấp" + (skipped > 0 ? " (bỏ qua " + skipped + " dòng lỗi/trùng)." : ".");
+            String msg = AppMessages.text("ui.customerworkbook.imported") + imported + AppMessages.text("ui.supplierworkbook.supplier") + (skipped > 0 ? AppMessages.text("ui.customerworkbook.skip") + skipped + AppMessages.text("ui.customerworkbook.row.error.duplicate") : ".");
             return new BUSResult(BUSOperationResult.SUCCESS, msg);
         } catch (IOException e) {
-            return new BUSResult(BUSOperationResult.FAIL, "Lỗi đọc file Excel: " + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("ui.customerworkbook.error.read.file.excel") + e.getMessage());
         }
     }
 

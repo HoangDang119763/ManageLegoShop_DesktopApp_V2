@@ -27,11 +27,11 @@
                         <Image url="@../images/icon/logo.png" />
                      </image>
                   </ImageView>
-                  <Label styleClass="app-brand-title" text="Lego Store Management System" />
+                  <Label styleClass="app-brand-title" text="%view.mainui.lego" />
                   <Region HBox.hgrow="ALWAYS" />
                   <HBox alignment="CENTER" spacing="6.0">
                      <children>
-                        <Button fx:id="backBtn" minHeight="30.0" mnemonicParsing="false" prefHeight="30.0" styleClass="topbar-back-btn" text="Quay lại">
+                        <Button fx:id="backBtn" minHeight="30.0" mnemonicParsing="false" prefHeight="30.0" styleClass="topbar-back-btn" text="%view.mainui.back">
                            <graphic>
                               <FontAwesomeIcon glyphName="ARROW_LEFT" size="0.95em" styleClass="topbar-back-icon" />
                            </graphic>
@@ -67,8 +67,8 @@
                         </ImageView>
                         <VBox alignment="CENTER_LEFT" spacing="2.0" HBox.hgrow="ALWAYS">
                            <children>
-                              <Label fx:id="employeeLoginFullName" maxWidth="1.7976931348623157E308" styleClass="sidebar-user-name" text="Employee Login" textOverrun="ELLIPSIS" />
-                              <Label fx:id="employeeRoleName" maxWidth="1.7976931348623157E308" styleClass="sidebar-user-role" text="Role" textOverrun="ELLIPSIS" />
+                              <Label fx:id="employeeLoginFullName" maxWidth="1.7976931348623157E308" styleClass="sidebar-user-name" text="%view.mainui.label" textOverrun="ELLIPSIS" />
+                              <Label fx:id="employeeRoleName" maxWidth="1.7976931348623157E308" styleClass="sidebar-user-role" text="%view.mainui.label.2" textOverrun="ELLIPSIS" />
                            </children>
                         </VBox>
                      </children>
@@ -84,7 +84,7 @@
 
                   <Region styleClass="sidebar-divider" />
 
-                  <Button fx:id="logoutBtn" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" mnemonicParsing="false" styleClass="logout" text="Đăng xuất">
+                  <Button fx:id="logoutBtn" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" mnemonicParsing="false" styleClass="logout" text="%view.mainui.logout">
                      <graphic>
                         <ImageView fitHeight="18.0" fitWidth="18.0" pickOnBounds="true" preserveRatio="true">
                            <image>

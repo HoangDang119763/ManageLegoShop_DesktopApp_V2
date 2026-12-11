@@ -64,7 +64,7 @@ public class ExcelImportService {
 
             Sheet sheet = workbook.getSheetAt(0);
             if (sheet == null || sheet.getPhysicalNumberOfRows() <= 1) {
-                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-import-service.file-excel-rong-hoac-khong-co-du-lieu"));
+                return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-import-service.workbook.empty"));
             }
 
             // Skip header row (row 0)
@@ -78,15 +78,15 @@ public class ExcelImportService {
                     validateRow(employee);
                     resultList.add(employee);
                 } catch (Exception e) {
-                    resultList.add(new ImportEmployeeExcelDTO(rowIndex + 1, "Lỗi đọc dòng: " + e.getMessage()));
+                    resultList.add(new ImportEmployeeExcelDTO(rowIndex + 1, AppMessages.text("ui.excelimport.error.row") + e.getMessage()));
                 }
             }
 
-            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("excel-import-service.thanh-cong"), resultList);
+            return new BUSResult(BUSOperationResult.SUCCESS, AppMessages.text("excel-import-service.success.title"), resultList);
         } catch (IOException e) {
-            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-import-service.loi-doc-file-excel") + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-import-service.workbook.read.failed") + e.getMessage());
         } catch (Exception e) {
-            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-import-service.loi") + e.getMessage());
+            return new BUSResult(BUSOperationResult.FAIL, AppMessages.text("excel-import-service.error.prefix") + e.getMessage());
         }
     }
 
@@ -115,7 +115,7 @@ public class ExcelImportService {
                 try {
                     dto.setDateOfBirth(LocalDate.parse(dobStr, DATE_FORMATTER));
                 } catch (DateTimeParseException e) {
-                    dto.setErrorMessage("Dòng " + rowNumber + ": Ngày sinh không hợp lệ (dd/MM/yyyy)");
+                    dto.setErrorMessage(AppMessages.text("ui.customerworkbook.row") + rowNumber + AppMessages.text("ui.excelimport.birth.date.invalid"));
                     dto.setValid(false);
                     return dto;
                 }
@@ -149,7 +149,7 @@ public class ExcelImportService {
             dto.setRoleId(roleId);
 
         } catch (Exception e) {
-            dto.setErrorMessage("Dòng " + rowNumber + ": Lỗi parse dữ liệu - " + e.getMessage());
+            dto.setErrorMessage(AppMessages.text("ui.customerworkbook.row") + rowNumber + AppMessages.text("ui.excelimport.error.data") + e.getMessage());
             dto.setValid(false);
         }
 
@@ -168,96 +168,96 @@ public class ExcelImportService {
 
         // 1. FirstName validation
         if (dto.getFirstName() == null || dto.getFirstName().isEmpty()) {
-            errors.append("Họ đệm không được để trống. ");
+            errors.append(AppMessages.text("ui.excelimport.middle.name.required"));
         } else if (!validator.validateVietnameseText100(dto.getFirstName())) {
-            errors.append("Họ đệm không hợp lệ (tối đa 100 ký tự). ");
+            errors.append(AppMessages.text("ui.excelimport.middle.name.invalid.maximum.100"));
         }
 
         // 2. LastName validation
         if (dto.getLastName() == null || dto.getLastName().isEmpty()) {
-            errors.append("Tên không được để trống. ");
+            errors.append(AppMessages.text("ui.excelimport.name.required"));
         } else if (!validator.validateVietnameseText100(dto.getLastName())) {
-            errors.append("Tên không hợp lệ (tối đa 100 ký tự). ");
+            errors.append(AppMessages.text("ui.excelimport.name.invalid.maximum.100"));
         }
 
         // 3. Phone validation
         if (dto.getPhone() == null || dto.getPhone().isEmpty()) {
-            errors.append("Số điện thoại không được để trống. ");
+            errors.append(AppMessages.text("ui.excelimport.phone.required"));
         } else if (!validator.validateVietnamesePhoneNumber(dto.getPhone())) {
-            errors.append("Số điện thoại không hợp lệ (10-11 chữ số). ");
+            errors.append(AppMessages.text("ui.excelimport.phone.invalid.10.11"));
         }
 
         // 4. Email validation
         if (dto.getEmail() == null || dto.getEmail().isEmpty()) {
-            errors.append("Email không được để trống. ");
+            errors.append(AppMessages.text("ui.excelimport.email.required"));
         } else if (!validator.validateEmail(dto.getEmail())) {
-            errors.append("Email không hợp lệ. ");
+            errors.append(AppMessages.text("ui.excelimport.email.invalid"));
         }
 
         // 5. DateOfBirth validation
         if (dto.getDateOfBirth() == null) {
-            errors.append("Ngày sinh không được để trống. ");
+            errors.append(AppMessages.text("ui.excelimport.birth.date.required"));
         } else if (!validator.validateDateOfBirth(dto.getDateOfBirth())) {
-            errors.append("Ngày sinh không hợp lệ (phải >= 18 tuổi). ");
+            errors.append(AppMessages.text("ui.excelimport.birth.date.invalid.18"));
         }
 
         // 6. Gender validation
         if (dto.getGender() == null || dto.getGender().isEmpty()) {
-            errors.append("Giới tính không được để trống. ");
+            errors.append(AppMessages.text("ui.excelimport.gender.required"));
         }
 
         // 7. DepartmentId validation - Phải tồn tại và active
         if (dto.getDepartmentId() == null || dto.getDepartmentId() <= 0) {
-            errors.append("ID phòng ban không hợp lệ. ");
+            errors.append(AppMessages.text("ui.excelimport.id.department.invalid"));
         } else {
             DepartmentDTO dept = departmentService.getById(dto.getDepartmentId());
             if (dept == null) {
-                errors.append("Phòng ban không tồn tại. ");
+                errors.append(AppMessages.text("ui.excelimport.department.no.load"));
             } else {
                 // Check if department is active
                 int activeDeptStatusId = statusService.getByTypeAndStatusName(StatusType.DEPARTMENT,
                         com.legoshop.enums.Status.Department.ACTIVE).getId();
                 if (dept.getStatusId() != activeDeptStatusId) {
-                    errors.append("Phòng ban không active. ");
+                    errors.append(AppMessages.text("ui.excelimport.department.no"));
                 }
             }
         }
 
         // 8. PositionId validation
         if (dto.getPositionId() == null || dto.getPositionId() <= 0) {
-            errors.append("ID vị trí không hợp lệ. ");
+            errors.append(AppMessages.text("ui.excelimport.id.invalid"));
         } else {
             PositionDTO pos = positionService.getById(dto.getPositionId());
             if (pos == null) {
-                errors.append("Vị trí không tồn tại. ");
+                errors.append(AppMessages.text("ui.excelimport.no.load"));
             }
         }
 
         // 9. Insurance codes validation (optional but if provided, max 15 chars)
         if (dto.getHealthInsCode() != null && dto.getHealthInsCode().length() > 15) {
-            errors.append("Mã BHYT tối đa 15 ký tự. ");
+            errors.append(AppMessages.text("ui.excelimport.code.maximum.15.characters.2"));
         }
         if (dto.getSocialInsCode() != null && dto.getSocialInsCode().length() > 15) {
-            errors.append("Mã BHXH tối đa 15 ký tự. ");
+            errors.append(AppMessages.text("ui.excelimport.code.maximum.15.characters"));
         }
         if (dto.getUnemploymentInsCode() != null && dto.getUnemploymentInsCode().length() > 15) {
-            errors.append("Mã BH thất nghiệp tối đa 15 ký tự. ");
+            errors.append(AppMessages.text("ui.excelimport.code.maximum.15"));
         }
 
         // 10. NumDependents validation
         if (dto.getNumDependents() == null || dto.getNumDependents() < 0) {
-            errors.append("Số người phụ thuộc phải >= 0. ");
+            errors.append(AppMessages.text("ui.excelimport.number.0"));
         }
 
         // 11. Username validation (4-50 chars)
         if (dto.getUsername() == null || dto.getUsername().isEmpty()) {
-            errors.append("Tên đăng nhập không được để trống. ");
+            errors.append(AppMessages.text("ui.excelimport.username.required"));
         } else if (dto.getUsername().length() < 4 || dto.getUsername().length() > 50) {
-            errors.append("Tên đăng nhập phải 4-50 ký tự. ");
+            errors.append(AppMessages.text("ui.excelimport.username.4.50.characters"));
         }
 
         if (errors.length() > 0) {
-            dto.setErrorMessage("Dòng " + dto.getRowNumber() + ": " + errors.toString().trim());
+            dto.setErrorMessage(AppMessages.text("ui.customerworkbook.row") + dto.getRowNumber() + ": " + errors.toString().trim());
             dto.setValid(false);
         }
     }

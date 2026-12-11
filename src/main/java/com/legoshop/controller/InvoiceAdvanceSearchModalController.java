@@ -64,12 +64,12 @@ public class InvoiceAdvanceSearchModalController {
         if (employeeId.isEmpty() && customerId.isEmpty() && discountCode.isEmpty()
                 && startCreateDate == null && endCreateDate == null &&
                 startTotalPrice == null && endTotalPrice == null) {
-            NotificationUtils.showErrorAlert(AppMessages.text("invoice-advance-search-modal-controller.vui-long-nhap-it-nhat-mot-dieu-kien"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("invoice-advance-search-modal-controller.criteria.required"), AppMessages.text("dialog.title"));
             return;
         }
 
         if (startCreateDate != null && endCreateDate != null && startCreateDate.isAfter(endCreateDate)) {
-            NotificationUtils.showErrorAlert(AppMessages.text("invoice-advance-search-modal-controller.ngay-tao-khong-duoc-lon-hon-ngay-ket"), AppMessages.text("dialog.title"));
+            NotificationUtils.showErrorAlert(AppMessages.text("invoice-advance-search-modal-controller.date-range.invalid"), AppMessages.text("dialog.title"));
             return;
         }
         // filteredInvoices = InvoiceService.getInstance().filterInvoicesAdvance(employeeId,

@@ -57,6 +57,12 @@ public class CategoryController implements ScreenController {
     @FXML
     private ComboBox<String> cbSearchBy;
     @FXML
+    private ComboBox<String> cbUsageFilter;
+    @FXML
+    private DatePicker dpCreatedFrom;
+    @FXML
+    private DatePicker dpCreatedTo;
+    @FXML
     private AnchorPane mainContent;
     @FXML
     private PaginationController paginationController;
@@ -88,7 +94,12 @@ public class CategoryController implements ScreenController {
         loadComboBox();
         loadTable();
         pagedTable = new PagedTableSupport<>(tblCategory, paginationController, loadingOverlay,
-                PAGE_SIZE, PermissionKey.CATEGORY_LIST_VIEW, categoryService::filterCategoriesPagedForManageDisplay);
+                PAGE_SIZE, PermissionKey.CATEGORY_LIST_VIEW,
+                (kw, statusId, page, size) -> categoryService.filterCategoriesPagedForManageDisplay(
+                        kw, statusId, resolveSearchBy(), resolveUsageFilter(),
+                        dpCreatedFrom != null ? dpCreatedFrom.getValue() : null,
+                        dpCreatedTo != null ? dpCreatedTo.getValue() : null,
+                        page, size));
         pagedTable.bindFilters(txtSearch, cbStatusFilter);
         setupListeners();
         applyFilters();
@@ -112,12 +123,17 @@ public class CategoryController implements ScreenController {
     }
 
     private void loadComboBox() {
-        cbSearchBy.getItems().addAll("Mã thể loại", "Tên thể loại");
+        cbSearchBy.getItems().addAll(AppMessages.text("ui.category.all.code.name"), AppMessages.text("ui.category.code.category"), AppMessages.text("ui.category.name.category"));
 
         StatusService statusService = StatusService.getInstance();
-        StatusDTO allStatus = new StatusDTO(-1, "Tất cả trạng thái");
+        StatusDTO allStatus = new StatusDTO(-1, AppMessages.text("ui.category.all.status"));
         cbStatusFilter.getItems().add(allStatus);
         cbStatusFilter.getItems().addAll(statusService.getAllByType(StatusType.CATEGORY));
+
+        if (cbUsageFilter != null) {
+            cbUsageFilter.getItems().setAll(AppMessages.text("ui.category.all"), AppMessages.text("ui.category.with.product"), AppMessages.text("ui.category.no.product"));
+            cbUsageFilter.getSelectionModel().selectFirst();
+        }
 
         cbSearchBy.getSelectionModel().selectFirst();
         cbStatusFilter.getSelectionModel().selectFirst();
@@ -129,6 +145,15 @@ public class CategoryController implements ScreenController {
         btnCategoryImport.setOnAction(event -> categoryExcel(false, true));
         btnCategoryExport.setOnAction(event -> categoryExcel(false, false));
         cbSearchBy.setOnAction(event -> applyFilters());
+        if (cbUsageFilter != null) {
+            cbUsageFilter.setOnAction(event -> applyFilters());
+        }
+        if (dpCreatedFrom != null) {
+            dpCreatedFrom.setOnAction(event -> applyFilters());
+        }
+        if (dpCreatedTo != null) {
+            dpCreatedTo.setOnAction(event -> applyFilters());
+        }
 
         refreshBtn.setOnAction(event -> {
             resetFilters();
@@ -145,7 +170,7 @@ public class CategoryController implements ScreenController {
     private void handleAddBtn() {
         CategoryModalController modalController = new ModalBuilder<CategoryModalController>(
                 "/GUI/CategoryModal.fxml", CategoryModalController.class)
-                .setTitle("Thêm thể loại")
+                .setTitle(AppMessages.text("ui.category.add.category"))
                 .modeAdd()
                 .open();
 
@@ -165,7 +190,7 @@ public class CategoryController implements ScreenController {
 
         CategoryModalController modalController = new ModalBuilder<CategoryModalController>(
                 "/GUI/CategoryModal.fxml", CategoryModalController.class)
-                .setTitle("Sửa thể loại")
+                .setTitle(AppMessages.text("ui.category.edit.category"))
                 .modeEdit()
                 .configure(c -> c.setCategory(category.getId()))
                 .open();
@@ -179,7 +204,7 @@ public class CategoryController implements ScreenController {
 
     private void categoryExcel(boolean template, boolean importing) {
         var chooser = new javafx.stage.FileChooser();
-        chooser.setTitle(importing ? "Nhập thể loại" : template ? "Lưu mẫu thể loại" : "Xuất thể loại");
+        chooser.setTitle(importing ? AppMessages.text("ui.category.import.category") : template ? AppMessages.text("ui.category.save.template.category") : AppMessages.text("ui.category.export.category"));
         chooser.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Excel (*.xlsx)", "*.xlsx"));
         if (!importing) chooser.setInitialFileName(template ? "MauNhapTheLoai.xlsx" : "TheLoai.xlsx");
         var owner = (Stage) btnCategoryExport.getScene().getWindow();
@@ -225,7 +250,40 @@ public class CategoryController implements ScreenController {
 
     @Override
     public void resetFilters() {
-        pagedTable.resetFilters(() -> cbSearchBy.getSelectionModel().selectFirst());
+        pagedTable.resetFilters(() -> {
+            cbSearchBy.getSelectionModel().selectFirst();
+            if (cbUsageFilter != null) {
+                cbUsageFilter.getSelectionModel().selectFirst();
+            }
+            if (dpCreatedFrom != null) {
+                dpCreatedFrom.setValue(null);
+            }
+            if (dpCreatedTo != null) {
+                dpCreatedTo.setValue(null);
+            }
+        });
+    }
+
+    private int resolveSearchBy() {
+        if (cbSearchBy == null || cbSearchBy.getValue() == null) {
+            return 0;
+        }
+        return switch (cbSearchBy.getValue()) {
+            case String label when AppMessages.text("ui.category.code.category").equals(label) -> 1;
+            case String label when AppMessages.text("ui.category.name.category").equals(label) -> 2;
+            default -> 0;
+        };
+    }
+
+    private int resolveUsageFilter() {
+        if (cbUsageFilter == null || cbUsageFilter.getValue() == null) {
+            return 0;
+        }
+        return switch (cbUsageFilter.getValue()) {
+            case String label when AppMessages.text("ui.category.with.product").equals(label) -> 1;
+            case String label when AppMessages.text("ui.category.no.product").equals(label) -> 2;
+            default -> 0;
+        };
     }
 
     @Override

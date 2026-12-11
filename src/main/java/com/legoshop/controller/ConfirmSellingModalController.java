@@ -169,7 +169,7 @@ public class ConfirmSellingModalController implements ModalController {
 
         // Display customer information
         if (selectedCustomer != null) {
-            lblCustomerName.setText("ID: " + selectedCustomer.getId() + " - " + selectedCustomer.getFullName());
+            lblCustomerName.setText(AppMessages.text("ui.confirmsellingmodal.id") + selectedCustomer.getId() + " - " + selectedCustomer.getFullName());
         }
 
         lblEmployeeName.setText(session.getLoggedName());
@@ -179,9 +179,9 @@ public class ConfirmSellingModalController implements ModalController {
 
         // Display discount code if any
         if (discountCode != null && !discountCode.isEmpty()) {
-            lblDiscountCode.setText("CODE: " + discountCode);
+            lblDiscountCode.setText(AppMessages.text("ui.confirmsellingmodal.code") + discountCode);
         } else {
-            lblDiscountCode.setText("Không có khuyến mãi");
+            lblDiscountCode.setText(AppMessages.text("ui.confirmsellingmodal.none.promotion"));
         }
 
         // Display detail invoice list
@@ -221,9 +221,9 @@ public class ConfirmSellingModalController implements ModalController {
 
         BigDecimal finalTotal = subtotal.subtract(discountAmount);
 
-        lblSubtotal.setText(validationUtils.formatCurrency(subtotal) + " VNĐ");
-        lblDiscountAmount.setText(validationUtils.formatCurrency(discountAmount) + " VNĐ");
-        lblFinalTotal.setText(validationUtils.formatCurrency(finalTotal) + " VNĐ");
+        lblSubtotal.setText(validationUtils.formatCurrency(subtotal) + AppMessages.text("ui.confirmimportmodal.currency"));
+        lblDiscountAmount.setText(validationUtils.formatCurrency(discountAmount) + AppMessages.text("ui.confirmimportmodal.currency"));
+        lblFinalTotal.setText(validationUtils.formatCurrency(finalTotal) + AppMessages.text("ui.confirmimportmodal.currency"));
     }
 
     /**
@@ -245,7 +245,7 @@ public class ConfirmSellingModalController implements ModalController {
         // Validation
         if (selectedCustomer == null || tempDetailInvoiceList == null
                 || tempDetailInvoiceList.isEmpty()) {
-            NotificationUtils.showErrorAlert(AppMessages.text("confirm-selling-modal-controller.du-lieu-khong-hop-le-vui-long-kiem"), AppMessages.DIALOG_TITLE);
+            NotificationUtils.showErrorAlert(AppMessages.text("confirm-selling-modal-controller.data.invalid"), AppMessages.DIALOG_TITLE);
             return;
         }
 
